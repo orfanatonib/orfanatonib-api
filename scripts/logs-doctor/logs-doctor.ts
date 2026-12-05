@@ -7,6 +7,7 @@
  */
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
+import { LOCAL_EMULATOR_CREDENTIALS } from "src/infrastructure/aws/local-emulator-credentials";
 import { AwsDoctorDescriber } from "src/shared/providers/log-storage/doctor/aws-describer";
 import {
   buildExpectation,
@@ -26,14 +27,14 @@ async function main(): Promise<number> {
     );
     return 1;
   }
-  if (dynamo.endpoint) {
-    // O SDK exige credenciais mesmo no DynamoDB Local.
-    process.env.AWS_ACCESS_KEY_ID ??= "local";
-    process.env.AWS_SECRET_ACCESS_KEY ??= "local";
-  }
   const client = new DynamoDBClient({
     region: dynamo.region,
-    ...(dynamo.endpoint ? { endpoint: dynamo.endpoint } : {}),
+    ...(dynamo.endpoint
+      ? {
+          endpoint: dynamo.endpoint,
+          credentials: { ...LOCAL_EMULATOR_CREDENTIALS },
+        }
+      : {}),
   });
   try {
     const observed = await new AwsDoctorDescriber(client).describe(

@@ -9,7 +9,7 @@
  *
  *   ENV_FILE=env/local.env npm run dynamodb:local:ensure-table
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync } from "node:fs";
 
 const STARTUP_ATTEMPTS = 20;
 const STARTUP_DELAY_MS = 1000;
@@ -17,20 +17,20 @@ const STARTUP_DELAY_MS = 1000;
 import {
   createDynamoDbDocumentClient,
   dynamoDbConfigOf,
-} from 'src/shared/providers/log-storage/dynamodb/dynamodb-client.provider';
-import { DynamoDbLocalTableProvisioner } from 'src/shared/providers/log-storage/dynamodb/dynamodb-table-provisioner';
+} from "src/shared/providers/log-storage/dynamodb/dynamodb-client.provider";
+import { DynamoDbLocalTableProvisioner } from "src/shared/providers/log-storage/dynamodb/dynamodb-table-provisioner";
 import {
   emergencyWrite,
   parseLogStorageConfig,
-} from 'src/shared/providers/log-storage/utils';
+} from "src/shared/providers/log-storage/utils";
 
 /** `KEY=valor` por linha; comentários e vazios ignorados; aspas simples/duplas removidas. */
 function readEnvFile(path: string): Record<string, string> {
   const values: Record<string, string> = {};
-  for (const rawLine of readFileSync(path, 'utf8').split('\n')) {
+  for (const rawLine of readFileSync(path, "utf8").split("\n")) {
     const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
-    const separator = line.indexOf('=');
+    if (!line || line.startsWith("#")) continue;
+    const separator = line.indexOf("=");
     if (separator === -1) continue;
     const key = line.slice(0, separator).trim();
     let value = line.slice(separator + 1).trim();
@@ -48,7 +48,7 @@ function readEnvFile(path: string): Record<string, string> {
 async function main(): Promise<number> {
   const envFile = process.env.ENV_FILE;
   if (!envFile) {
-    process.stderr.write('ENV_FILE não informado.\n');
+    process.stderr.write("ENV_FILE não informado.\n");
     return 1;
   }
   const env = readEnvFile(envFile);
@@ -56,13 +56,9 @@ async function main(): Promise<number> {
   const dynamo = dynamoDbConfigOf(config);
 
   if (!dynamo || !dynamo.endpoint) {
-    process.stdout.write('Nenhum fluxo usa DynamoDB Local; nada a preparar.\n');
+    process.stdout.write("Nenhum fluxo usa DynamoDB Local; nada a preparar.\n");
     return 0;
   }
-
-  // O SDK exige credenciais mesmo no DynamoDB Local; qualquer par serve.
-  process.env.AWS_ACCESS_KEY_ID ??= env.AWS_ACCESS_KEY_ID ?? 'local';
-  process.env.AWS_SECRET_ACCESS_KEY ??= env.AWS_SECRET_ACCESS_KEY ?? 'local';
 
   const client = createDynamoDbDocumentClient(config);
   const provisioner = new DynamoDbLocalTableProvisioner(

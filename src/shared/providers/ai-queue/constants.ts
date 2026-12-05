@@ -1,11 +1,16 @@
+/**
+ * Toda chave, canal e prefixo BullMQ do Orfanato no Redis começa com `orfanato:`,
+ * porque o Redis é compartilhado com outras aplicações. Formato: `orfanato:<ambiente>:...`.
+ */
+export const REDIS_KEY_ROOT = 'orfanato';
 export const REDIS_NAMESPACE = {
-  application: 'orfanato-nib',
+  application: REDIS_KEY_ROOT,
   environments: ['local', 'dev', 'staging', 'prod'] as readonly string[],
 } as const;
 
 export const AI_QUEUE = {
   name: 'llm-requests',
-  prefix: 'orfanato-nib-local',
+  prefix: `${REDIS_KEY_ROOT}:local`,
   jobName: 'provider-request',
   redisUrl: 'redis://127.0.0.1:6379/0',
   concurrency: 1,

@@ -100,6 +100,16 @@ export const FEATURE_FLAG_RENAMES: readonly {
   },
 ];
 
+/**
+ * Política de e-mail do lançamento (2026-12-04): só a recuperação de senha sai ligada. A chave-mestra
+ * (`email_delivery`) precisa ficar ligada, senão nenhum e-mail sai, nem o de recuperação. Todo outro
+ * `email_*` nasce DESLIGADO e só um administrador liga.
+ */
+export const EMAIL_FLAGS_ENABLED_BY_DEFAULT: readonly string[] = [
+  "email_delivery",
+  "email_password_reset",
+];
+
 export const DEFAULT_FEATURE_FLAGS = [
   {
     key: "public_registration",
@@ -217,7 +227,7 @@ export const DEFAULT_FEATURE_FLAGS = [
     key: "home_shelters_public",
     name: "Home: abrigos para visitantes",
     description:
-      "Controla a seção \"Abrigos onde estamos presentes\" na página inicial para quem NÃO está logado: o carrossel com a foto, o nome, a cidade e a descrição de cada abrigo. Desligada, o visitante deixa de ver a seção inteira. Não muda nada para quem está logado (veja \"Home: abrigos para logados\") e não depende de papel.",
+      'Controla a seção "Abrigos onde estamos presentes" na página inicial para quem NÃO está logado: o carrossel com a foto, o nome, a cidade e a descrição de cada abrigo. Desligada, o visitante deixa de ver a seção inteira. Não muda nada para quem está logado (veja "Home: abrigos para logados") e não depende de papel.',
     enabled: true,
     targetRoles: [],
   },
@@ -225,7 +235,7 @@ export const DEFAULT_FEATURE_FLAGS = [
     key: "home_shelters_private",
     name: "Home: abrigos para logados",
     description:
-      "Controla a seção \"Abrigos onde estamos presentes\" na página inicial para quem ESTÁ logado. Com ela ligada, o card do abrigo abre a página de detalhe, com endereço, equipes, líderes e membros (e a foto de cada um ao clicar). Desligada, quem está logado não vê a seção nem esse atalho. Não muda nada para o visitante (veja \"Home: abrigos para visitantes\") e não depende de papel.",
+      'Controla a seção "Abrigos onde estamos presentes" na página inicial para quem ESTÁ logado. Com ela ligada, o card do abrigo abre a página de detalhe, com endereço, equipes, líderes e membros (e a foto de cada um ao clicar). Desligada, quem está logado não vê a seção nem esse atalho. Não muda nada para o visitante (veja "Home: abrigos para visitantes") e não depende de papel.',
     enabled: true,
     targetRoles: [],
   },
@@ -591,28 +601,28 @@ export const DEFAULT_FEATURE_FLAGS = [
     key: "email_password_changed",
     name: "E-mail: Senha Alterada",
     description: "Avisa que a senha de uma conta foi alterada.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_verification",
     name: "E-mail: Confirmação de Endereço",
     description: "Envia o link de confirmação do endereço de e-mail.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_account_approved",
     name: "E-mail: Cadastro Aprovado",
     description: "Avisa que um cadastro foi aprovado.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_contact_received",
     name: "E-mail: Novo Contato",
     description: "Avisa a equipe sobre uma mensagem de contato recebida.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
@@ -620,7 +630,7 @@ export const DEFAULT_FEATURE_FLAGS = [
     name: "E-mail: Nova Publicação do Feed",
     description:
       "Avisa os admins sobre publicação (fotos/vídeo) aguardando aprovação no feed de abrigos.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
@@ -628,7 +638,7 @@ export const DEFAULT_FEATURE_FLAGS = [
     name: "E-mail: Publicação do Feed Reprovada",
     description:
       "Avisa o autor que a publicação de fotos/vídeo foi reprovada, com o motivo.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
@@ -636,63 +646,63 @@ export const DEFAULT_FEATURE_FLAGS = [
     name: "E-mail: Comentário do Feed Aguardando Aprovação",
     description:
       "Avisa a coordenação sobre comentário novo no feed aguardando moderação.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_feed_comment_approved",
     name: "E-mail: Comentário do Feed Aprovado",
     description: "Avisa o autor que o comentário foi aprovado e publicado.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_feed_comment_rejected",
     name: "E-mail: Comentário do Feed Reprovado",
     description: "Avisa o autor que o comentário foi reprovado, com o motivo.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_event_notice",
     name: "E-mail: Aviso de Evento",
     description: "Envia avisos relacionados a eventos.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_feedback_received",
     name: "E-mail: Nova Avaliação",
     description: "Avisa a equipe quando o site recebe uma avaliação.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_comment_received",
     name: "E-mail: Novo Comentário",
     description: "Avisa a equipe quando o site recebe um comentário.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_team_assignment_changed",
     name: "E-mail: Alteração de Equipe",
     description: "Avisa sobre mudanças de vínculo com uma equipe.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_pagela_reminder",
     name: "E-mail: Lembrete de Pagela",
     description: "Envia lembretes de pagelas pendentes.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
   {
     key: "email_visit_report_reminder",
     name: "E-mail: Lembrete de Relatório de Visita",
     description: "Envia lembretes de relatórios de visita pendentes.",
-    enabled: true,
+    enabled: false,
     targetRoles: [],
   },
 ] as const;

@@ -12,7 +12,44 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { LOCAL_EMULATOR_CREDENTIALS } from "../local-emulator-credentials";
+import { fromTemporaryCredentials } from "@aws-sdk/credential-providers";
+import type {
+  AwsCredentialIdentity,
+  AwsCredentialIdentityProvider,
+} from "@aws-sdk/types";
 import type { Readable } from "node:stream";
+
+export interface S3CredentialSettings {
+  region: string;
+  roleArn?: string;
+  endpoint?: string;
+}
+
+/**
+ * Credenciais do cliente S3. A API nunca recebe chaves de acesso:
+ * 1. `AWS_S3_ROLE_ARN`: assume o role (bucket em outra conta) a partir do role da própria instância;
+ *    as credenciais temporárias são renovadas sozinhas pelo SDK.
+ * 2. `AWS_ENDPOINT` (LocalStack): valor inerte do emulador.
+ * 3. Caso contrário: cadeia padrão da AWS (role da instância/serviço).
+ */
+export function resolveS3Credentials(
+  settings: S3CredentialSettings,
+): AwsCredentialIdentity | AwsCredentialIdentityProvider | undefined {
+  const roleArn = settings.roleArn?.trim();
+  if (roleArn) {
+    return fromTemporaryCredentials({
+      params: {
+        RoleArn: roleArn,
+        RoleSessionName: "orfanato-api-s3",
+        DurationSeconds: 3600,
+      },
+      clientConfig: { region: settings.region },
+    });
+  }
+  if (settings.endpoint) return { ...LOCAL_EMULATOR_CREDENTIALS };
+  return undefined;
+}
 
 @Injectable()
 export class AwsS3Service {
@@ -26,10 +63,6 @@ export class AwsS3Service {
   constructor(private readonly configService: ConfigService) {
     this.region = this.configService.get<string>("AWS_REGION") || "us-east-1";
 
-    const accessKeyId =
-      this.configService.get<string>("AWS_ACCESS_KEY_ID") ?? "test";
-    const secretAccessKey =
-      this.configService.get<string>("AWS_SECRET_ACCESS_KEY") ?? "test";
     this.environment = this.configService.get<string>("ENVIRONMENT") ?? "local";
 
     this.bucketName =
@@ -47,10 +80,11 @@ export class AwsS3Service {
       region: this.region,
       endpoint: this.endpoint || undefined,
       forcePathStyle: !!this.endpoint,
-      credentials: {
-        accessKeyId,
-        secretAccessKey,
-      },
+      credentials: resolveS3Credentials({
+        region: this.region,
+        roleArn: this.configService.get<string>("AWS_S3_ROLE_ARN"),
+        endpoint: this.endpoint,
+      }),
     });
   }
 

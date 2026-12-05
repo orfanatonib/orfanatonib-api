@@ -79,10 +79,10 @@ describe("catálogo de feature flags", () => {
       }
     });
 
-    it("estúdio, Dia da Família e auditoria nascem desligados; o resto ligado", () => {
-      const off = DEFAULT_FEATURE_FLAGS.filter((flag) => !flag.enabled).map(
-        (flag) => flag.key,
-      );
+    it("estúdio, auditoria e e-mails (exceto a recuperação de senha) nascem desligados; o resto ligado", () => {
+      const off = DEFAULT_FEATURE_FLAGS.filter(
+        (flag) => !flag.enabled && !flag.key.startsWith("email_"),
+      ).map((flag) => flag.key);
       expect(off.sort()).toEqual(
         [
           "content_studio",
@@ -109,13 +109,19 @@ describe("catálogo de feature flags", () => {
       expect(RETIRED_FEATURE_FLAGS).toContain("event-email-notifications");
     });
 
-    it("toda flag operacional de e-mail nasce ligada", () => {
+    it("flags operacionais de e-mail: só a mestra e a recuperação de senha nascem ligadas", () => {
       const internals = DEFAULT_FEATURE_FLAGS.filter((flag) =>
         isInternalFeatureFlag(flag.key),
       );
 
-      // Nascer desligada silenciaria a recuperação de senha num banco novo.
-      expect(internals.every((flag) => flag.enabled)).toBe(true);
+      // A mestra precisa estar ligada, senão nem a recuperação de senha envia.
+      const ligadas = internals
+        .filter((flag) => flag.enabled)
+        .map((f) => f.key);
+      expect(ligadas.sort()).toEqual([
+        "email_delivery",
+        "email_password_reset",
+      ]);
     });
   });
 
@@ -150,7 +156,9 @@ describe("catálogo de feature flags", () => {
 
       await service.seedDefaults();
 
-      const definition = DEFAULT_FEATURE_FLAGS.find((f) => f.key === "pagelas_management");
+      const definition = DEFAULT_FEATURE_FLAGS.find(
+        (f) => f.key === "pagelas_management",
+      );
       expect(antiga.description).toBe(definition?.description);
       expect(antiga.enabled).toBe(false);
     });

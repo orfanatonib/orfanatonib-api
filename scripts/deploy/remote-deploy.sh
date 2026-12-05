@@ -56,6 +56,15 @@ while IFS= read -r line; do
   fi
 done <<<"$REQUIRED_ENV"
 if ((${#missing[@]})); then printf 'FALTANDO em %s:\n' "$ENV_FILE" >&2; printf '  - %s\n' "${missing[@]}" >&2; exit 1; fi
+# Chaves estáticas da AWS são proibidas: o SDK as usa ANTES do role da instância e o AssumeRole do S3 falharia.
+forbidden=()
+for k in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; do
+  grep -Eq "^${k}=" "$ENV_FILE" && forbidden+=("$k")
+done
+if ((${#forbidden[@]})); then
+  printf 'PROIBIDO em %s (a API usa o role da instância, sem chaves):\n' "$ENV_FILE" >&2
+  printf '  - %s\n' "${forbidden[@]}" >&2; exit 1
+fi
 envval() { grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2-; }
 DB_NAME="$(envval DB_NAME)"
 [[ "$DB_NAME" =~ ^[A-Za-z0-9_-]+$ ]] || die "DB_NAME inválido"

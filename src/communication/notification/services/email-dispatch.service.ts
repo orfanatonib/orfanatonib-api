@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { EMAIL_FLAGS_ENABLED_BY_DEFAULT } from "src/core/feature-flags/constants";
 import { GetFeatureFlagsService } from "src/core/feature-flags/services/get-feature-flags.service";
 import {
   FeatureFlagKeys,
@@ -65,7 +66,7 @@ export class EmailDispatchService {
     await this.outbox.enqueue(payload);
   }
 
-  /** A chave-mestra e a do tipo; ambas vêm ligadas se nunca foram cadastradas. */
+  /** A chave-mestra (ligada se nunca cadastrada) e a do tipo (só a recuperação de senha vale ligada sem cadastro). */
   async isEnabled(templateKey: EmailTemplateKey): Promise<boolean> {
     const deliveryEnabled = await this.featureFlags.isEnabledOrDefault(
       FeatureFlagKeys.EMAIL_DELIVERY,
@@ -73,9 +74,11 @@ export class EmailDispatchService {
     );
     if (!deliveryEnabled) return false;
 
+    // Sem registro (catálogo ainda não semeado), só a recuperação de senha vale como ligada.
+    const key = emailFeatureFlagKey(templateKey);
     return this.featureFlags.isEnabledOrDefault(
-      emailFeatureFlagKey(templateKey),
-      true,
+      key,
+      EMAIL_FLAGS_ENABLED_BY_DEFAULT.includes(key),
     );
   }
 
