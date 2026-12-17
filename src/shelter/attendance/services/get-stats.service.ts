@@ -3,16 +3,16 @@ import { ResourceNotFoundException } from "src/common/exceptions";
 import { AttendanceType } from "../entities/attendance.entity";
 import { AttendanceRepository } from "../repositories/attendance.repository";
 import { AttendanceScopeService } from "./attendance-scope.service";
-import { AttendanceActor } from "../types";
+import { AttendanceActor, StatsRange } from "../types";
 import { AttendanceStatsDto } from "../dto/attendance-response.dto";
 import { ATTENDANCE_MESSAGES } from "../constants";
 import { memberUsersOf } from "../mappers/attendance.mapper";
 
-interface StatsRange {
-  teamId?: string;
-  startDate?: string;
-  endDate?: string;
-}
+import {
+  isoDay,
+  occurrencesOf,
+  occurrenceInPeriod,
+} from "../utils/attendance-occurrence.util";
 
 @Injectable()
 export class GetStatsService {
@@ -32,18 +32,32 @@ export class GetStatsService {
       actor.userId,
       range,
     );
+    const today = new Date();
     const pastSchedules = await this.repository.findPastSchedulesOfUser(
       actor.userId,
       range,
-      new Date(),
+      today,
     );
 
     const presentCount = records.filter(
       (record) => record.type === AttendanceType.PRESENT,
     ).length;
-    const totalEvents = new Set(
-      records.map((record) => record.shelterSchedule.id),
-    ).size;
+    const registered = new Set(
+      records.map(
+        (record) => `${record.shelterSchedule.id}:${record.category}`,
+      ),
+    );
+    const cutoff = isoDay(today);
+    const pendingCount = pastSchedules
+      .flatMap((schedule) => occurrencesOf(schedule, schedule.team))
+      .filter(
+        (event) =>
+          event.date < cutoff &&
+          (!range.category || event.category === range.category) &&
+          occurrenceInPeriod(event, range) &&
+          !registered.has(`${event.scheduleId}:${event.category}`),
+      ).length;
+    const totalEvents = registered.size;
 
     return {
       totalEvents,
@@ -51,7 +65,7 @@ export class GetStatsService {
       presentCount,
       absentCount: records.length - presentCount,
       attendanceRate: this.rate(presentCount, records.length),
-      pendingCount: Math.max(0, pastSchedules.length - records.length),
+      pendingCount,
     };
   }
 

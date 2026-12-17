@@ -405,7 +405,7 @@ describe("AttendanceRepository", () => {
     });
 
     it("conta os encontros da equipe no período", async () => {
-      qb.getCount.mockResolvedValue(7);
+      qb.getCount.mockResolvedValueOnce(3).mockResolvedValueOnce(4);
 
       await expect(
         repository.countSchedulesOfTeam("t1", { startDate: "2026-01-01" }),

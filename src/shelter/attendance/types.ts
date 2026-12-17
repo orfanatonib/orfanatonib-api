@@ -61,3 +61,10 @@ export interface AttendanceBatchEntry {
   type: import("./entities/attendance.entity").AttendanceType;
   comment?: string;
 }
+
+export interface StatsRange {
+  teamId?: string;
+  category?: AttendanceCategory;
+  startDate?: string;
+  endDate?: string;
+}

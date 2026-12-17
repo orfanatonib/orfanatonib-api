@@ -317,11 +317,9 @@ describe("GetStatsService", () => {
       buildAttendance({ id: "b", type: AttendanceType.PRESENT }),
       buildAttendance({ id: "c", type: AttendanceType.ABSENT }),
     ]);
+    // One registered visit and its unregistered meeting on the same schedule.
     repository.findPastSchedulesOfUser.mockResolvedValue([
-      buildSchedule(),
-      buildSchedule({ id: "s2" }),
-      buildSchedule({ id: "s3" }),
-      buildSchedule({ id: "s4" }),
+      buildSchedule({ visitDate: "2020-01-01", meetingDate: "2020-01-02" }),
     ]);
     const service = await build(GetStatsService);
 
@@ -332,6 +330,33 @@ describe("GetStatsService", () => {
       absentCount: 1,
       attendanceRate: 67,
       pendingCount: 1,
+    });
+  });
+
+  it("separa reunião e visita da mesma agenda nas estatísticas", async () => {
+    const shelterSchedule = buildSchedule({
+      visitDate: "2020-01-01",
+      meetingDate: "2020-01-02",
+    });
+    repository.findPastSchedulesOfUser.mockResolvedValue([shelterSchedule]);
+    repository.findRecordsOfMember.mockResolvedValue([
+      buildAttendance({
+        shelterSchedule,
+        category: AttendanceCategory.MEETING,
+      }),
+      buildAttendance({
+        shelterSchedule,
+        category: AttendanceCategory.VISIT,
+        type: AttendanceType.ABSENT,
+      }),
+    ]);
+    const service = await build(GetStatsService);
+    await expect(service.forMember(buildActor(), {})).resolves.toMatchObject({
+      totalEvents: 2,
+      attendanceRate: 50,
+      pendingCount: 0,
+      presentCount: 1,
+      absentCount: 1,
     });
   });
 

@@ -176,6 +176,7 @@ export class AttendanceController {
     @Query() filters: AttendanceFiltersDto,
   ): Promise<AttendanceStatsDto> {
     return this.statsService.forMember(toAttendanceActor(request), {
+      category: filters.category,
       teamId: filters.teamId,
       startDate: filters.startDate,
       endDate: filters.endDate,

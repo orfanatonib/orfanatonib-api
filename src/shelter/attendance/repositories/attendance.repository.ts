@@ -26,7 +26,11 @@ import {
   ATTENDANCE_SORT_COLUMNS,
   ATTENDANCE_LIMIT_DEFAULT,
 } from "../constants";
-import { AttendanceBatchEntry, AttendanceRecordsFilters } from "../types";
+import {
+  AttendanceBatchEntry,
+  AttendanceRecordsFilters,
+  StatsRange,
+} from "../types";
 import { isoDay } from "../utils/attendance-occurrence.util";
 
 const TEAM_WITH_MEMBERS = ["shelter", "members", "members.user"];
@@ -271,28 +275,54 @@ export class AttendanceRepository {
     });
   }
 
-  countSchedulesOfTeam(
+  async countSchedulesOfTeam(
     teamId: string,
-    range: { startDate?: string; endDate?: string },
+    range: StatsRange,
   ): Promise<number> {
-    const query = this.scheduleRepo
-      .createQueryBuilder("schedule")
-      .where("schedule.team.id = :teamId", { teamId });
+    const counts = await Promise.all(
+      Object.values(AttendanceCategory).map((category) => {
+        const day =
+          category === AttendanceCategory.VISIT
+            ? "schedule.visitDate"
+            : "schedule.meetingDate";
+        const query = this.scheduleRepo
+          .createQueryBuilder("schedule")
+          .where("schedule.team.id = :teamId", { teamId })
+          .andWhere(`${day} IS NOT NULL`);
+        if (range.startDate)
+          query.andWhere(`${day} >= :startDate`, {
+            startDate: range.startDate.slice(0, 10),
+          });
+        if (range.endDate)
+          query.andWhere(`${day} <= :endDate`, {
+            endDate: range.endDate.slice(0, 10),
+          });
+        return query.getCount();
+      }),
+    );
+    return counts.reduce((sum, count) => sum + count, 0);
+  }
 
-    if (range.startDate) {
-      query.andWhere(
-        "(schedule.visitDate >= :startDate OR schedule.meetingDate >= :startDate)",
-        { startDate: range.startDate },
-      );
-    }
-    if (range.endDate) {
-      query.andWhere(
-        "(schedule.visitDate <= :endDate OR schedule.meetingDate <= :endDate)",
-        { endDate: range.endDate },
-      );
-    }
-
-    return query.getCount();
+  private filterRecordDates(
+    query: SelectQueryBuilder<AttendanceEntity>,
+    range: StatsRange,
+  ): void {
+    const day =
+      "(CASE WHEN attendance.category = :visitCategory THEN schedule.visitDate ELSE schedule.meetingDate END)";
+    if (range.category)
+      query.andWhere("attendance.category = :category", {
+        category: range.category,
+      });
+    if (range.startDate)
+      query.andWhere(`${day} >= :startDate`, {
+        visitCategory: AttendanceCategory.VISIT,
+        startDate: range.startDate.slice(0, 10),
+      });
+    if (range.endDate)
+      query.andWhere(`${day} <= :endDate`, {
+        visitCategory: AttendanceCategory.VISIT,
+        endDate: range.endDate.slice(0, 10),
+      });
   }
 
   // ----------------------------------------------------------- frequência
@@ -401,7 +431,7 @@ export class AttendanceRepository {
   /** Registros do próprio usuário, para as estatísticas pessoais. */
   findRecordsOfMember(
     memberId: string,
-    range: { teamId?: string; startDate?: string; endDate?: string },
+    range: StatsRange,
   ): Promise<AttendanceEntity[]> {
     const query = this.attendanceRepo
       .createQueryBuilder("attendance")
@@ -411,19 +441,7 @@ export class AttendanceRepository {
     if (range.teamId) {
       query.andWhere("schedule.team.id = :teamId", { teamId: range.teamId });
     }
-    if (range.startDate) {
-      query.andWhere(
-        "(schedule.visitDate >= :startDate OR schedule.meetingDate >= :startDate)",
-        { startDate: range.startDate },
-      );
-    }
-    if (range.endDate) {
-      query.andWhere(
-        "(schedule.visitDate <= :endDate OR schedule.meetingDate <= :endDate)",
-        { endDate: range.endDate },
-      );
-    }
-
+    this.filterRecordDates(query, range);
     return query.getMany();
   }
 
@@ -442,31 +460,19 @@ export class AttendanceRepository {
       })
       .andWhere("schedule.team.id = :teamId", { teamId });
 
-    if (range.startDate) {
-      query.andWhere(
-        "(schedule.visitDate >= :startDate OR schedule.meetingDate >= :startDate)",
-        { startDate: range.startDate },
-      );
-    }
-    if (range.endDate) {
-      query.andWhere(
-        "(schedule.visitDate <= :endDate OR schedule.meetingDate <= :endDate)",
-        { endDate: range.endDate },
-      );
-    }
-
+    this.filterRecordDates(query, range);
     return query.getMany();
   }
 
   /** Agendamentos passados do usuário, base do total de pendências. */
   findPastSchedulesOfUser(
     userId: string,
-    range: { teamId?: string; startDate?: string; endDate?: string },
+    range: StatsRange,
     today: Date,
   ): Promise<ShelterScheduleEntity[]> {
     const query = this.scheduleRepo
       .createQueryBuilder("schedule")
-      .leftJoin("schedule.team", "team")
+      .leftJoinAndSelect("schedule.team", "team")
       .leftJoin("team.leaders", "leader")
       .leftJoin("leader.user", "leaderUser")
       .leftJoin("team.members", "member")
