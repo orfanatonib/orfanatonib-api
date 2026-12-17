@@ -45,19 +45,21 @@ class ShelterMiniDto {
 
   @Expose()
   @Type(() => TeamMiniDto)
-  @Transform(({ value }) => (Array.isArray(value) ? value : []))
+  @Transform(({ value }: { value: unknown }) =>
+    Array.isArray(value) ? (value as unknown[]) : [],
+  )
   teams!: TeamMiniDto[];
 }
 
 @Exclude()
 export class LeaderSimpleListDto {
   @Expose()
-  @Transform(({ obj }) => obj.id)
+  @Transform(({ obj }: { obj: LeaderProfileEntity }) => obj.id)
   leaderProfileId!: string;
 
   @Expose()
   @Type(() => UserMiniDto)
-  @Transform(({ obj }) =>
+  @Transform(({ obj }: { obj: LeaderProfileEntity }) =>
     obj.user
       ? {
           id: obj.user.id,
@@ -69,12 +71,15 @@ export class LeaderSimpleListDto {
   user!: UserMiniDto;
 
   @Expose()
-  @Transform(({ obj }) => !!(obj.teams && obj.teams.length > 0))
+  @Transform(
+    ({ obj }: { obj: LeaderProfileEntity }) =>
+      !!(obj.teams && obj.teams.length > 0),
+  )
   vinculado!: boolean;
 
   @Expose()
   @Type(() => ShelterMiniDto)
-  @Transform(({ obj }) => {
+  @Transform(({ obj }: { obj: LeaderProfileEntity }) => {
     if (!obj.teams || !Array.isArray(obj.teams) || obj.teams.length === 0) {
       return [];
     }

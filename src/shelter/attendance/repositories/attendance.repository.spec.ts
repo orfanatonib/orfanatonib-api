@@ -77,7 +77,7 @@ describe("AttendanceRepository", () => {
         .mockResolvedValueOnce(existing)
         .mockResolvedValueOnce(null),
       create: jest.fn(() => new AttendanceEntity()),
-      save: jest.fn(async (entity: AttendanceEntity) => entity),
+      save: jest.fn((entity: AttendanceEntity) => Promise.resolve(entity)),
     };
     const getRepository = jest.fn(() => tx);
     const transaction = jest.fn(

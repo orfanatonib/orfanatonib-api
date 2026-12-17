@@ -29,7 +29,7 @@ describe("RegisterAttendanceService", () => {
     findOneAttendance: jest.fn(),
     create: jest.fn(),
     save: jest.fn(),
-    saveBatch: jest.fn(),
+    saveBatch: jest.fn<Promise<unknown>, [unknown[]]>(),
   };
   const scopeService = {
     resolve: jest.fn(),

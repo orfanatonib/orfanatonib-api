@@ -127,6 +127,7 @@ describe("GetTeamsService", () => {
     const service = await build(GetTeamsService);
 
     const result = await service.listLeaderTeamsWithMembers(buildActor());
+    if (!Array.isArray(result)) throw new Error("Expected unpaginated teams");
 
     expect(result).toHaveLength(1);
     expect(result[0].teams.map((t) => t.teamId)).toEqual(["t1", "t2"]);

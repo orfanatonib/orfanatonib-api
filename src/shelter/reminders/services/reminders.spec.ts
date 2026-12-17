@@ -48,7 +48,9 @@ describe("VisitReportReminderService", () => {
     findVisitsWithoutReport: jest.fn(),
     findTeamLeaders: jest.fn(),
   };
-  const notificationService = { sendVisitReportReminder: jest.fn() };
+  const notificationService = {
+    sendVisitReportReminder: jest.fn<Promise<void>, [string, ...unknown[]]>(),
+  };
 
   let service: VisitReportReminderService;
 

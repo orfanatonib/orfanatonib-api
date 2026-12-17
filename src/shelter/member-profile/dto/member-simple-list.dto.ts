@@ -21,20 +21,25 @@ class ProfileImageMiniDto {
 @Exclude()
 export class MemberSimpleListDto {
   @Expose()
-  @Transform(({ obj }) => obj.id)
+  @Transform(({ obj }: { obj: MemberProfileEntity }) => obj.id)
   memberProfileId!: string;
 
   @Expose()
-  @Transform(({ obj }) => obj.user?.name || obj.user?.email || "—")
+  @Transform(
+    ({ obj }: { obj: MemberProfileEntity }) =>
+      obj.user?.name || obj.user?.email || "—",
+  )
   name!: string;
 
   @Expose()
   @Type(() => ProfileImageMiniDto)
-  @Transform(({ obj }) => obj.user?.imageProfile || null)
+  @Transform(
+    ({ obj }: { obj: MemberProfileEntity }) => obj.user?.imageProfile || null,
+  )
   imageProfile?: ProfileImageMiniDto | null;
 
   @Expose()
-  @Transform(({ obj }) => !!obj.team)
+  @Transform(({ obj }: { obj: MemberProfileEntity }) => !!obj.team)
   vinculado!: boolean;
 }
 

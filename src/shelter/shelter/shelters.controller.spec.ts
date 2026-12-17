@@ -25,7 +25,9 @@ import { FeatureFlagGuard } from "src/core/feature-flags/guards/feature-flag.gua
 
 describe("SheltersController", () => {
   const createService = { execute: jest.fn() };
-  const featureFlagsService = { isEnabled: jest.fn() };
+  const featureFlagsService = {
+    isEnabled: jest.fn<Promise<boolean>, [string]>(),
+  };
   const getService = {
     findAllPaginated: jest.fn(),
     findAllSimple: jest.fn(),

@@ -71,7 +71,7 @@ export class ShelterMiniWithCoordinatorDto {
 
   @Expose()
   @Type(() => CoordinatorMiniDto)
-  @Transform(({ value }) => value ?? null)
+  @Transform(({ value }: { value: unknown }) => value ?? null)
   leader!: CoordinatorMiniDto | null;
 }
 
@@ -86,7 +86,7 @@ export class MemberResponseDto {
 
   @Expose()
   @Type(() => ShelterMiniWithCoordinatorDto)
-  @Transform(({ obj }) => {
+  @Transform(({ obj }: { obj: MemberProfileEntity }) => {
     if (!obj.team || !obj.team.shelter) {
       return null;
     }

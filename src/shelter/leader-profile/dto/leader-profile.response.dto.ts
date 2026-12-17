@@ -65,12 +65,16 @@ export class ShelterMiniWithCoordinatorDto {
 
   @Expose()
   @Type(() => TeamMiniDto)
-  @Transform(({ value }) => (Array.isArray(value) ? value : []))
+  @Transform(({ value }: { value: unknown }) =>
+    Array.isArray(value) ? (value as unknown[]) : [],
+  )
   teams!: TeamMiniDto[];
 
   @Expose()
   @Type(() => MemberMiniDto)
-  @Transform(({ value }) => (Array.isArray(value) ? value : []))
+  @Transform(({ value }: { value: unknown }) =>
+    Array.isArray(value) ? (value as unknown[]) : [],
+  )
   members!: MemberMiniDto[];
 }
 
@@ -98,7 +102,7 @@ export class LeaderResponseDto {
 
   @Expose()
   @Type(() => ShelterMiniWithCoordinatorDto)
-  @Transform(({ obj }) => {
+  @Transform(({ obj }: { obj: LeaderProfileEntity }) => {
     if (!obj.teams || !Array.isArray(obj.teams) || obj.teams.length === 0) {
       return [];
     }

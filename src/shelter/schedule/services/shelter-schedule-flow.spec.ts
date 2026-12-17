@@ -78,7 +78,9 @@ describe("DeleteShelterScheduleService.execute", () => {
         .fn()
         .mockResolvedValue([{ id: "e1" }, { id: "e2" }]),
     };
-    const deleteEvent = { remove: jest.fn().mockResolvedValue(undefined) };
+    const deleteEvent = {
+      remove: jest.fn<Promise<void>, [string]>().mockResolvedValue(undefined),
+    };
     return {
       scheduleRepo,
       eventRepo,

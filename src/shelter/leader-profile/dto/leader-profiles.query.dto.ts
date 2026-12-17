@@ -1,6 +1,5 @@
 import { Transform, Type } from "class-transformer";
 import {
-  IsBoolean,
   IsDateString,
   IsUUID,
   IsIn,
@@ -12,28 +11,36 @@ import {
 } from "class-validator";
 
 const BooleanQuery = () => {
-  return Transform(({ value, key, obj }) => {
-    const originalValue = obj[key];
-    if (
-      originalValue === undefined ||
-      originalValue === null ||
-      originalValue === ""
-    )
+  return Transform(
+    ({ key, obj }: { key: string; obj: Record<string, unknown> }) => {
+      const originalValue = obj[key];
+      if (
+        originalValue === undefined ||
+        originalValue === null ||
+        originalValue === ""
+      )
+        return undefined;
+
+      if (typeof originalValue === "boolean") return originalValue;
+
+      if (
+        typeof originalValue !== "string" &&
+        typeof originalValue !== "number"
+      )
+        return undefined;
+      const s = String(originalValue).trim().toLowerCase();
+      if (["true", "1", "yes", "y"].includes(s)) return true;
+      if (["false", "0", "no", "n"].includes(s)) return false;
+
       return undefined;
-
-    if (typeof originalValue === "boolean") return originalValue;
-
-    const s = String(originalValue).trim().toLowerCase();
-    if (["true", "1", "yes", "y"].includes(s)) return true;
-    if (["false", "0", "no", "n"].includes(s)) return false;
-
-    return undefined;
-  });
+    },
+  );
 };
 
 const toInt = (v: unknown): number | undefined => {
   if (v === undefined || v === null || v === "") return undefined;
-  const n = Number(String(v).trim());
+  if (typeof v !== "string" && typeof v !== "number") return undefined;
+  const n = Number(v);
   return Number.isFinite(n) ? n : undefined;
 };
 
