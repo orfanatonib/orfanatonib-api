@@ -1,3 +1,4 @@
+import { IdeasSectionSortBy } from "../enums/ideas-section-sort-by.enum";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   ResourceConflictException,
@@ -336,6 +337,29 @@ describe("serviços de ideias compartilhadas", () => {
       expect(mediaService.findBySections).toHaveBeenCalledTimes(1);
       expect(response.map((item) => item.medias.length)).toEqual([2, 1]);
     });
+
+    it.each([undefined, IdeasSectionSortBy.TITLE])(
+      "pagina ideias sem mídia, ordenação %s",
+      async (sortBy) => {
+        repository.findUnattachedFiltered.mockResolvedValue({
+          items: [buildSection({ id: "s2" })],
+          total: 3,
+        });
+        const query = { page: 2, limit: 2, sortBy };
+        const response = await service.findUnattached(query);
+        expect(repository.findUnattachedFiltered).toHaveBeenCalledWith(query);
+        expect(response).toMatchObject({
+          data: [{ id: "s2", medias: [] }],
+          meta: {
+            page: 2,
+            limit: 2,
+            totalItems: 3,
+            totalPages: 2,
+            orderBy: sortBy ?? "createdAt",
+          },
+        });
+      },
+    );
 
     it("o selo do painel usa a contagem do repositório", async () => {
       repository.countUnattached.mockResolvedValue(5);
