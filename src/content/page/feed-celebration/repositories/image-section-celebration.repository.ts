@@ -1,3 +1,4 @@
+import { retryDeadlock } from "../utils";
 import { Injectable } from "@nestjs/common";
 import { DataSource, Repository } from "typeorm";
 import { ImageSectionCelebrationEntity } from "../entities/image-section-celebration.entity";
@@ -9,12 +10,14 @@ export class ImageSectionCelebrationRepository extends Repository<ImageSectionCe
   }
 
   async insertCelebration(sectionId: string, userId: string): Promise<void> {
-    await this.insert({ sectionId, userId });
+    await retryDeadlock(() => this.insert({ sectionId, userId }));
   }
 
   /** Devolve quantas linhas foram removidas (0 = não havia celebração). */
   async deleteByUser(sectionId: string, userId: string): Promise<number> {
-    const result = await this.delete({ sectionId, userId });
+    const result = await retryDeadlock(() =>
+      this.delete({ sectionId, userId }),
+    );
     return result.affected ?? 0;
   }
 
