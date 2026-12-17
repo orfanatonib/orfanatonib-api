@@ -9,8 +9,8 @@ export class GetAddressService {
 
   async findById(
     id: string,
-    _em?: EntityManager,
+    em?: EntityManager,
   ): Promise<AddressEntity | null> {
-    return this.repo.findById(id);
+    return this.repo.findById(id, em);
   }
 }

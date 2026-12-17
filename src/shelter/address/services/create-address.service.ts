@@ -8,13 +8,13 @@ export class CreateAddressService {
   constructor(private readonly repo: AddressesRepository) {}
 
   create(partial: Partial<AddressEntity>): AddressEntity {
-    return this.repo.create(partial);
+    return this.repo.createAddress(partial);
   }
 
   async save(
     entity: AddressEntity,
-    _em?: EntityManager,
+    em?: EntityManager,
   ): Promise<AddressEntity> {
-    return this.repo.save(entity);
+    return this.repo.saveAddress(entity, em);
   }
 }

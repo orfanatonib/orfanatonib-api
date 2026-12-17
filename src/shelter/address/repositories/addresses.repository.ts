@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { DataSource, Repository } from "typeorm";
+import { DataSource, EntityManager, Repository } from "typeorm";
 import { AddressEntity } from "../entities/address.entity/address.entity";
 
 @Injectable()
@@ -16,11 +16,13 @@ export class AddressesRepository extends Repository<AddressEntity> {
     return this.merge(target, partial);
   }
 
-  saveAddress(entity: AddressEntity) {
+  saveAddress(entity: AddressEntity, manager?: EntityManager) {
+    if (manager) return manager.save(AddressEntity, entity);
     return this.save(entity);
   }
 
-  findById(id: string) {
+  findById(id: string, manager?: EntityManager) {
+    if (manager) return manager.findOne(AddressEntity, { where: { id } });
     return this.findOne({ where: { id } });
   }
 }

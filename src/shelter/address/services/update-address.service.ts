@@ -7,7 +7,7 @@ export class UpdateAddressService {
   constructor(private readonly repo: AddressesRepository) {}
 
   merge(target: AddressEntity, partial: Partial<AddressEntity>): AddressEntity {
-    return this.repo.merge(target, partial);
+    return this.repo.mergeAddress(target, partial);
   }
 
   async update(
@@ -18,7 +18,7 @@ export class UpdateAddressService {
     if (!entity) {
       throw new NotFoundException("Address not found");
     }
-    const merged = this.repo.merge(entity, partial);
-    return this.repo.save(merged);
+    const merged = this.repo.mergeAddress(entity, partial);
+    return this.repo.saveAddress(merged);
   }
 }

@@ -10,12 +10,12 @@ const ADDRESS = { id: "a1", street: "Rua A", city: "Manaus" } as AddressEntity;
 
 function build(found: AddressEntity | null = ADDRESS) {
   const repo = {
-    create: jest.fn(
+    createAddress: jest.fn(
       (partial: Partial<AddressEntity>) => ({ ...partial }) as AddressEntity,
     ),
-    save: jest.fn((entity: AddressEntity) => Promise.resolve(entity)),
+    saveAddress: jest.fn((entity: AddressEntity) => Promise.resolve(entity)),
     findById: jest.fn().mockResolvedValue(found),
-    merge: jest.fn(
+    mergeAddress: jest.fn(
       (target: AddressEntity, partial: Partial<AddressEntity>) =>
         ({ ...target, ...partial }) as AddressEntity,
     ),
@@ -32,14 +32,14 @@ describe("CreateAddressService", () => {
     const { create, repo } = build();
     const entity = create.create({ street: "Rua B" });
     expect(entity.street).toBe("Rua B");
-    expect(repo.save).not.toHaveBeenCalled();
+    expect(repo.saveAddress).not.toHaveBeenCalled();
     await create.save(entity);
-    expect(repo.save).toHaveBeenCalledWith(entity);
+    expect(repo.saveAddress).toHaveBeenCalledWith(entity, undefined);
   });
 
   it("falha do repositório propaga (nada é engolido)", async () => {
     const { create, repo } = build();
-    repo.save.mockRejectedValue(new Error("db"));
+    repo.saveAddress.mockRejectedValue(new Error("db"));
     await expect(create.save({} as AddressEntity)).rejects.toThrow("db");
   });
 });
@@ -56,7 +56,7 @@ describe("UpdateAddressService", () => {
     const { update, repo } = build();
     const out = await update.update("a1", { street: "Nova Rua" });
     expect(out).toMatchObject({ id: "a1", street: "Nova Rua", city: "Manaus" });
-    expect(repo.save).toHaveBeenCalled();
+    expect(repo.saveAddress).toHaveBeenCalled();
   });
 
   it("endereço inexistente é 404 e nada é gravado", async () => {
@@ -64,13 +64,13 @@ describe("UpdateAddressService", () => {
     await expect(update.update("x", { street: "Z" })).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(repo.save).not.toHaveBeenCalled();
+    expect(repo.saveAddress).not.toHaveBeenCalled();
   });
 
   it("merge não grava", () => {
     const { update, repo } = build();
     expect(update.merge(ADDRESS, { city: "Parintins" }).city).toBe("Parintins");
-    expect(repo.save).not.toHaveBeenCalled();
+    expect(repo.saveAddress).not.toHaveBeenCalled();
   });
 });
 
@@ -85,6 +85,15 @@ describe("AddressesService (fachada)", () => {
     await expect(facade.update("a1", { city: "Z" })).resolves.toMatchObject({
       city: "Z",
     });
-    expect(repo.save).toHaveBeenCalledTimes(2);
+    expect(repo.saveAddress).toHaveBeenCalledTimes(2);
   });
+});
+
+it("keeps reads and writes on the caller's transaction", async () => {
+  const { facade, repo } = build();
+  const manager = Object.create(null) as import("typeorm").EntityManager;
+  await facade.save(ADDRESS, manager);
+  await facade.findById(ADDRESS.id, manager);
+  expect(repo.saveAddress).toHaveBeenCalledWith(ADDRESS, manager);
+  expect(repo.findById).toHaveBeenCalledWith(ADDRESS.id, manager);
 });
