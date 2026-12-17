@@ -111,7 +111,7 @@ export class BullMqAiJobQueue extends AiJobQueuePort {
         throw new DelayedError();
       },
       {
-        connection: this.connection.duplicate({ maxRetriesPerRequest: null }),
+        connection: this.workerConnection,
         prefix: this.prefix,
         concurrency: limit,
       },

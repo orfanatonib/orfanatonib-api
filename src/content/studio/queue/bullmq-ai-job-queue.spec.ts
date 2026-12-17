@@ -63,14 +63,18 @@ describe("BullMqAiJobQueue (Redis real)", () => {
   run("processa o job e entrega só o id", async () => {
     const queue = make(`test:${Date.now()}:a`);
     const seen: Array<[string, number]> = [];
-    queue.start(async (job, attempt) => {
+    queue.start((job, attempt) => {
       seen.push([job.jobId, attempt]);
-      return { status: "done" };
+      return Promise.resolve<AiJobOutcome>({ status: "done" });
     }, 2);
     await queue.enqueue({ jobId: "job-1" });
     expect(await wait(() => seen.length === 1)).toBe(true);
     expect(seen[0]).toEqual(["job-1", 1]);
+    const worker = queue["worker"];
+    expect(worker).toBeDefined();
+    const client = await worker?.client;
     await queue.close();
+    expect(await wait(() => client?.status === "end")).toBe(true);
   });
 
   run(
@@ -78,11 +82,11 @@ describe("BullMqAiJobQueue (Redis real)", () => {
     async () => {
       const queue = make(`test:${Date.now()}:b`);
       const attempts: number[] = [];
-      queue.start(async (_job, attempt): Promise<AiJobOutcome> => {
+      queue.start((_job, attempt): Promise<AiJobOutcome> => {
         attempts.push(attempt);
-        return attempt < 3
-          ? { status: "retry", reason: "429" }
-          : { status: "done" };
+        return Promise.resolve<AiJobOutcome>(
+          attempt < 3 ? { status: "retry", reason: "429" } : { status: "done" },
+        );
       }, 1);
       await queue.enqueue({ jobId: "job-2" });
       expect(await wait(() => attempts.length === 3)).toBe(true);
@@ -94,11 +98,13 @@ describe("BullMqAiJobQueue (Redis real)", () => {
   run("falha definitiva e tentativas esgotadas não reagendam", async () => {
     const queue = make(`test:${Date.now()}:c`);
     const calls: string[] = [];
-    queue.start(async (job): Promise<AiJobOutcome> => {
+    queue.start((job): Promise<AiJobOutcome> => {
       calls.push(job.jobId);
-      return job.jobId === "hard"
-        ? { status: "failed", reason: "safety" }
-        : { status: "retry", reason: "429" };
+      return Promise.resolve<AiJobOutcome>(
+        job.jobId === "hard"
+          ? { status: "failed", reason: "safety" }
+          : { status: "retry", reason: "429" },
+      );
     }, 2);
     await queue.enqueue({ jobId: "hard" });
     await queue.enqueue({ jobId: "soft" });
@@ -118,9 +124,9 @@ describe("BullMqAiJobQueue (Redis real)", () => {
       const calls: string[] = [];
       await queue.enqueue({ jobId: "dup" });
       await queue.enqueue({ jobId: "dup" });
-      queue.start(async (job) => {
+      queue.start((job) => {
         calls.push(job.jobId);
-        return { status: "done" };
+        return Promise.resolve<AiJobOutcome>({ status: "done" });
       }, 1);
       expect(await wait(() => calls.length >= 1)).toBe(true);
       await new Promise((resolve) => setTimeout(resolve, 300));
