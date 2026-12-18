@@ -74,7 +74,7 @@ describe("GoogleLoginService", () => {
     });
   });
 
-  it("signs in an account that is complete and active", async () => {
+  it("[auth.post.auth-google#feliz] signs in an account that is complete and active", async () => {
     const result = await service.execute("credential");
 
     expect(result).toMatchObject({
@@ -84,6 +84,8 @@ describe("GoogleLoginService", () => {
       refreshToken: "refresh-token",
     });
     expect(result).toHaveProperty("user.id", "user-id");
+    expect(result).not.toHaveProperty("user.password");
+    expect(result).not.toHaveProperty("user.refreshToken");
   });
 
   it("creates a pending account on the first Google sign-in", async () => {
