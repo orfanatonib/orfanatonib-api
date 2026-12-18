@@ -60,6 +60,16 @@ describe("extractResourceIdFromParams", () => {
 });
 
 describe("extractIdFromResult", () => {
+  it("distingue chamadas de reunião e visita sem expor o conteúdo do lote", () => {
+    const a = { id: "11111111-1111-4111-8111-111111111111" };
+    const b = { id: "22222222-2222-4222-8222-222222222222" };
+    const key = extractIdFromResult([a, b]);
+    expect(key).toMatch(/^batch:[a-f0-9]{64}$/);
+    expect(extractIdFromResult([b, { ...a, comment: "privado" }])).toBe(key);
+    expect(extractIdFromResult([b])).not.toBe(key);
+    for (const rows of [[], [null], [a, { id: "nome" }], [a, { user: a }]])
+      expect(extractIdFromResult(rows)).toBeNull();
+  });
   it("apenas `id` string do topo", () => {
     expect(extractIdFromResult({ id: "novo" })).toBe("novo");
     expect(extractIdFromResult({ user: { id: "x" } })).toBeNull();

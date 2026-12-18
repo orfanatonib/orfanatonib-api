@@ -69,3 +69,5 @@ Somente administrador **e** com a flag `observability_audit` ligada (desligada p
 ## Testes
 
 Jest: `src/core/{request-context,observability,audit,log-records}`, `src/shared/providers/log-storage` (inclui teste de arquitetura: todo controller no grafo; `WriteAuditEventService` só no interceptor/filtro/boundary; nenhuma entidade TypeORM de log). Playwright: `e2e/live/observability-audit/observability-audit.api.spec.ts`.
+
+Para POST que retorna uma lista não vazia de objetos com UUID no campo `id`, o identificador do lote é `batch:` seguido do SHA-256 dos UUIDs ordenados e separados por vírgula. O ID da rota continua prioritário. Reunião e visita geram registros distintos, mesmo na mesma agenda. A lista de IDs e o conteúdo dos registros não são persistidos pela auditoria.

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { isUUID } from "class-validator";
 import { HttpStatus } from "@nestjs/common";
 
 import {
@@ -62,8 +64,24 @@ export function extractResourceIdFromParams(params: unknown): string | null {
   return null;
 }
 
-/** Em criação, só a propriedade `id` tipada do resultado, após narrowing. */
+/** Em lotes, só os UUIDs das linhas retornadas identificam a operação.
+ * A ordem não altera a identidade e nenhum campo pessoal entra na chave.
+ */
 export function extractIdFromResult(result: unknown): string | null {
+  if (!Array.isArray(result)) return resultId(result);
+  if (result.length === 0) return null;
+  const ids: string[] = [];
+  for (const row of result) {
+    const id = resultId(row);
+    if (!id || !isUUID(id)) return null;
+    ids.push(id);
+  }
+  return (
+    "batch:" + createHash("sha256").update(ids.sort().join(",")).digest("hex")
+  );
+}
+
+function resultId(result: unknown): string | null {
   if (typeof result !== "object" || result === null) return null;
   const id = (result as { id?: unknown }).id;
   return isSafeIdentifier(id) ? id : null;
