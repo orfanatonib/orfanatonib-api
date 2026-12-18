@@ -1,5 +1,5 @@
 @startuml observability-audit-flow
-!theme plain
+skinparam shadowing false
 hide footbox
 title Observability — request and job capture
 
