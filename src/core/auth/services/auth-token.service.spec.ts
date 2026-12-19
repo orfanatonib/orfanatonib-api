@@ -92,6 +92,16 @@ describe("AuthTokenService", () => {
   });
 
   describe("refresh", () => {
+    it("rejects an inactive account even with a matching refresh", async () => {
+      jwtService.verify.mockReturnValue({ sub: "user-id" });
+      getUsersService.findByIdOrNull.mockResolvedValue(
+        buildUserEntity({ active: false, refreshToken: "stored" }),
+      );
+      await expect(service.refresh("stored")).rejects.toThrow(
+        AuthErrorMessages.INVALID_REFRESH_TOKEN,
+      );
+      expect(jwtService.sign).not.toHaveBeenCalled();
+    });
     it("issues a new pair for a token that matches the stored one", async () => {
       jwtService.verify.mockReturnValue({ sub: "user-id" });
       getUsersService.findByIdOrNull.mockResolvedValue(

@@ -91,7 +91,7 @@ export class AuthTokenService {
     }
 
     const user = await this.getUsersService.findByIdOrNull(payload.sub);
-    return user && user.refreshToken === token ? user : null;
+    return user?.active && user.refreshToken === token ? user : null;
   }
 
   private refreshSecret(): string {

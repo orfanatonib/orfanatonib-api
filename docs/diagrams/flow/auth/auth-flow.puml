@@ -8,6 +8,7 @@ skinparam ParticipantBorderColor #37474F
 
 actor "Usuário\n(orfanatonib-app)" as Client
 participant "AuthController" as Controller
+participant "UserController" as UserController
 participant "LoginService" as LoginSvc
 participant "GoogleLoginService" as GoogleSvc
 participant "AuthTokenService" as TokenSvc
@@ -89,7 +90,7 @@ TokenSvc -> Jwt : verify(token, refreshSecret)
 TokenSvc -> Users : findByIdOrNull(sub)
 note right of TokenSvc
   O token precisa ser o ÚLTIMO emitido:
-  user.refreshToken === token.
+  user.active e user.refreshToken === token.
   É o que invalida a sessão antiga.
 end note
 TokenSvc -> TokenSvc : issueFor(user)
@@ -100,8 +101,17 @@ deactivate TokenSvc
 Controller -> TokenSvc : logout(userId)
 TokenSvc -> UpdateUser : setRefreshToken(id, null)
 
+== Desativação ==
+Client -> UserController : PUT /users/{id} com active=false (admin)
+UserController -> UpdateUser : update(id, dto)
+note right of UpdateUser
+  Grava active=false e refreshToken=null na mesma atualização.
+end note
+
 == GET /auth/me ==
 Client -> Controller : Authorization: Bearer + access token
+Controller -> Users : JwtStrategy valida conta ativa e papel atual
+Users --> Controller : 401 se inativa ou papel divergente
 Controller -> Controller : JwtAuthGuard → request.user.userId
 Controller -> MeSvc : execute(userId)
 activate MeSvc

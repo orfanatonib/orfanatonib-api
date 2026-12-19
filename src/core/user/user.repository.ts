@@ -8,6 +8,10 @@ import { createdRange } from "src/shared/list-query/list-query.util";
 
 @Injectable()
 export class UserRepository {
+  hasActiveAccount(id: string, role?: UserRole): Promise<boolean> {
+    return this.repo.existsBy({ id, active: true, ...(role ? { role } : {}) });
+  }
+
   constructor(
     @InjectRepository(UserEntity)
     private readonly repo: Repository<UserEntity>,

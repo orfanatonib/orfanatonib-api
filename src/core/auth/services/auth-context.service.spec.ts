@@ -1,3 +1,4 @@
+import { GetUsersService } from "src/core/user/services/get-user.service";
 import { Test } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
@@ -14,6 +15,7 @@ const authenticated = (token = "token") =>
   requestWith({ authorization: `Bearer ${token}` });
 
 describe("AuthContextService", () => {
+  const users = { hasActiveAccount: jest.fn().mockResolvedValue(true) };
   const jwt = { verifyAsync: jest.fn(), decode: jest.fn() };
   const config = { getOrThrow: jest.fn() };
 
@@ -25,6 +27,7 @@ describe("AuthContextService", () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         AuthContextService,
+        { provide: GetUsersService, useValue: users },
         { provide: JwtService, useValue: jwt },
         { provide: ConfigService, useValue: config },
       ],
@@ -39,6 +42,15 @@ describe("AuthContextService", () => {
       role: "ADMIN",
     });
     jwt.decode.mockReturnValue({ sub: "user-id", role: "leader" });
+  });
+
+  it("treats a disabled account as anonymous on optional routes", async () => {
+    users.hasActiveAccount.mockResolvedValueOnce(false);
+    await expect(service.tryGetPayload(authenticated())).resolves.toBeNull();
+    expect(users.hasActiveAccount).toHaveBeenCalledWith(
+      "user-id",
+      UserRole.ADMIN,
+    );
   });
 
   it("verifies the token with the configured secret", async () => {

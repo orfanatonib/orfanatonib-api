@@ -1,3 +1,4 @@
+import { UserRole } from "../../auth/auth.types";
 import type { MediaItemEntity } from "src/shared/media/media-item/media-item.entity";
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { UserEntity } from "../entities/user.entity";
@@ -10,6 +11,12 @@ import { UserErrorMessages } from "../constants/user.constants";
 @Injectable()
 export class GetUsersService {
   private readonly logger = new Logger(GetUsersService.name);
+
+  hasActiveAccount(id: string, role?: UserRole): Promise<boolean> {
+    return !id
+      ? Promise.resolve(false)
+      : this.userRepo.hasActiveAccount(id, role);
+  }
 
   constructor(
     private readonly userRepo: UserRepository,

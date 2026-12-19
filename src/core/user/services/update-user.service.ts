@@ -98,7 +98,10 @@ export class UpdateUserService {
         }
       }
     }
-    const user = await this.userRepo.update(id, dto);
+    const user = await this.userRepo.update(
+      id,
+      nextActive ? dto : { ...dto, refreshToken: null },
+    );
     this.logger.log(UserLogs.UPDATED(id));
 
     if (activeInDto && nextActive && !current.active) {

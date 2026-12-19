@@ -1,3 +1,4 @@
+import { GetUsersService } from "src/core/user/services/get-user.service";
 import { Injectable } from "@nestjs/common";
 import { Request } from "express";
 import { JwtService } from "@nestjs/jwt";
@@ -21,6 +22,7 @@ export class AuthContextService {
   constructor(
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly users: GetUsersService,
   ) {}
 
   getTokenFromRequest(req: Request): string | null {
@@ -31,6 +33,14 @@ export class AuthContextService {
     const secret = readJwtSecret(this.config);
 
     const payload = await this.jwt.verifyAsync<JwtPayload>(token, { secret });
+    if (
+      !(await this.users.hasActiveAccount(
+        payload.sub,
+        normalizeRole(payload.role),
+      ))
+    ) {
+      throw new UnauthenticatedException(AuthErrorMessages.NOT_AUTHENTICATED);
+    }
     return this.normalizePayload(payload);
   }
 
