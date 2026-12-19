@@ -5,11 +5,13 @@ import { GetUsersQueryDto } from "./dto/get-users-query.dto";
 import { UserRepository } from "./user.repository";
 
 function fakeQb() {
-  const qb: Record<string, jest.Mock> = {};
+  const qb: Record<string, jest.Mock<unknown, unknown[]>> = {};
   for (const m of ["select", "andWhere", "orderBy", "skip", "take"]) {
-    qb[m] = jest.fn().mockReturnValue(qb);
+    qb[m] = jest.fn<unknown, unknown[]>().mockReturnValue(qb);
   }
-  qb.getManyAndCount = jest.fn().mockResolvedValue([[], 0]);
+  qb.getManyAndCount = jest
+    .fn<unknown, unknown[]>()
+    .mockReturnValue(Promise.resolve([[], 0]));
   return qb;
 }
 

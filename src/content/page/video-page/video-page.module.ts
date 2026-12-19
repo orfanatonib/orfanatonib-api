@@ -14,11 +14,7 @@ import { UpdateVideosPageService } from "./services/update-video-page.service";
 import { VideoPageMediaService } from "./services/video-page-media.service";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([VideosPage]),
-    RouteModule,
-    MediaModule,
-  ],
+  imports: [TypeOrmModule.forFeature([VideosPage]), RouteModule, MediaModule],
   controllers: [VideosPageController],
   providers: [
     CreateVideosPageService,
