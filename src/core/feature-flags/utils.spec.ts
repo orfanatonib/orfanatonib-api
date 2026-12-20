@@ -80,7 +80,9 @@ describe("catalogDefaultFor", () => {
     expect(catalogDefaultFor("contact_form")).toBe(true);
     expect(catalogDefaultFor("member_area")).toBe(false);
     expect(catalogDefaultFor("member_area", "member")).toBe(true);
-    expect(catalogDefaultFor("ministry_fair_integration", "member")).toBe(false);
+    expect(catalogDefaultFor("ministry_fair_integration", "member")).toBe(
+      false,
+    );
     expect(catalogDefaultFor("ministry_fair_integration", "leader")).toBe(true);
   });
 

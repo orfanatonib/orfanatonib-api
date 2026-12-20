@@ -184,7 +184,7 @@ class TestAppModule {
 }
 
 describe("auditoria e observabilidade de ponta a ponta (sem serviços reais)", () => {
-  let app: INestApplication;
+  let app: INestApplication<import("node:http").Server>;
 
   const flush = async () => {
     await app.get(WriteAuditEventService).settle();
