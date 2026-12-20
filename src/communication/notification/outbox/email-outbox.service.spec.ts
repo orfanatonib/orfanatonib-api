@@ -176,6 +176,33 @@ describe("EmailOutboxService", () => {
       expect(repository.save).not.toHaveBeenCalled();
     });
 
+    it("limita lotes simultâneos sem bloquear avisos individuais e libera a fila após erro", async () => {
+      const recipients = Array.from(
+        { length: OUTBOX_CONFIG.SKIPPED_INSERT_CHUNK + 1 },
+        (_, i) => `aviso${i}@orfanatonib.test`,
+      );
+      let release!: () => void;
+      const blocked = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      repository.insertMany.mockImplementationOnce(async () => {
+        await blocked;
+        throw new Error("falha no lote");
+      });
+      const first = service.recordSkipped(buildInput({ recipients }));
+      const second = service.recordSkipped(buildInput({ recipients }));
+      await Promise.resolve();
+      const started = repository.insertMany.mock.calls.length;
+      await service.recordSkipped(buildInput());
+      const withSingle = repository.insertMany.mock.calls.length;
+      release();
+      await expect(first).rejects.toThrow("falha no lote");
+      await second;
+      expect(started).toBe(1);
+      expect(withSingle).toBe(2);
+      expect(repository.insertMany).toHaveBeenCalledTimes(4);
+    });
+
     it("não grava nada sem destinatário", async () => {
       await service.recordSkipped(buildInput({ recipients: [] }));
 

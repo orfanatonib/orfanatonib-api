@@ -50,6 +50,9 @@ alt alguma flag desligada
   note right of Outbox
     Fica o rastro de que a aplicação
     quis avisar alguém.
+    Avisos grandes são gravados um por vez
+    por instância, em lotes de até 100.
+    Avisos individuais não aguardam essa fila.
   end note
 else envio liberado
   opt dedupeKey já existe

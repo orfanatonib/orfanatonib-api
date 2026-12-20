@@ -15,6 +15,8 @@ import { OutboxEnqueueInput } from "../types";
 export class EmailOutboxService {
   private readonly logger = new Logger(EmailOutboxService.name);
 
+  private skippedBroadcastTail: Promise<void> = Promise.resolve();
+
   constructor(private readonly repository: EmailOutboxRepository) {}
 
   async enqueue(input: OutboxEnqueueInput): Promise<EmailOutboxEntity[]> {
@@ -66,6 +68,28 @@ export class EmailOutboxService {
     const recipients = [...new Set(input.recipients.filter((email) => email))];
     if (recipients.length === 0) return;
 
+    // Avisos simultâneos de eventos não devem ocupar o pool inteiro.
+    // Só os envios grandes aguardam. Cada chamada recebe o próprio erro.
+    if (recipients.length <= OUTBOX_CONFIG.SKIPPED_INSERT_CHUNK) {
+      return this.insertSkipped(input, recipients);
+    }
+    const previous = this.skippedBroadcastTail;
+    let release!: () => void;
+    this.skippedBroadcastTail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    try {
+      await this.insertSkipped(input, recipients);
+    } finally {
+      release();
+    }
+  }
+
+  private async insertSkipped(
+    input: OutboxEnqueueInput,
+    recipients: string[],
+  ): Promise<void> {
     const entries = recipients.map((recipient) =>
       this.repository.create({
         templateKey: input.templateKey,
