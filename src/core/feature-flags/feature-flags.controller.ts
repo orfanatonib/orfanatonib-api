@@ -15,6 +15,8 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { Request } from "express";
+import { UnauthenticatedException } from "src/common/exceptions";
+import { AuthErrorMessages } from "../auth/constants/auth.constants";
 
 import { PaginatedResponseDto } from "src/shared/dto/paginated-response.dto";
 
@@ -89,6 +91,10 @@ export class FeatureFlagsController {
   @Get("map")
   async getFlagsMap(@Req() request: Request): Promise<Record<string, boolean>> {
     const role = await this.authContext.getRole(request);
+    // A sessão expirada deve passar pelo refresh do cliente antes de mudar o menu.
+    if (!role && this.authContext.getTokenFromRequest(request)) {
+      throw new UnauthenticatedException(AuthErrorMessages.NOT_AUTHENTICATED);
+    }
     return this.getService.getFlagsMap(role);
   }
 

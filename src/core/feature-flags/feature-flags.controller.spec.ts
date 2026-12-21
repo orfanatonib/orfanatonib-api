@@ -1,3 +1,4 @@
+import { UnauthenticatedException } from "src/common/exceptions";
 import { Test } from "@nestjs/testing";
 import { Request } from "express";
 
@@ -40,7 +41,7 @@ describe("FeatureFlagsController", () => {
     setEnabled: jest.fn(),
   };
   const deleteService = { remove: jest.fn() };
-  const authContext = { getRole: jest.fn() };
+  const authContext = { getRole: jest.fn(), getTokenFromRequest: jest.fn() };
 
   const request = { headers: {} } as Request;
   const flag = {
@@ -143,6 +144,25 @@ describe("FeatureFlagsController", () => {
     });
     expect(authContext.getRole).toHaveBeenCalledWith(request);
     expect(getService.getFlagsMap).toHaveBeenCalledWith(UserRole.LEADER);
+  });
+
+  it("rejects a stale session before returning anonymous flags", async () => {
+    authContext.getRole.mockResolvedValue(null);
+    authContext.getTokenFromRequest.mockReturnValueOnce("expired");
+    await expect(controller.getFlagsMap(request)).rejects.toThrow(
+      UnauthenticatedException,
+    );
+    expect(getService.getFlagsMap).not.toHaveBeenCalled();
+  });
+
+  it("keeps the flag map public when no session was supplied", async () => {
+    authContext.getRole.mockResolvedValue(null);
+    authContext.getTokenFromRequest.mockReturnValueOnce(null);
+    getService.getFlagsMap.mockResolvedValue({ member_area: false });
+    await expect(controller.getFlagsMap(request)).resolves.toEqual({
+      member_area: false,
+    });
+    expect(getService.getFlagsMap).toHaveBeenCalledWith(null);
   });
 
   it("evaluates a single public flag using the optional role", async () => {
