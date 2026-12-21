@@ -16,7 +16,10 @@ describe("AuthTokenService", () => {
   const jwtService = { sign: jest.fn(), verify: jest.fn() };
   const configService = { getOrThrow: jest.fn() };
   const getUsersService = { findByIdOrNull: jest.fn() };
-  const updateUserService = { setRefreshToken: jest.fn() };
+  const updateUserService = {
+    setRefreshToken: jest.fn(),
+    rotateRefreshToken: jest.fn(),
+  };
 
   let service: AuthTokenService;
 
@@ -41,6 +44,7 @@ describe("AuthTokenService", () => {
     configService.getOrThrow.mockImplementation((key: string) =>
       key === "JWT_REFRESH_SECRET" ? "refresh-secret" : "7d",
     );
+    updateUserService.rotateRefreshToken.mockResolvedValue(true);
     updateUserService.setRefreshToken.mockResolvedValue(undefined);
   });
 
@@ -115,6 +119,22 @@ describe("AuthTokenService", () => {
       expect(jwtService.verify).toHaveBeenCalledWith("guardado", {
         secret: "refresh-secret",
       });
+    });
+
+    it("rejects a refresh that lost a concurrent rotation or logout", async () => {
+      jwtService.verify.mockReturnValue({ sub: "user-id" });
+      const user = buildUserEntity({ refreshToken: "guardado" });
+      getUsersService.findByIdOrNull.mockResolvedValue(user);
+      updateUserService.rotateRefreshToken.mockResolvedValueOnce(false);
+      await expect(service.refresh("guardado")).rejects.toThrow(
+        AuthErrorMessages.INVALID_REFRESH_TOKEN,
+      );
+      expect(updateUserService.rotateRefreshToken).toHaveBeenCalledWith(
+        user.id,
+        "guardado",
+        "refresh-token",
+      );
+      expect(updateUserService.setRefreshToken).not.toHaveBeenCalled();
     });
 
     it("refuses a request with no refresh token", async () => {

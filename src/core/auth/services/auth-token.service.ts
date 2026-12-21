@@ -30,6 +30,12 @@ export class AuthTokenService {
 
   /** Emite o par e já persiste o refresh, que é comparado na renovação. */
   async issueFor(user: UserEntity): Promise<AuthTokensDto> {
+    const tokens = this.signPair(user);
+    await this.updateUserService.setRefreshToken(user.id, tokens.refreshToken);
+    return tokens;
+  }
+
+  private signPair(user: UserEntity): AuthTokensDto {
     const claims: AuthTokenClaims = {
       sub: user.id,
       email: user.email,
@@ -49,8 +55,6 @@ export class AuthTokenService {
         ),
       }),
     };
-
-    await this.updateUserService.setRefreshToken(user.id, tokens.refreshToken);
     return tokens;
   }
 
@@ -72,7 +76,18 @@ export class AuthTokenService {
       );
     }
 
-    return this.issueFor(user);
+    const tokens = this.signPair(user);
+    const rotated = await this.updateUserService.rotateRefreshToken(
+      user.id,
+      token,
+      tokens.refreshToken,
+    );
+    if (!rotated) {
+      throw new UnauthenticatedException(
+        AuthErrorMessages.INVALID_REFRESH_TOKEN,
+      );
+    }
+    return tokens;
   }
 
   async logout(userId: string): Promise<MessageResponseDto> {

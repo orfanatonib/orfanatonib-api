@@ -93,8 +93,13 @@ note right of TokenSvc
   user.active e user.refreshToken === token.
   É o que invalida a sessão antiga.
 end note
-TokenSvc -> TokenSvc : issueFor(user)
-TokenSvc --> Controller : novo par
+TokenSvc -> TokenSvc : signPair(user)
+TokenSvc -> UpdateUser : rotateRefreshToken(id, anterior, novo)
+alt conta ativa e token anterior ainda vigente
+  TokenSvc --> Controller : novo par
+else token já substituído ou revogado
+  TokenSvc --> Controller : 401
+end
 deactivate TokenSvc
 
 == POST /auth/logout ==

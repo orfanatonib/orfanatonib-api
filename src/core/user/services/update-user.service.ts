@@ -31,6 +31,14 @@ export class UpdateUserService {
     await this.userRepo.update(id, { emailVerifiedAt: verifiedAt });
   }
 
+  rotateRefreshToken(
+    id: string,
+    previous: string,
+    next: string,
+  ): Promise<boolean> {
+    return this.userRepo.rotateRefreshToken(id, previous, next);
+  }
+
   async setRefreshToken(id: string, token: string | null): Promise<void> {
     await this.userRepo.updateRefreshToken(id, token);
   }

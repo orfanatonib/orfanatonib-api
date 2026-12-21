@@ -35,6 +35,7 @@ describe("Falha de colaborador nos casos de uso de autenticação", () => {
   const updateUser = {
     update: jest.fn(),
     setRefreshToken: jest.fn(),
+    rotateRefreshToken: jest.fn(),
     markEmailVerified: jest.fn(),
   };
   const updateMember = { assignTeamForUser: jest.fn() };
@@ -140,9 +141,11 @@ describe("Falha de colaborador nos casos de uso de autenticação", () => {
     getUsers.findByIdOrNull.mockResolvedValue(
       buildUserEntity({ refreshToken: "antigo" }),
     );
-    updateUser.setRefreshToken.mockRejectedValue(boom);
+    updateUser.rotateRefreshToken.mockRejectedValue(boom);
 
     await expect(tokenService().refresh("antigo")).rejects.toThrow(boom);
+    expect(updateUser.rotateRefreshToken).toHaveBeenCalledTimes(1);
+    expect(updateUser.setRefreshToken).not.toHaveBeenCalled();
   });
 
   it("[auth.post.auth-logout#falha-do-colaborador-sem-efeito-parcial] se limpar o refresh falha, o logout não responde sucesso", async () => {

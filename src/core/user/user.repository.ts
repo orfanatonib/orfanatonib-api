@@ -65,6 +65,18 @@ export class UserRepository {
     await this.repo.delete(id);
   }
 
+  async rotateRefreshToken(
+    id: string,
+    previous: string,
+    next: string,
+  ): Promise<boolean> {
+    const result = await this.repo.update(
+      { id, active: true, refreshToken: previous },
+      { refreshToken: next },
+    );
+    return result.affected === 1;
+  }
+
   async updateRefreshToken(
     id: string,
     refreshToken: string | null,
