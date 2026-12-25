@@ -39,6 +39,11 @@ jobs:
 
       - name: ✅ Run tests
         run: npm test
+        env:
+          # Valores dummy só para os testes no CI (nenhum segredo real; staging usa secrets no deploy).
+          JWT_SECRET: ci-test-jwt-secret-not-for-production
+          JWT_EXPIRES_IN: 1h
+          JWT_REFRESH_SECRET: ci-test-jwt-refresh-secret-not-for-production
 
       - name: 🏗 Build project
         run: npm run build
