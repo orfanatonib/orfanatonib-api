@@ -61,4 +61,4 @@ O Valkey compartilhado da stack (voto/juri) está em `allkeys-lru` 128 MB e fora
 - Ensaio local com backup real: **ok**. `remote-deploy.sh`: só checagem de sintaxe; **nunca executado na EC2** — rodar `DRY_RUN=1` primeiro (confirma também se o SSM aceita o tamanho do script).
 - Não verificado: permissão da instância para gravar em `mysql/pre-deploy/` do bucket de backup.
 - Pendentes fora deste repo: serviço Valkey dedicado, chaves faltantes no `orfanato.env`, tabela DynamoDB de logs, permissão da instância.
-- O deploy do **staging** (`deploy-staging.yml`) não foi alterado e segue com outro mecanismo.
+- Não existe mais ambiente de staging: os workflows `build-staging.yml` e `deploy-staging.yml` foram removidos (2026-12-25); só produção.
