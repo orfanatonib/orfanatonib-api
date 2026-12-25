@@ -3,14 +3,14 @@ import {
   Logger,
   OnModuleDestroy,
   OnModuleInit,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { randomUUID } from 'node:crypto';
-import { Job, Queue, QueueEvents, Worker } from 'bullmq';
-import Redis from 'ioredis';
-import { AI_QUEUE } from './constants';
-import { redisNamespace } from './namespace.utils';
-import { AiQueueFailure, AiQueueFeature, AiQueueMethod } from './enums';
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { randomUUID } from "node:crypto";
+import { Job, Queue, QueueEvents, Worker } from "bullmq";
+import Redis from "ioredis";
+import { AI_QUEUE } from "./constants";
+import { redisNamespace } from "./namespace.utils";
+import { AiQueueFailure, AiQueueFeature, AiQueueMethod } from "./enums";
 import {
   AiQueueCompletion,
   AiQueueConfig,
@@ -18,7 +18,7 @@ import {
   AiQueueRequestOptions,
   AiQueueResponse,
   AiQueueResult,
-} from './types';
+} from "./types";
 import {
   aiBodyBytes,
   aiQueueEndpoint,
@@ -27,10 +27,10 @@ import {
   redisConnection,
   restoreAiError,
   serializeAiBody,
-} from './utils';
-import { AiQueueException } from './ai-queue.exception';
-import { AiRequestProcessor } from './ai-request.processor';
-import { waitForAiJob } from './wait-for-ai-job.utils';
+} from "./utils";
+import { AiQueueException } from "./ai-queue.exception";
+import { AiRequestProcessor } from "./ai-request.processor";
+import { waitForAiJob } from "./wait-for-ai-job.utils";
 
 @Injectable()
 export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
@@ -57,20 +57,20 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
     const prefix = redisNamespace((key) => config.get<string>(key));
     this.settings = {
       connection: redisConnection(
-        config.get<string>('REDIS_URL') || AI_QUEUE.redisUrl,
+        config.get<string>("REDIS_URL") || AI_QUEUE.redisUrl,
       ),
       prefix,
       concurrency: queueInteger(
-        config.get('AI_QUEUE_CONCURRENCY'),
+        config.get("AI_QUEUE_CONCURRENCY"),
         AI_QUEUE.concurrency,
         AI_QUEUE.maxConcurrency,
-        'AI_QUEUE_CONCURRENCY',
+        "AI_QUEUE_CONCURRENCY",
       ),
       waitMs: queueInteger(
-        config.get('AI_QUEUE_WAIT_MS'),
+        config.get("AI_QUEUE_WAIT_MS"),
         AI_QUEUE.waitMs,
         AI_QUEUE.maxWaitMs,
-        'AI_QUEUE_WAIT_MS',
+        "AI_QUEUE_WAIT_MS",
       ),
     };
   }
@@ -118,8 +118,8 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
       commandTimeout: AI_QUEUE.connectionMs,
     };
     this.redis = new Redis({ ...producerConnection, lazyConnect: true });
-    this.redis.on('error', (error: unknown) =>
-      this.logConnectionError('producer', error),
+    this.redis.on("error", (error: unknown) =>
+      this.logConnectionError("producer", error),
     );
     // Result writes carry image payloads: a dedicated connection with a
     // generous timeout keeps a slow SET from discarding a paid answer.
@@ -128,8 +128,8 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
       commandTimeout: AI_QUEUE.workerCommandMs,
       lazyConnect: true,
     });
-    this.workerRedis.on('error', (error: unknown) =>
-      this.logConnectionError('worker-store', error),
+    this.workerRedis.on("error", (error: unknown) =>
+      this.logConnectionError("worker-store", error),
     );
     await Promise.all([this.redis.connect(), this.workerRedis.connect()]);
     this.queue = new Queue<AiQueueRequest, AiQueueCompletion>(AI_QUEUE.name, {
@@ -166,23 +166,23 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
         maxStalledCount: 1,
       },
     );
-    this.queue.on('error', (error: unknown) =>
-      this.logConnectionError('queue', error),
+    this.queue.on("error", (error: unknown) =>
+      this.logConnectionError("queue", error),
     );
     // Each waiting request registers one closing listener, removed on settlement.
     this.queue.setMaxListeners(0);
-    this.events.on('error', (error: unknown) =>
-      this.logConnectionError('events', error),
+    this.events.on("error", (error: unknown) =>
+      this.logConnectionError("events", error),
     );
-    this.worker.on('error', (error: unknown) =>
-      this.logConnectionError('worker', error),
+    this.worker.on("error", (error: unknown) =>
+      this.logConnectionError("worker", error),
     );
-    this.worker.on('failed', (job, error) =>
+    this.worker.on("failed", (job, error) =>
       this.logger.warn(
-        `[ai-queue] job=${job?.id ?? 'desconhecido'} outcome=failed reason=${aiQueueErrorSummary(error)}`,
+        `[ai-queue] job=${job?.id ?? "desconhecido"} outcome=failed reason=${aiQueueErrorSummary(error)}`,
       ),
     );
-    this.worker.on('stalled', (jobId) =>
+    this.worker.on("stalled", (jobId) =>
       this.logger.warn(`[ai-queue] job=${jobId} outcome=stalled`),
     );
     await Promise.all([
@@ -194,11 +194,11 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
     await this.beat();
     void this.worker
       .run()
-      .catch((error: unknown) => this.logConnectionError('worker', error));
+      .catch((error: unknown) => this.logConnectionError("worker", error));
     this.heartbeat = setInterval(
       () =>
         void this.beat().catch((error: unknown) =>
-          this.logConnectionError('heartbeat', error),
+          this.logConnectionError("heartbeat", error),
         ),
       AI_QUEUE.producerHeartbeatMs,
     );
@@ -206,7 +206,7 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
     this.cleanup = setInterval(
       () =>
         void this.clean().catch((error: unknown) =>
-          this.logConnectionError('cleanup', error),
+          this.logConnectionError("cleanup", error),
         ),
       AI_QUEUE.cleanupIntervalMs,
     );
@@ -220,8 +220,8 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
   private async beat(): Promise<void> {
     await this.redis?.set(
       this.producerKey(),
-      '1',
-      'PX',
+      "1",
+      "PX",
       AI_QUEUE.producerTtlMs,
     );
   }
@@ -256,7 +256,7 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
 
   private available(): boolean {
     return Boolean(
-      this.ready && this.queue && this.events && this.redis?.status === 'ready',
+      this.ready && this.queue && this.events && this.redis?.status === "ready",
     );
   }
 
@@ -299,14 +299,14 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
       options.timeout,
       AI_QUEUE.defaultRequestMs,
       AI_QUEUE.maxRequestMs,
-      'timeout',
+      "timeout",
     );
     const waitMs = Math.min(
       queueInteger(
         options.waitMs,
         this.settings.waitMs,
         AI_QUEUE.maxWaitMs,
-        'waitMs',
+        "waitMs",
       ),
       this.settings.waitMs,
     );
@@ -325,7 +325,7 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
         options.maxContentLength,
         AI_QUEUE.maxResponseBytes,
         AI_QUEUE.maxResponseBytes,
-        'maxContentLength',
+        "maxContentLength",
       ),
     };
     const jobId = randomUUID();
@@ -364,7 +364,7 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
     }
     await job
       .remove()
-      .catch((error: unknown) => this.logConnectionError('remove', error));
+      .catch((error: unknown) => this.logConnectionError("remove", error));
     if (!result.success)
       throw result.error.queueFailure
         ? new AiQueueException(result.error.queueFailure)
@@ -380,8 +380,8 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
     await this.redis
       ?.set(
         `${this.settings.prefix}:llm-cancel:${jobId}`,
-        '1',
-        'PX',
+        "1",
+        "PX",
         this.settings.waitMs + AI_QUEUE.maxRequestMs + AI_QUEUE.terminalGraceMs,
       )
       .catch(() => undefined);
@@ -392,12 +392,12 @@ export class AiRequestQueueService implements OnModuleInit, OnModuleDestroy {
     await this.queue?.clean(
       AI_QUEUE.resultTtlMs,
       AI_QUEUE.retainedJobCount,
-      'completed',
+      "completed",
     );
     await this.queue?.clean(
       AI_QUEUE.resultTtlMs,
       AI_QUEUE.retainedJobCount,
-      'failed',
+      "failed",
     );
   }
 

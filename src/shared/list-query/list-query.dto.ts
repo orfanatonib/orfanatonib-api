@@ -35,7 +35,10 @@ export class ListQueryDto {
 
   /** Início do intervalo de criação (inclusivo), `AAAA-MM-DD`, no fuso local do servidor. */
   @IsOptional()
-  @IsDateString({ strict: true }, { message: "createdFrom deve ser AAAA-MM-DD" })
+  @IsDateString(
+    { strict: true },
+    { message: "createdFrom deve ser AAAA-MM-DD" },
+  )
   createdFrom?: string;
 
   /** Fim do intervalo de criação (inclusivo, dia inteiro), `AAAA-MM-DD`, no fuso local do servidor. */

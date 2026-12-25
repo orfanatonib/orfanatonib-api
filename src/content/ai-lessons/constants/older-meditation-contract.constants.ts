@@ -1,16 +1,16 @@
 import {
   OLDER_MEDITATION_MAX_ACTIVITIES,
   OLDER_MEDITATION_MIN_ACTIVITIES,
-} from './lesson-document.constants';
+} from "./lesson-document.constants";
 import {
   OlderMeditationGoal,
   OlderMeditationMechanic,
   OlderMeditationReviewCode,
   OlderMeditationReviewSeverity,
-} from '../enums/older-meditation.enums';
+} from "../enums/older-meditation.enums";
 
 /** Faixa etária da meditação dos maiores, usada nos prompts de texto e de arte. */
-export const OLDER_MEDITATION_AGE_GROUP = '8 a 12 anos';
+export const OLDER_MEDITATION_AGE_GROUP = "8 a 12 anos";
 
 export const OLDER_MEDITATION_LIMITS = {
   /** 3 ou 4 questões: a quantidade acompanha o tamanho dos exercícios. */
@@ -34,129 +34,129 @@ export const OLDER_MEDITATION_LIMITS = {
   maximumSequenceEvents: 8,
 } as const;
 
-const strings = { type: 'array', items: { type: 'string' } } as const;
+const strings = { type: "array", items: { type: "string" } } as const;
 export const OLDER_MEDITATION_ACTIVITY_SCHEMA = {
-  type: 'object',
+  type: "object",
   additionalProperties: false,
   required: [
-    'number',
-    'mechanic',
-    'goal',
-    'sourceExcerpt',
-    'context',
-    'command',
-    'supportText',
-    'subitems',
-    'visualRequired',
-    'sequenceEvents',
+    "number",
+    "mechanic",
+    "goal",
+    "sourceExcerpt",
+    "context",
+    "command",
+    "supportText",
+    "subitems",
+    "visualRequired",
+    "sequenceEvents",
   ],
   properties: {
     sequenceEvents: {
-      type: 'array',
+      type: "array",
       description:
-        'Somente SEQUENCE: acontecimentos com relato e ordem cronológica dentro desse relato. Vazio nas demais mecânicas. O servidor embaralha, numera a lista e calcula o gabarito; não coloque lista duplicada em supportText.',
+        "Somente SEQUENCE: acontecimentos com relato e ordem cronológica dentro desse relato. Vazio nas demais mecânicas. O servidor embaralha, numera a lista e calcula o gabarito; não coloque lista duplicada em supportText.",
       items: {
-        type: 'object',
+        type: "object",
         additionalProperties: false,
-        required: ['story', 'text', 'order'],
+        required: ["story", "text", "order"],
         properties: {
           story: {
-            type: 'string',
+            type: "string",
             description:
-              'Identificação inequívoca do relato; nunca fundir cronologias de relatos diferentes.',
+              "Identificação inequívoca do relato; nunca fundir cronologias de relatos diferentes.",
           },
-          text: { type: 'string' },
+          text: { type: "string" },
           order: {
-            type: 'integer',
+            type: "integer",
             description:
-              'Posição cronológica 1..N dentro deste relato, não é o número impresso na lista embaralhada.',
+              "Posição cronológica 1..N dentro deste relato, não é o número impresso na lista embaralhada.",
           },
         },
       },
     },
-    number: { type: 'integer' },
-    mechanic: { type: 'string', enum: Object.values(OlderMeditationMechanic) },
-    goal: { type: 'string', enum: Object.values(OlderMeditationGoal) },
+    number: { type: "integer" },
+    mechanic: { type: "string", enum: Object.values(OlderMeditationMechanic) },
+    goal: { type: "string", enum: Object.values(OlderMeditationGoal) },
     sourceExcerpt: {
-      type: 'string',
+      type: "string",
       description:
-        'Trecho ou síntese fiel da lição aprovada que fundamenta este desafio; não será impresso.',
+        "Trecho ou síntese fiel da lição aprovada que fundamenta este desafio; não será impresso.",
     },
     context: {
-      type: 'string',
+      type: "string",
       description:
-        'Contexto bíblico curto, até 35 palavras, sem repetir a introdução.',
+        "Contexto bíblico curto, até 35 palavras, sem repetir a introdução.",
     },
     command: {
-      type: 'string',
-      description: 'Comando executável, até 30 palavras.',
+      type: "string",
+      description: "Comando executável, até 30 palavras.",
     },
     supportText: {
-      type: 'string',
+      type: "string",
       description:
         'Banco de palavras, legenda ou tabela de código e frase cifrada. Caça-palavras: somente a linha "Palavras: ..." (o servidor desenha a grade). Cruzadinha: vazio (o servidor desenha a grade a partir dos gabaritos). Vazio se desnecessário. Nunca inclua soluções.',
     },
     subitems: {
-      type: 'array',
+      type: "array",
       minItems: 1,
       maxItems: 6,
       items: {
-        type: 'object',
+        type: "object",
         additionalProperties: false,
-        required: ['prompt', 'options', 'answer'],
+        required: ["prompt", "options", "answer"],
         properties: {
-          prompt: { type: 'string' },
+          prompt: { type: "string" },
           options: {
             ...strings,
             description:
-              'Alternativas distintas e plausíveis; vazio quando a mecânica não usa alternativas.',
+              "Alternativas distintas e plausíveis; vazio quando a mecânica não usa alternativas.",
           },
           answer: {
-            type: 'string',
+            type: "string",
             description:
-              'Gabarito interno completo. Em seleção, copie a alternativa correta literalmente; em questão aberta, indique critérios aceitáveis, sem impor resposta única.',
+              "Gabarito interno completo. Em seleção, copie a alternativa correta literalmente; em questão aberta, indique critérios aceitáveis, sem impor resposta única.",
           },
         },
       },
     },
     visualRequired: {
-      type: 'boolean',
+      type: "boolean",
       description:
-        'true somente na única questão da folha que tem imagem (labirinto ou ilustração de UMA cena da história); false nas questões que se resolvem só com o texto, como completar, código ou caça-palavras.',
+        "true somente na única questão da folha que tem imagem (labirinto ou ilustração de UMA cena da história); false nas questões que se resolvem só com o texto, como completar, código ou caça-palavras.",
     },
   },
 } as const;
 
 export const OLDER_MEDITATION_REVIEW_SCHEMA = {
-  type: 'object',
+  type: "object",
   additionalProperties: false,
-  required: ['issues'],
+  required: ["issues"],
   properties: {
     issues: {
-      type: 'array',
+      type: "array",
       items: {
-        type: 'object',
+        type: "object",
         additionalProperties: false,
         // Reason first and verdict last: the reviewer explains before it
         // classifies, and can retract an issue its own reasoning disproves.
-        required: ['activityNumber', 'reason', 'code', 'severity', 'confirmed'],
+        required: ["activityNumber", "reason", "code", "severity", "confirmed"],
         properties: {
           activityNumber: {
-            type: 'integer',
+            type: "integer",
             minimum: 0,
             maximum: OLDER_MEDITATION_MAX_ACTIVITIES,
           },
-          reason: { type: 'string' },
+          reason: { type: "string" },
           code: {
-            type: 'string',
+            type: "string",
             enum: Object.values(OlderMeditationReviewCode),
           },
           severity: {
-            type: 'string',
+            type: "string",
             enum: Object.values(OlderMeditationReviewSeverity),
           },
           confirmed: {
-            type: 'boolean',
+            type: "boolean",
             description:
               'true somente se, depois de explicar no reason, você confirma um defeito real; false se a própria explicação concluiu que está correto (por exemplo, "o gabarito já corresponde", "não há contradição").',
           },

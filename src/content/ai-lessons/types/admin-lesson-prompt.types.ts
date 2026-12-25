@@ -1,4 +1,4 @@
-import { LessonStageType } from '../enums/lesson.enums';
+import { LessonStageType } from "../enums/lesson.enums";
 
 export type AdminLessonPromptView = {
   stage: LessonStageType;

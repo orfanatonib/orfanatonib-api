@@ -1,7 +1,7 @@
-import { LessonGenerationPhase } from '../enums/lesson-generation-phase.enum';
-import { LessonStageType } from '../enums/lesson.enums';
-import type { LessonGenerationProgress } from '../types/lesson-generation-progress.types';
-import { generationPercent } from '../utils/lesson-generation-progress.utils';
+import { LessonGenerationPhase } from "../enums/lesson-generation-phase.enum";
+import { LessonStageType } from "../enums/lesson.enums";
+import type { LessonGenerationProgress } from "../types/lesson-generation-progress.types";
+import { generationPercent } from "../utils/lesson-generation-progress.utils";
 
 /** Live progress of the stage being generated in a lesson. */
 export class LessonGenerationProgressResponseDto {

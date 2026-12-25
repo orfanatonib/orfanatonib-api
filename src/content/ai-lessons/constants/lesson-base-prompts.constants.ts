@@ -1,7 +1,7 @@
-import { LessonStageType } from '../enums/lesson.enums';
-import { LESSON_BASE_PROMPT } from './lesson-editorial.constants';
-import { YOUNGER_MEDITATION_BASE_PROMPT } from './meditation-prompts.constants';
-import { OLDER_MEDITATION_BASE_PROMPT } from './older-meditation-prompt.constants';
+import { LessonStageType } from "../enums/lesson.enums";
+import { LESSON_BASE_PROMPT } from "./lesson-editorial.constants";
+import { YOUNGER_MEDITATION_BASE_PROMPT } from "./meditation-prompts.constants";
+import { OLDER_MEDITATION_BASE_PROMPT } from "./older-meditation-prompt.constants";
 
 /** Immutable base prompt of each regular stage; administrators only append to it. */
 export const LESSON_STAGE_BASE_PROMPTS: Record<LessonStageType, string> = {
@@ -138,9 +138,9 @@ PROMPT DA ARTE
 };
 
 export const ADMIN_PROMPT_CONFLICT = {
-  save: 'O prompt foi alterado em outra sessão. Recarregue antes de salvar.',
+  save: "O prompt foi alterado em outra sessão. Recarregue antes de salvar.",
   reset:
-    'O prompt foi alterado em outra sessão. Recarregue antes de redefinir.',
+    "O prompt foi alterado em outra sessão. Recarregue antes de redefinir.",
 } as const;
 
 /** Base prompt of the story visuals when a weekly lesson chooses complete scenes instead of the kit. */

@@ -282,7 +282,9 @@ describe("LessonDraftService studio workflow", () => {
       );
       repo.findLessonById.mockResolvedValue(lesson);
       weekMaterialsGet.findAllPaginated.mockResolvedValue({
-        data: [{ id: "forged", description: weekMaterialOriginMarker(LESSON_ID) }],
+        data: [
+          { id: "forged", description: weekMaterialOriginMarker(LESSON_ID) },
+        ],
       });
       weekMaterials.createWeekMaterialsPage.mockResolvedValue({ id: "page-1" });
       spyOnRender();

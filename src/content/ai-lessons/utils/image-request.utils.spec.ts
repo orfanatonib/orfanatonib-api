@@ -1,28 +1,28 @@
 import {
   imageConnectionErrorCode,
   retryImageConnection,
-} from './image-request.utils';
+} from "./image-request.utils";
 
-describe('image connection retry', () => {
+describe("image connection retry", () => {
   afterEach(() => jest.useRealTimers());
-  it('retries only the interrupted image once', async () => {
+  it("retries only the interrupted image once", async () => {
     jest.useFakeTimers();
     const request = jest
       .fn()
       .mockRejectedValueOnce(
-        Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }),
+        Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }),
       )
-      .mockResolvedValueOnce(Buffer.from('image'));
+      .mockResolvedValueOnce(Buffer.from("image"));
     const log = jest.fn();
     const result = retryImageConnection<Buffer>(request, log);
     await jest.runAllTimersAsync();
-    expect((await result).toString()).toBe('image');
+    expect((await result).toString()).toBe("image");
     expect(request).toHaveBeenCalledTimes(2);
-    expect(log).toHaveBeenCalledWith('ECONNRESET');
+    expect(log).toHaveBeenCalledWith("ECONNRESET");
   });
-  it('stops after the second network failure', async () => {
+  it("stops after the second network failure", async () => {
     jest.useFakeTimers();
-    const error = { code: 'ECONNRESET' };
+    const error = { code: "ECONNRESET" };
     const request = jest.fn().mockRejectedValue(error);
     const result = expect(
       retryImageConnection(request, jest.fn()),
@@ -35,9 +35,9 @@ describe('image connection retry', () => {
     { response: { status: 400 } },
     { response: { status: 401 } },
     { response: { status: 429 } },
-    { code: 'ECONNABORTED' },
+    { code: "ECONNABORTED" },
   ])(
-    'does not repeat invalid, billing or timeout requests: %j',
+    "does not repeat invalid, billing or timeout requests: %j",
     async (error) => {
       const request = jest.fn().mockRejectedValue(error);
       await expect(retryImageConnection(request, jest.fn())).rejects.toBe(
@@ -46,9 +46,9 @@ describe('image connection retry', () => {
       expect(request).toHaveBeenCalledTimes(1);
     },
   );
-  it('recognizes the original socket cause', () => {
-    expect(imageConnectionErrorCode({ cause: { code: 'ECONNRESET' } })).toBe(
-      'ECONNRESET',
+  it("recognizes the original socket cause", () => {
+    expect(imageConnectionErrorCode({ cause: { code: "ECONNRESET" } })).toBe(
+      "ECONNRESET",
     );
     expect(imageConnectionErrorCode(null)).toBeNull();
   });

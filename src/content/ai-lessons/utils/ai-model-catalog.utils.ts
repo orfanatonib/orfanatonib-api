@@ -1,13 +1,13 @@
-import { isAxiosError } from 'axios';
+import { isAxiosError } from "axios";
 import {
   AI_MODEL_CATALOG,
   AI_MODEL_CATALOG_WARNING,
-} from '../constants/ai-provider-settings.constants';
+} from "../constants/ai-provider-settings.constants";
 import {
   AiModelCatalogLists,
   GeminiModelListResponse,
   OpenAiModelListResponse,
-} from '../dto/ai-provider-settings-response.dto';
+} from "../dto/ai-provider-settings-response.dto";
 
 const unique = (values: string[]): string[] => Array.from(new Set(values));
 
@@ -17,7 +17,7 @@ export function openAiCatalogModels(
 ): AiModelCatalogLists {
   const list = Array.isArray(response?.data) ? response.data : [];
   const ids = [...list]
-    .filter((model) => typeof model?.id === 'string')
+    .filter((model) => typeof model?.id === "string")
     .sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
     .map((model) => model.id);
   const isImage = (id: string): boolean =>
@@ -47,7 +47,7 @@ export function geminiCatalogModels(
   const general: string[] = [];
   const image: string[] = [];
   for (const model of list) {
-    if (typeof model?.name !== 'string') continue;
+    if (typeof model?.name !== "string") continue;
     const id = model.name.startsWith(AI_MODEL_CATALOG.geminiNamePrefix)
       ? model.name.slice(AI_MODEL_CATALOG.geminiNamePrefix.length)
       : model.name;

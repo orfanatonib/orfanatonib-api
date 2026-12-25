@@ -1,13 +1,13 @@
-import { YOUNGER_MEDITATION_LINE_ART_RULE } from '../constants/meditation-prompts.constants';
-import { buildMeditationActivityImagePrompt } from './meditation-image.utils';
+import { YOUNGER_MEDITATION_LINE_ART_RULE } from "../constants/meditation-prompts.constants";
+import { buildMeditationActivityImagePrompt } from "./meditation-image.utils";
 
 export function buildYoungerMeditationImagePrompt(
   instruction: string,
   proposedComposition: string,
-  answer = '',
+  answer = "",
 ): string {
   return `${buildMeditationActivityImagePrompt(
-    '5 a 8 anos',
+    "5 a 8 anos",
     instruction,
     proposedComposition,
     answer,

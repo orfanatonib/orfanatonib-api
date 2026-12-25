@@ -1,19 +1,19 @@
-import { ProviderRetryPolicy } from '../providers/lesson-llm.types';
+import { ProviderRetryPolicy } from "../providers/lesson-llm.types";
 
 function responseOf(
   error: unknown,
 ): { status?: unknown; headers?: unknown } | undefined {
-  if (typeof error !== 'object' || error === null || !('response' in error))
+  if (typeof error !== "object" || error === null || !("response" in error))
     return undefined;
   const response = (error as { response?: unknown }).response;
-  return typeof response === 'object' && response !== null
+  return typeof response === "object" && response !== null
     ? (response as { status?: unknown; headers?: unknown })
     : undefined;
 }
 
 export function providerHttpStatus(error: unknown): number | undefined {
   const status = responseOf(error)?.status;
-  return typeof status === 'number' ? status : undefined;
+  return typeof status === "number" ? status : undefined;
 }
 
 /** Retry-After as milliseconds (seconds or HTTP date), or null when absent/invalid. */
@@ -22,12 +22,12 @@ export function providerRetryAfterMs(
   now = Date.now(),
 ): number | null {
   const headers = responseOf(error)?.headers;
-  if (!headers || typeof headers !== 'object') return null;
-  const header: unknown = Reflect.get(headers, 'retry-after');
-  if (typeof header !== 'string' && typeof header !== 'number') return null;
+  if (!headers || typeof headers !== "object") return null;
+  const header: unknown = Reflect.get(headers, "retry-after");
+  if (typeof header !== "string" && typeof header !== "number") return null;
   const numeric = Number(header);
   if (Number.isFinite(numeric) && numeric >= 0) return numeric * 1000;
-  const date = typeof header === 'string' ? Date.parse(header) : NaN;
+  const date = typeof header === "string" ? Date.parse(header) : NaN;
   return Number.isFinite(date) ? Math.max(0, date - now) : null;
 }
 

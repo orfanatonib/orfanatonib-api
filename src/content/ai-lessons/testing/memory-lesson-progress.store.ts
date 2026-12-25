@@ -1,4 +1,4 @@
-import type { LessonProgressStore } from '../types/lesson-generation-progress.types';
+import type { LessonProgressStore } from "../types/lesson-generation-progress.types";
 
 /** In-memory stand-in for the Redis progress store. */
 export class MemoryLessonProgressStore implements LessonProgressStore {

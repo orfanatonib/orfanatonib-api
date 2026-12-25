@@ -1,4 +1,4 @@
-import { RedisOptions } from 'ioredis';
+import { RedisOptions } from "ioredis";
 
 export type RedisEnvironmentReader = (key: string) => string | undefined;
 import {
@@ -7,7 +7,7 @@ import {
   AiQueueMethod,
   AiQueueBodyKind,
   AiQueueFailure,
-} from './enums';
+} from "./enums";
 export interface AiQueueRequestOptions {
   feature: AiQueueFeature;
   timeout?: number;

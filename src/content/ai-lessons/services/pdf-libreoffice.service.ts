@@ -5,11 +5,11 @@ import {
   Optional,
   ServiceUnavailableException,
   UnprocessableEntityException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   PDF_CONVERSION_CACHE_MAX_BYTES,
   PDF_CONVERSION_CACHE_MAX_ENTRIES,
@@ -23,19 +23,19 @@ import {
   PDF_CONVERSION_VERSION_CHECK_TIMEOUT_MS,
   PDF_CONVERTER_BINARY,
   PDF_FILE_SIGNATURE,
-} from '../constants/pdf-conversion.constants';
+} from "../constants/pdf-conversion.constants";
 import type {
   PdfConversionWaiter,
   PdfLibreOfficeOptions,
   PdfSourceExtension,
   SofficeExecFn,
-} from '../types/pdf-conversion.types';
-import { runSofficeProcess } from '../utils/soffice-process.utils';
+} from "../types/pdf-conversion.types";
+import { runSofficeProcess } from "../utils/soffice-process.utils";
 
 export type {
   PdfLibreOfficeOptions,
   SofficeExecFn,
-} from '../types/pdf-conversion.types';
+} from "../types/pdf-conversion.types";
 
 @Injectable()
 export class PdfLibreOfficeService implements OnApplicationBootstrap {
@@ -79,8 +79,8 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
 
   /** Warns at boot (never blocks it) when the converter is not installed. */
   onApplicationBootstrap(): void {
-    if (this.config?.get<string>('NODE_ENV') === 'test') return;
-    void this.execFn(PDF_CONVERTER_BINARY, ['--version'], {
+    if (this.config?.get<string>("NODE_ENV") === "test") return;
+    void this.execFn(PDF_CONVERTER_BINARY, ["--version"], {
       timeout: PDF_CONVERSION_VERSION_CHECK_TIMEOUT_MS,
       maxBuffer: PDF_CONVERSION_STDERR_LIMIT_BYTES,
     }).catch((error: unknown) => {
@@ -102,7 +102,7 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
     }
     if (this.waitQueue.length >= this.maxQueued) {
       throw new ServiceUnavailableException(
-        'Há muitas conversões de PDF em andamento. Tente novamente em instantes.',
+        "Há muitas conversões de PDF em andamento. Tente novamente em instantes.",
       );
     }
     await new Promise<void>((resolve, reject) => {
@@ -113,7 +113,7 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
         }
         reject(
           new ServiceUnavailableException(
-            'Fila de conversão PDF ocupada no momento. Tente novamente em instantes.',
+            "Fila de conversão PDF ocupada no momento. Tente novamente em instantes.",
           ),
         );
       }, this.queueTimeoutMs);
@@ -170,7 +170,7 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
     docxBuffer: Buffer,
     cacheKey?: string,
   ): Promise<Buffer> {
-    return this.convertToPdf(docxBuffer, '.docx', cacheKey);
+    return this.convertToPdf(docxBuffer, ".docx", cacheKey);
   }
 
   async convertToPdf(
@@ -202,23 +202,23 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
     let dir: string | undefined;
     try {
       // Inside the try: a failing mkdtemp must still release the slot.
-      dir = await mkdtemp(join(this.temporaryRoot, 'clubinho-pdf-'));
-      const profile = join(dir, 'profile');
+      dir = await mkdtemp(join(this.temporaryRoot, "clubinho-pdf-"));
+      const profile = join(dir, "profile");
       const source = join(dir, `lesson${extension}`);
-      const output = join(dir, 'lesson.pdf');
+      const output = join(dir, "lesson.pdf");
       await writeFile(source, docxBuffer);
       await this.execFn(
         PDF_CONVERTER_BINARY,
         [
           `-env:UserInstallation=file://${profile}`,
-          '--headless',
-          '--nologo',
-          '--nodefault',
-          '--nolockcheck',
-          '--norestore',
-          '--convert-to',
-          'pdf',
-          '--outdir',
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nolockcheck",
+          "--norestore",
+          "--convert-to",
+          "pdf",
+          "--outdir",
           dir,
           source,
         ],
@@ -234,7 +234,7 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
           PDF_FILE_SIGNATURE
       )
         throw new UnprocessableEntityException(
-          'LibreOffice não produziu um PDF válido.',
+          "LibreOffice não produziu um PDF válido.",
         );
       return pdf;
     } catch (error: unknown) {
@@ -249,7 +249,7 @@ export class PdfLibreOfficeService implements OnApplicationBootstrap {
         `Falha na conversão PDF pelo LibreOffice: ${error instanceof Error ? error.message : String(error)}`,
       );
       throw new ServiceUnavailableException(
-        'Não foi possível converter o documento em PDF no momento. Tente novamente em instantes.',
+        "Não foi possível converter o documento em PDF no momento. Tente novamente em instantes.",
       );
     } finally {
       if (dir)

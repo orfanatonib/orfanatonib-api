@@ -4,7 +4,7 @@ import {
   MEDITATION_WORD_SEARCH_MIN_WIDTH,
   MEDITATION_WORD_SEARCH_PLACEMENT_TRIES,
   MEDITATION_WORD_SEARCH_WEIGHTED_FILLER as FILLER,
-} from '../constants/meditation-word-search.constants';
+} from "../constants/meditation-word-search.constants";
 
 /** Small seeded generator: the same word list always builds the same grid. */
 function seededRandom(seedText: string): () => number {
@@ -28,7 +28,7 @@ function seededRandom(seedText: string): () => number {
 export function buildMeditationWordSearchGrid(
   words: readonly string[],
 ): { rows: string[]; positions: string[] } | null {
-  const random = seededRandom(words.join('|'));
+  const random = seededRandom(words.join("|"));
   const longest = Math.max(...words.map((word) => word.length));
   for (let grow = 0; grow < 4; grow++) {
     const width =
@@ -77,11 +77,11 @@ export function buildMeditationWordSearchGrid(
     const rows = grid.map((line) =>
       line
         .map((cell) => cell ?? FILLER[Math.floor(random() * FILLER.length)])
-        .join(' '),
+        .join(" "),
     );
     // Keep the key in the order the words are listed on the sheet.
     const key = words.map(
-      (word) => positions.find((line) => line.startsWith(`${word}:`)) ?? '',
+      (word) => positions.find((line) => line.startsWith(`${word}:`)) ?? "",
     );
     return { rows, positions: key };
   }

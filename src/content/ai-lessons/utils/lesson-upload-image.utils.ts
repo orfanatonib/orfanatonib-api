@@ -1,5 +1,5 @@
-import type { LessonUploadImageMetadata } from '../types/lesson-generation.types';
-import { detectProviderImage } from './provider-image.utils';
+import type { LessonUploadImageMetadata } from "../types/lesson-generation.types";
+import { detectProviderImage } from "./provider-image.utils";
 
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
 
@@ -7,7 +7,7 @@ const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
 export class LessonGeneratedImageInvalidError extends Error {
   constructor(reason: string) {
     super(`Imagem gerada inválida: ${reason}`);
-    this.name = 'LessonGeneratedImageInvalidError';
+    this.name = "LessonGeneratedImageInvalidError";
   }
 }
 
@@ -23,8 +23,8 @@ export function lessonUploadImageMetadata(
   buffer: Buffer,
 ): LessonUploadImageMetadata {
   return startsWith(buffer, JPEG_SIGNATURE)
-    ? { extension: 'jpg', mimeType: 'image/jpeg' }
-    : { extension: 'png', mimeType: 'image/png' };
+    ? { extension: "jpg", mimeType: "image/jpeg" }
+    : { extension: "png", mimeType: "image/png" };
 }
 
 /**
@@ -36,7 +36,7 @@ export function assertLessonUploadImage(
 ): LessonUploadImageMetadata {
   if (!Buffer.isBuffer(buffer))
     throw new LessonGeneratedImageInvalidError(
-      'o provedor não retornou os dados da imagem.',
+      "o provedor não retornou os dados da imagem.",
     );
   try {
     return detectProviderImage(buffer);

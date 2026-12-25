@@ -1,4 +1,4 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform, Type } from "class-transformer";
 import {
   ArrayMaxSize,
   ArrayNotEmpty,
@@ -14,22 +14,22 @@ import {
   Max,
   MaxLength,
   Min,
-} from 'class-validator';
-import { LESSON_IMAGE_REGENERATION } from '../constants/lesson-image-regeneration.constants';
+} from "class-validator";
+import { LESSON_IMAGE_REGENERATION } from "../constants/lesson-image-regeneration.constants";
 import {
   LESSON_REVIEW_NOTE_MAX_LENGTH,
   LESSON_VISUAL_QUANTITY,
-} from '../constants/lesson-workflow.constants';
+} from "../constants/lesson-workflow.constants";
 import {
   LessonStageType,
   LessonVisualOrientation,
   LessonVisualStyle,
   LessonVisualType,
-} from '../enums/lesson.enums';
-import { LessonView } from '../enums/lesson-failure-code.enum';
+} from "../enums/lesson.enums";
+import { LessonView } from "../enums/lesson-failure-code.enum";
 
 const trimString = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim() : value;
+  typeof value === "string" ? value.trim() : value;
 
 /**
  * Public body of `POST /lessons/:id/stages/generate`. Provider, model and
@@ -81,7 +81,7 @@ export class StageActionRequestDto {
  */
 export class RegenerateStageImagesRequestDto extends StageActionRequestDto {
   @IsArray()
-  @ArrayNotEmpty({ message: 'Escolha ao menos uma imagem para regerar.' })
+  @ArrayNotEmpty({ message: "Escolha ao menos uma imagem para regerar." })
   @ArrayMaxSize(LESSON_IMAGE_REGENERATION.MAX_ASSETS)
   @ArrayUnique()
   @IsString({ each: true })
@@ -112,7 +112,7 @@ export class RequestStageChangesDto extends StageActionRequestDto {
   @Transform(trimString)
   @IsString()
   @IsNotEmpty({
-    message: 'Descreva os ajustes necessários antes de devolver o item.',
+    message: "Descreva os ajustes necessários antes de devolver o item.",
   })
   @MaxLength(LESSON_REVIEW_NOTE_MAX_LENGTH)
   note: string;

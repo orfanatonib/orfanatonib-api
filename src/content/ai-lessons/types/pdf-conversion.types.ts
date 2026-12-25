@@ -9,7 +9,7 @@ export type SofficeExecFn = (
   options: SofficeExecOptions,
 ) => Promise<unknown>;
 
-export type PdfSourceExtension = '.doc' | '.docx';
+export type PdfSourceExtension = ".doc" | ".docx";
 
 export interface PdfLibreOfficeOptions {
   maxConcurrent?: number;

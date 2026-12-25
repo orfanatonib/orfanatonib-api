@@ -2,19 +2,19 @@ import {
   LESSON_ASSET_LIST_FIELDS,
   OWNED_ASSET_URLS_FIELD,
   S3_UPLOAD_KEY_PREFIX_PATTERN,
-} from '../constants/lesson-asset.constants';
+} from "../constants/lesson-asset.constants";
 import {
   assertSafeImageUrl,
   isPathStyleS3Host,
   isVirtualHostedBucketHost,
-} from './asset-url.utils';
+} from "./asset-url.utils";
 
 type JsonObject = Record<string, unknown>;
 
-export { OWNED_ASSET_URLS_FIELD } from '../constants/lesson-asset.constants';
+export { OWNED_ASSET_URLS_FIELD } from "../constants/lesson-asset.constants";
 
 function asObject(value: unknown): JsonObject {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as JsonObject)
     : {};
 }
@@ -31,10 +31,10 @@ function extractLessonS3Key(
   }
 
   const hostname = parsed.hostname.toLowerCase();
-  if (!hostname.endsWith('.amazonaws.com')) return null;
+  if (!hostname.endsWith(".amazonaws.com")) return null;
 
-  const decodedPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, '');
-  if (!decodedPath || decodedPath.includes('..')) return null;
+  const decodedPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, "");
+  if (!decodedPath || decodedPath.includes("..")) return null;
 
   if (!bucketName) {
     return decodedPath;
@@ -57,7 +57,7 @@ export function attachOwnedAssetUrls(
   const existing = Array.isArray(content[OWNED_ASSET_URLS_FIELD])
     ? content[OWNED_ASSET_URLS_FIELD].filter(
         (item): item is string =>
-          typeof item === 'string' && Boolean(item.trim()),
+          typeof item === "string" && Boolean(item.trim()),
       )
     : [];
   const merged = Array.from(
@@ -65,7 +65,7 @@ export function attachOwnedAssetUrls(
       ...existing,
       ...uploadedUrls.filter(
         (item): item is string =>
-          typeof item === 'string' && Boolean(item.trim()),
+          typeof item === "string" && Boolean(item.trim()),
       ),
     ]),
   );
@@ -83,8 +83,8 @@ export function attachOwnedAssetUrls(
 export function isLessonOwnedS3Key(lessonId: string, key: string): boolean {
   const normalizedLessonId = lessonId.trim();
   if (!normalizedLessonId) return false;
-  const baseName = key.split('/').pop() ?? key;
-  const originalName = baseName.replace(S3_UPLOAD_KEY_PREFIX_PATTERN, '');
+  const baseName = key.split("/").pop() ?? key;
+  const originalName = baseName.replace(S3_UPLOAD_KEY_PREFIX_PATTERN, "");
   return originalName.startsWith(`${normalizedLessonId}-`);
 }
 
@@ -112,7 +112,7 @@ export function extractOwnedLessonVersionAssetUrls(
   // Every candidate, the DOCX/PDF pointers included, must carry this lesson's
   // prefix: a URL of another object of the same bucket is never "owned".
   const addIfAuthorizedOwned = (candidate: unknown): void => {
-    if (typeof candidate !== 'string' || !candidate.trim()) return;
+    if (typeof candidate !== "string" || !candidate.trim()) return;
     const key = extractLessonS3Key(candidate, bucketName);
     if (!key || !isLessonOwnedS3Key(lessonId, key)) return;
     owned.add(candidate.trim());
@@ -151,7 +151,7 @@ export function preserveServerOwnedAssetsOnManualSave(
 
   if (Array.isArray(previous[OWNED_ASSET_URLS_FIELD])) {
     next[OWNED_ASSET_URLS_FIELD] = previous[OWNED_ASSET_URLS_FIELD].filter(
-      (item): item is string => typeof item === 'string',
+      (item): item is string => typeof item === "string",
     );
   } else {
     delete next[OWNED_ASSET_URLS_FIELD];
@@ -167,7 +167,7 @@ export function preserveServerOwnedAssetsOnManualSave(
         const candidateAsset = candidateAssets[index] ?? prevAsset;
         return {
           ...prevAsset,
-          ...(typeof candidateAsset.instruction === 'string'
+          ...(typeof candidateAsset.instruction === "string"
             ? { instruction: candidateAsset.instruction }
             : {}),
           url: prevAsset.url,

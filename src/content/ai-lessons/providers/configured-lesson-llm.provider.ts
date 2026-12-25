@@ -1,9 +1,9 @@
-import type { LessonStructuredRequest } from '../types/lesson-image-brief.types';
-import { AiRequestQueueService } from 'src/shared/providers/ai-queue/ai-request-queue.service';
-import { Injectable } from '@nestjs/common';
-import { GetAiProviderSettingsService } from '../services/get-ai-provider-settings.service';
-import { OpenAiLessonService } from '../services/open-ai-lesson.service';
-import { GeminiLessonLlmProvider } from './gemini-lesson-llm.provider';
+import type { LessonStructuredRequest } from "../types/lesson-image-brief.types";
+import { AiRequestQueueService } from "src/shared/providers/ai-queue/ai-request-queue.service";
+import { Injectable } from "@nestjs/common";
+import { GetAiProviderSettingsService } from "../services/get-ai-provider-settings.service";
+import { OpenAiLessonService } from "../services/open-ai-lesson.service";
+import { GeminiLessonLlmProvider } from "./gemini-lesson-llm.provider";
 import {
   LessonAttemptProviderMetadata,
   LessonAttemptProviderSnapshot,
@@ -14,13 +14,13 @@ import {
   LessonLlmGenerationResult,
   LessonLlmProvider,
   LessonLlmProviderContract,
-} from './lesson-llm.types';
-import { LessonRuntimeConfig } from './lesson-runtime-config';
-import { selectLessonLlmProvider } from './lesson-llm.factory';
+} from "./lesson-llm.types";
+import { LessonRuntimeConfig } from "./lesson-runtime-config";
+import { selectLessonLlmProvider } from "./lesson-llm.factory";
 import {
   AI_PROVIDER_MAX_RETRIES,
   AI_PROVIDER_MAX_RETRY_DELAY_MS,
-} from '../constants/ai-provider-settings.constants';
+} from "../constants/ai-provider-settings.constants";
 
 function frozenInteger(
   frozen: unknown,
@@ -28,7 +28,7 @@ function frozenInteger(
   maximum: number,
 ): number {
   const value =
-    typeof frozen === 'number' && Number.isInteger(frozen) && frozen >= 0
+    typeof frozen === "number" && Number.isInteger(frozen) && frozen >= 0
       ? frozen
       : fallback;
   return Math.min(value, maximum);
@@ -86,13 +86,13 @@ export class ConfiguredLessonLlmProvider implements LessonLlmProviderContract {
       OPENAI_API_KEY: settings.openai.apiKey,
       OPENAI_TEXT_MODEL: isGemini ? settings.openai.generalModel : textModel,
       OPENAI_IMAGE_MODEL: isGemini ? settings.openai.imageModel : imageModel,
-      OPENAI_IMAGE_QUALITY: metadata.imageQuality ?? '',
-      OPENAI_REASONING_EFFORT: metadata.reasoningEffort ?? '',
+      OPENAI_IMAGE_QUALITY: metadata.imageQuality ?? "",
+      OPENAI_REASONING_EFFORT: metadata.reasoningEffort ?? "",
       GEMINI_API_KEY: settings.gemini.apiKey,
       GEMINI_TEXT_MODEL: isGemini ? textModel : settings.gemini.generalModel,
-      GEMINI_TEXT_FALLBACK_MODEL: metadata.fallbackModel ?? '',
+      GEMINI_TEXT_FALLBACK_MODEL: metadata.fallbackModel ?? "",
       GEMINI_IMAGE_MODEL: isGemini ? imageModel : settings.gemini.imageModel,
-      GEMINI_IMAGE_SIZE: metadata.imageSize ?? '',
+      GEMINI_IMAGE_SIZE: metadata.imageSize ?? "",
       GEMINI_MAX_RETRIES: metadata.maxRetries ?? 0,
       GEMINI_RETRY_BASE_DELAY_MS: metadata.retryBaseDelayMs ?? 0,
     });
@@ -121,7 +121,7 @@ export class ConfiguredLessonLlmProvider implements LessonLlmProviderContract {
   ): Promise<LessonLlmGenerationResult> {
     const provider = await this.selected();
     if (!provider.generateStructured)
-      throw new Error('Provedor sem suporte a pedido estruturado.');
+      throw new Error("Provedor sem suporte a pedido estruturado.");
     return provider.generateStructured(request, context);
   }
 

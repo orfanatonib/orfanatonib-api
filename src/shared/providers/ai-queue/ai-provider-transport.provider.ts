@@ -1,21 +1,21 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import axios from 'axios';
-import { GetAiProviderSettingsService } from 'src/content/ai-lessons/services/get-ai-provider-settings.service';
+import { Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import axios from "axios";
+import { GetAiProviderSettingsService } from "src/content/ai-lessons/services/get-ai-provider-settings.service";
 import {
   AiProviderMode,
   AiQueueProviderName,
   AiQueueFailure,
   AiQueueMethod,
-} from './enums';
-import { AiQueueRequest, AiQueueResponse } from './types';
-import { aiQueueEndpoint, restoreAiBody, safeAiHeaders } from './utils';
-import { AiQueueException } from './ai-queue.exception';
-import { AI_PROVIDER_MODE_ENV, AI_QUEUE } from './constants';
+} from "./enums";
+import { AiQueueRequest, AiQueueResponse } from "./types";
+import { aiQueueEndpoint, restoreAiBody, safeAiHeaders } from "./utils";
+import { AiQueueException } from "./ai-queue.exception";
+import { AI_PROVIDER_MODE_ENV, AI_QUEUE } from "./constants";
 import {
   fakeAiResponse,
   resolveAiProviderMode,
-} from './fake-ai-response.utils';
+} from "./fake-ai-response.utils";
 
 /** Only the queue worker may use this transport. Credentials never enter Redis. */
 @Injectable()
@@ -29,11 +29,11 @@ export class AiProviderTransportProvider {
   ) {
     this.mode = resolveAiProviderMode(
       config.get<string>(AI_PROVIDER_MODE_ENV),
-      config.get<string>('NODE_ENV'),
+      config.get<string>("NODE_ENV"),
     );
     if (this.mode === AiProviderMode.FAKE)
       this.logger.warn(
-        'AI_PROVIDER_MODE=fake: nenhuma chamada sai para OpenAI/Gemini; respostas de IA são simuladas.',
+        "AI_PROVIDER_MODE=fake: nenhuma chamada sai para OpenAI/Gemini; respostas de IA são simuladas.",
       );
   }
 
@@ -61,7 +61,7 @@ export class AiProviderTransportProvider {
       headers:
         request.provider === AiQueueProviderName.OPENAI
           ? { Authorization: `Bearer ${settings.apiKey}` }
-          : { 'x-goog-api-key': settings.apiKey },
+          : { "x-goog-api-key": settings.apiKey },
       timeout: Math.min(request.timeoutMs, remaining, AI_QUEUE.maxRequestMs),
       maxContentLength: Math.min(
         request.maxContentLength,

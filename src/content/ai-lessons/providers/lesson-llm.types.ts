@@ -1,20 +1,20 @@
-import { LessonCategory, LessonStageType } from '../enums/lesson.enums';
-import { LessonTemplateContract } from '../templates/lesson-templates';
-import type { LessonStructuredRequest } from '../types/lesson-image-brief.types';
+import { LessonCategory, LessonStageType } from "../enums/lesson.enums";
+import { LessonTemplateContract } from "../templates/lesson-templates";
+import type { LessonStructuredRequest } from "../types/lesson-image-brief.types";
 
 export enum LessonImagePurpose {
-  MEDITATION_ACTIVITY = 'MEDITATION_ACTIVITY',
-  MANUAL_COLORING = 'MANUAL_COLORING',
-  CUTOUT_SHEET = 'CUTOUT_SHEET',
+  MEDITATION_ACTIVITY = "MEDITATION_ACTIVITY",
+  MANUAL_COLORING = "MANUAL_COLORING",
+  CUTOUT_SHEET = "CUTOUT_SHEET",
   /** Fun-game infographic: short Portuguese labels are part of the art. */
-  GAME_SUMMARY = 'GAME_SUMMARY',
+  GAME_SUMMARY = "GAME_SUMMARY",
   /** Lesson cover: a short title is part of the art, nothing else is text. */
-  COVER = 'COVER',
+  COVER = "COVER",
 }
 
 export enum LessonLlmProvider {
-  OPENAI = 'openai',
-  GEMINI = 'gemini',
+  OPENAI = "openai",
+  GEMINI = "gemini",
 }
 
 /** Token accounting reported by the provider for one text call. */
@@ -40,8 +40,8 @@ export interface ProviderRetryPolicy {
 }
 
 export interface ProviderImageFormat {
-  mimeType: 'image/png' | 'image/jpeg';
-  extension: 'png' | 'jpg';
+  mimeType: "image/png" | "image/jpeg";
+  extension: "png" | "jpg";
 }
 
 export type LessonLlmGenerationInput = {
@@ -95,7 +95,7 @@ export type LessonImageReference = {
    */
   companions?: LessonImageReferenceFile[];
   data: Buffer;
-  mimeType: 'image/jpeg' | 'image/png';
+  mimeType: "image/jpeg" | "image/png";
 };
 
 export interface LessonImageContext {

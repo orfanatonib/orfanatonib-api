@@ -1,4 +1,4 @@
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosRequestConfig, AxiosResponse } from "axios";
 
 export interface ResolvedDnsRecord {
   address: string;
@@ -11,10 +11,10 @@ export type HttpGetBufferFn = (
   url: string,
   config: AxiosRequestConfig,
 ) => Promise<
-  Pick<AxiosResponse<ArrayBuffer | Buffer>, 'status' | 'headers' | 'data'>
+  Pick<AxiosResponse<ArrayBuffer | Buffer>, "status" | "headers" | "data">
 >;
 
-export type ImageSignature = 'png' | 'jpeg' | 'webp';
+export type ImageSignature = "png" | "jpeg" | "webp";
 
 export interface SafeImageDownloadOptions {
   maxBytes?: number;

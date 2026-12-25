@@ -1,8 +1,8 @@
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonVersionEntity } from '../entities/lesson-version.entity';
-import { LessonStatus } from '../enums/lesson.enums';
-import { AiLessonsRepository } from '../repositories/ai-lessons.repository';
-import type { LessonEventDigestSource } from '../types/lesson-generation.types';
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonVersionEntity } from "../entities/lesson-version.entity";
+import { LessonStatus } from "../enums/lesson.enums";
+import { AiLessonsRepository } from "../repositories/ai-lessons.repository";
+import type { LessonEventDigestSource } from "../types/lesson-generation.types";
 
 /**
  * One jest mock per public repository method. Keyed by the repository type, so
@@ -72,7 +72,7 @@ async function loadedLessons(
   const lessons: LessonEntity[] = [];
   for (const read of [mock.findLessonById, mock.findLessonByIdForUpdate]) {
     const last = read.mock.results.at(-1);
-    if (last?.type !== 'return') continue;
+    if (last?.type !== "return") continue;
     const lesson = (await last.value) as LessonEntity | null | undefined;
     if (lesson && !lessons.includes(lesson)) lessons.push(lesson);
   }

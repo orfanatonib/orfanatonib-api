@@ -1,20 +1,20 @@
-import { IMAGE_BRIEF_LEAKED_HEADING } from '../constants/lesson-image-brief.constants';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
+import { IMAGE_BRIEF_LEAKED_HEADING } from "../constants/lesson-image-brief.constants";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
 
 const headingLevel = (node: LessonJsonObject): number | null => {
-  if (node.type !== 'heading') return null;
+  if (node.type !== "heading") return null;
   const attrs = node.attrs as { level?: unknown } | undefined;
-  return typeof attrs?.level === 'number' ? attrs.level : 1;
+  return typeof attrs?.level === "number" ? attrs.level : 1;
 };
 
 const nodeText = (node: LessonJsonObject): string =>
   Array.isArray(node.content)
     ? (node.content as LessonJsonObject[])
         .map((child) =>
-          typeof child.text === 'string' ? child.text : nodeText(child),
+          typeof child.text === "string" ? child.text : nodeText(child),
         )
-        .join('')
-    : '';
+        .join("")
+    : "";
 
 /**
  * Removes the art director's brief from an editable document. It is server
@@ -22,14 +22,14 @@ const nodeText = (node: LessonJsonObject): string =>
  * teacher reads, edits or prints.
  */
 export function withoutLeakedImageBrief<T>(document: T): T {
-  if (!document || typeof document !== 'object') return document;
+  if (!document || typeof document !== "object") return document;
   const doc = document as LessonJsonObject;
-  if (doc.type !== 'doc' || !Array.isArray(doc.content)) return document;
+  if (doc.type !== "doc" || !Array.isArray(doc.content)) return document;
   const nodes = doc.content as LessonJsonObject[];
   const start = nodes.findIndex(
     (node) =>
       headingLevel(node) !== null &&
-      nodeText(node).trim().toLocaleUpperCase('pt-BR') ===
+      nodeText(node).trim().toLocaleUpperCase("pt-BR") ===
         IMAGE_BRIEF_LEAKED_HEADING,
   );
   if (start < 0) return document;

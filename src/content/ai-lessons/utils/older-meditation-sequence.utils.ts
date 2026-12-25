@@ -1,14 +1,14 @@
-import { createHash } from 'node:crypto';
-import { OLDER_MEDITATION_LIMITS as L } from '../constants/older-meditation-contract.constants';
-import type { MeditationJson } from '../types/younger-meditation.types';
+import { createHash } from "node:crypto";
+import { OLDER_MEDITATION_LIMITS as L } from "../constants/older-meditation-contract.constants";
+import type { MeditationJson } from "../types/younger-meditation.types";
 
 function object(value: unknown): MeditationJson {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as MeditationJson)
     : {};
 }
 function text(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
+  return typeof value === "string" ? value.trim() : "";
 }
 
 export function olderMeditationSequenceIssue(
@@ -29,7 +29,7 @@ export function olderMeditationSequenceIssue(
       !text(event.text) ||
       !Number.isInteger(event.order)
     )
-      return 'Cada acontecimento da sequência precisa de relato, texto e ordem inteira.';
+      return "Cada acontecimento da sequência precisa de relato, texto e ordem inteira.";
     const key = text(event.story);
     groups.set(key, [...(groups.get(key) ?? []), event]);
   }
@@ -41,12 +41,12 @@ export function olderMeditationSequenceIssue(
       group.length < L.minimumSequenceEvents ||
       orders.some((order, index) => order !== index + 1)
     )
-      return 'Cada relato da sequência precisa de pelo menos dois acontecimentos e posições cronológicas únicas de 1 a N.';
+      return "Cada relato da sequência precisa de pelo menos dois acontecimentos e posições cronológicas únicas de 1 a N.";
     if (
-      new Set(group.map((event) => text(event.text).toLocaleLowerCase('pt-BR')))
+      new Set(group.map((event) => text(event.text).toLocaleLowerCase("pt-BR")))
         .size !== group.length
     )
-      return 'A sequência repete um acontecimento dentro do mesmo relato.';
+      return "A sequência repete um acontecimento dentro do mesmo relato.";
   }
   return null;
 }
@@ -67,7 +67,7 @@ export function repairOlderMeditationSequenceEvents(
     .filter((event) => text(event.text))
     .map((event, index) => ({
       ...event,
-      story: text(event.story) || 'História',
+      story: text(event.story) || "História",
       order: Number.isFinite(Number(event.order))
         ? Number(event.order)
         : index + 1,
@@ -89,14 +89,14 @@ export function repairOlderMeditationSequenceEvents(
     new Set(group.map((event) => event.order)).size !== group.length
       ? group.map((event) =>
           Object.fromEntries(
-            Object.entries(event).filter(([key]) => key !== 'position'),
+            Object.entries(event).filter(([key]) => key !== "position"),
           ),
         )
       : [...group]
           .sort((a, b) => a.order - b.order || a.position - b.position)
           .map((event, index) => ({
             ...Object.fromEntries(
-              Object.entries(event).filter(([key]) => key !== 'position'),
+              Object.entries(event).filter(([key]) => key !== "position"),
             ),
             order: index + 1,
           })),
@@ -120,13 +120,13 @@ export function normalizeOlderMeditationSequence(
       .filter((event) => text(event.story) === story)
       .sort((a, b) => Number(a.order) - Number(b.order));
     const shuffled = [...chronological].sort((a, b) =>
-      createHash('sha256')
+      createHash("sha256")
         .update(`${story}:${text(a.text)}`)
-        .digest('hex')
+        .digest("hex")
         .localeCompare(
-          createHash('sha256')
+          createHash("sha256")
             .update(`${story}:${text(b.text)}`)
-            .digest('hex'),
+            .digest("hex"),
         ),
     );
     if (
@@ -145,25 +145,25 @@ export function normalizeOlderMeditationSequence(
     // One story prints as in the handmade sheets, without a story label.
     const single = stories.length === 1;
     supports.push(
-      `${single ? '' : `Relato: ${story}\n`}${printed.map((event) => `${event.displayedId}) ${event.text}`).join('\n')}`,
+      `${single ? "" : `Relato: ${story}\n`}${printed.map((event) => `${event.displayedId}) ${event.text}`).join("\n")}`,
     );
     subitems.push({
       prompt: single
-        ? `Ordem correta: ${printed.map(() => '____').join('  ')}`
+        ? `Ordem correta: ${printed.map(() => "____").join("  ")}`
         : `${story}: ordem dos números ____________________`,
       options: [],
       answer: [...printed]
         .sort((a, b) => a.order - b.order)
         .map((event) => event.displayedId)
-        .join(', '),
+        .join(", "),
     });
   }
   return {
     ...activity,
     command:
-      'Coloque os acontecimentos de cada relato em ordem. Escreva os números da lista na sequência correta.',
+      "Coloque os acontecimentos de cada relato em ordem. Escreva os números da lista na sequência correta.",
     sequenceEvents: normalizedEvents,
-    supportText: supports.join('\n'),
+    supportText: supports.join("\n"),
     subitems,
   };
 }

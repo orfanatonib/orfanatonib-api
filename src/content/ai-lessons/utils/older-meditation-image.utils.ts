@@ -1,10 +1,10 @@
-import { OLDER_MEDITATION_EXECUTABLE_ART_MECHANICS } from '../constants/older-meditation-puzzle.constants';
-import { OlderMeditationMechanic } from '../enums/older-meditation.enums';
-import type { MeditationJson } from '../types/younger-meditation.types';
-import { buildMeditationActivityImagePrompt } from './meditation-image.utils';
+import { OLDER_MEDITATION_EXECUTABLE_ART_MECHANICS } from "../constants/older-meditation-puzzle.constants";
+import { OlderMeditationMechanic } from "../enums/older-meditation.enums";
+import type { MeditationJson } from "../types/younger-meditation.types";
+import { buildMeditationActivityImagePrompt } from "./meditation-image.utils";
 
 const text = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : '';
+  typeof value === "string" ? value.trim() : "";
 
 /**
  * Art of a question of the older sheet. Only a maze is drawn as the exercise

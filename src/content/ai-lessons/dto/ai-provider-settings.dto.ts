@@ -1,4 +1,4 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform, Type } from "class-transformer";
 import {
   IsDefined,
   IsEnum,
@@ -10,8 +10,8 @@ import {
   MinLength,
   ValidateNested,
   ValidateIf,
-} from 'class-validator';
-import { LessonLlmProvider } from '../providers/lesson-llm.types';
+} from "class-validator";
+import { LessonLlmProvider } from "../providers/lesson-llm.types";
 import {
   AI_PROVIDER_MAX_API_KEY_LENGTH,
   AI_PROVIDER_MAX_MODEL_LENGTH,
@@ -20,10 +20,10 @@ import {
   GeminiImageSize,
   OpenAiImageQuality,
   OpenAiReasoningEffort,
-} from '../constants/ai-provider-settings.constants';
+} from "../constants/ai-provider-settings.constants";
 
 const trimIfString = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim() : value;
+  typeof value === "string" ? value.trim() : value;
 
 export class SaveOpenAiSettingsDto {
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)

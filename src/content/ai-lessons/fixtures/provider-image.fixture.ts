@@ -1,4 +1,4 @@
-import { PROVIDER_IMAGE } from '../providers/lesson-llm.constants';
+import { PROVIDER_IMAGE } from "../providers/lesson-llm.constants";
 
 /** Minimal bytes carrying a real PNG signature, distinguishable by label. */
 export function pngImageFixture(label: string): Buffer {

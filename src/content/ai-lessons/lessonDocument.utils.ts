@@ -7,9 +7,9 @@ import {
   DOCUMENT_MAX_FONT_SIZE_PT,
   DOCUMENT_MAX_LINE_HEIGHT,
   DOCUMENT_MAX_TABLE_SPAN,
-} from './constants/lesson-document.constants';
-import type { LessonDocumentSpacing } from './types/lesson-document.types';
-import { LineRuleType } from 'docx';
+} from "./constants/lesson-document.constants";
+import type { LessonDocumentSpacing } from "./types/lesson-document.types";
+import { LineRuleType } from "docx";
 
 /**
  * Converts a CSS font size to DOCX half-points. `pt` and `px` are absolute;
@@ -20,18 +20,18 @@ export function documentFontSize(
   value: unknown,
   baseHalfPoints: number = DOCUMENT_DEFAULT_FONT_SIZE,
 ): number | undefined {
-  if (typeof value !== 'string') return undefined;
+  if (typeof value !== "string") return undefined;
   const match = value.trim().match(/^(\d+(?:\.\d+)?)(pt|px|em|rem|%)$/i);
   if (!match) return undefined;
   const amount = Number(match[1]);
   const unit = match[2].toLowerCase();
   const basePoints = baseHalfPoints / DOCX_HALF_POINTS_PER_POINT;
   const points =
-    unit === 'pt'
+    unit === "pt"
       ? amount
-      : unit === 'px'
+      : unit === "px"
         ? amount / CSS_PIXELS_PER_POINT
-        : unit === '%'
+        : unit === "%"
           ? (basePoints * amount) / 100
           : basePoints * amount;
   return points > 0 && points <= DOCUMENT_MAX_FONT_SIZE_PT
@@ -40,11 +40,11 @@ export function documentFontSize(
 }
 
 export function documentFontFamily(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined;
+  if (typeof value !== "string") return undefined;
   const font = value
-    .split(',')[0]
+    .split(",")[0]
     .trim()
-    .replace(/^['"]|['"]$/g, '')
+    .replace(/^['"]|['"]$/g, "")
     .trim();
   // A CSS variable or generic keyword is not an installable font family.
   if (!font || font.length > 100 || /[()<>]/.test(font)) return undefined;
@@ -68,7 +68,7 @@ export function documentLineSpacing(
 }
 
 export function documentLink(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined;
+  if (typeof value !== "string") return undefined;
   try {
     const url = new URL(value);
     return DOCUMENT_LINK_PROTOCOLS.includes(url.protocol) &&
@@ -94,7 +94,7 @@ export function documentCellWidth(value: unknown): number | undefined {
     !widths.length ||
     !widths.every(
       (width) =>
-        typeof width === 'number' && Number.isFinite(width) && width > 0,
+        typeof width === "number" && Number.isFinite(width) && width > 0,
     )
   )
     return undefined;

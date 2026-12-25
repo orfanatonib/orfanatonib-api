@@ -12,7 +12,7 @@ export const OLDER_MEDITATION_LAYOUT = {
   gridFontSize: 22,
   /** Clue numbers inside crossword cells, in half-points. */
   gridClueFontSize: 14,
-  gridFont: 'Courier New',
+  gridFont: "Courier New",
   gridPadding: 56,
   fontSizes: [26, 24, 22, 20],
   imageHeights: [270, 250, 230, 210, 190, 180, 170, 160, 150, 140],
@@ -30,9 +30,9 @@ export const OLDER_MEDITATION_LAYOUT = {
   codeLegendMinimumPairs: 4,
   codeLegendColumns: 13,
   codeLegendCellWidth: 560,
-  codeLegendFont: 'Arial',
+  codeLegendFont: "Arial",
   /** A line to write an open answer on. */
-  writingLine: '_'.repeat(70),
+  writingLine: "_".repeat(70),
   prayerColumns: 70,
   /** Lines of title, verse and prayer already covered by `headerReserve`. */
   reservedHeaderLines: 2,

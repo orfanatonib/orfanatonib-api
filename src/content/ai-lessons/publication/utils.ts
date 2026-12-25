@@ -1,1 +1,3 @@
-export function weekMaterialOriginMarker(id: string): string { return `[studio-lesson:${id}]`; }
+export function weekMaterialOriginMarker(id: string): string {
+  return `[studio-lesson:${id}]`;
+}

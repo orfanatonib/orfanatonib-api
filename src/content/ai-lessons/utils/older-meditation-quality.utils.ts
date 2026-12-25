@@ -1,51 +1,51 @@
 import {
   normalizeOlderMeditationSequence,
   olderMeditationSequenceIssue,
-} from './older-meditation-sequence.utils';
-import { meditationCodeMatches } from './meditation-code.utils';
+} from "./older-meditation-sequence.utils";
+import { meditationCodeMatches } from "./meditation-code.utils";
 import {
   repairOlderMeditationActivity,
   repairOlderMeditationGoals,
-} from './older-meditation-repair.utils';
-import { OLDER_MEDITATION_LAYOUT } from '../constants/older-meditation-layout.constants';
+} from "./older-meditation-repair.utils";
+import { OLDER_MEDITATION_LAYOUT } from "../constants/older-meditation-layout.constants";
 import {
   OlderMeditationGoal as Goal,
   OlderMeditationMechanic as Mechanic,
-} from '../enums/older-meditation.enums';
-import { OLDER_MEDITATION_LIMITS as L } from '../constants/older-meditation-contract.constants';
-import type { MeditationJson } from '../types/younger-meditation.types';
-import { meditationWordSearchIssue } from './meditation-word-search.utils';
-import { MEDITATION_WORD_SEARCH_MAX_WORDS } from '../constants/meditation-word-search.constants';
-import { OLDER_MEDITATION_CROSSWORD as C } from '../constants/older-meditation-puzzle.constants';
+} from "../enums/older-meditation.enums";
+import { OLDER_MEDITATION_LIMITS as L } from "../constants/older-meditation-contract.constants";
+import type { MeditationJson } from "../types/younger-meditation.types";
+import { meditationWordSearchIssue } from "./meditation-word-search.utils";
+import { MEDITATION_WORD_SEARCH_MAX_WORDS } from "../constants/meditation-word-search.constants";
+import { OLDER_MEDITATION_CROSSWORD as C } from "../constants/older-meditation-puzzle.constants";
 import {
   buildOlderMeditationCrossword,
   buildOlderMeditationWordSearch,
   hasPuzzleGrid,
   olderMeditationCrosswordAnswers,
   olderMeditationPuzzleCommand,
-} from './older-meditation-puzzle.utils';
+} from "./older-meditation-puzzle.utils";
 import {
   OLDER_MEDITATION_MARK_OPTIONS,
   OLDER_MEDITATION_MAXIMUM_IMAGES,
   OLDER_MEDITATION_PASTIME_MECHANICS,
   OLDER_MEDITATION_TEXT_ONLY_MECHANICS,
   OLDER_MEDITATION_SILENT_SUBITEM_MECHANICS,
-} from '../constants/older-meditation-puzzle.constants';
+} from "../constants/older-meditation-puzzle.constants";
 
 function object(value: unknown): MeditationJson {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as MeditationJson)
     : {};
 }
 function text(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
+  return typeof value === "string" ? value.trim() : "";
 }
 function signature(value: string): string {
   return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 export function olderMeditationInstructionWords(value: unknown): number {
@@ -53,7 +53,7 @@ export function olderMeditationInstructionWords(value: unknown): number {
     text(value)
       .split(/\r?\n/)
       .filter((line) => !/^[A-ZÀ-Ü\s]{4,}$/.test(line.trim()))
-      .join(' ')
+      .join(" ")
       .match(/\S+/g)?.length ?? 0
   );
 }
@@ -148,12 +148,12 @@ export function normalizeOlderMeditation(
               Array.isArray(item.options) &&
               item.options
                 .map((option) => text(option).toLowerCase())
-                .join('|') === OLDER_MEDITATION_MARK_OPTIONS.join('|'),
+                .join("|") === OLDER_MEDITATION_MARK_OPTIONS.join("|"),
           );
         // Como nas folhas impressas: o trecho da história e o comando formam
         // um único parágrafo, logo depois do número da questão.
         const instruction = [
-          [text(activity.context), command].filter(Boolean).join(' '),
+          [text(activity.context), command].filter(Boolean).join(" "),
           supportText,
           ...(silent ? [] : items).map((item, number) => {
             const options = Array.isArray(item.options)
@@ -163,7 +163,7 @@ export function normalizeOlderMeditation(
             const choices = marks
               ? []
               : options.map((option) => `( ) ${option}`);
-            const compact = choices.join('   ');
+            const compact = choices.join("   ");
             // Open answers get lines to write on, as in the printed sheets.
             const writing =
               [Mechanic.SHORT_ANSWER, Mechanic.CODE].includes(mechanic) &&
@@ -176,13 +176,13 @@ export function normalizeOlderMeditation(
             const label = clueDirections.length
               ? `${number + 1}. `
               : marks
-                ? '(   ) '
+                ? "(   ) "
                 : items.length === 1
-                  ? ''
+                  ? ""
                   : `${String.fromCharCode(97 + number)}) `;
             const suffix = clueDirections.length
               ? ` (${clueDirections[number]})`
-              : '';
+              : "";
             return [
               `${label}${text(item.prompt)}${suffix}`,
               ...writing,
@@ -192,11 +192,11 @@ export function normalizeOlderMeditation(
                   ? [compact]
                   : []
                 : choices),
-            ].join('\n');
+            ].join("\n");
           }),
         ]
           .filter(Boolean)
-          .join('\n');
+          .join("\n");
         if (answerKey !== undefined)
           return {
             ...activity,
@@ -219,7 +219,7 @@ export function normalizeOlderMeditation(
               (item, number) =>
                 `${String.fromCharCode(97 + number)}) ${text(item.answer)}`,
             )
-            .join('\n'),
+            .join("\n"),
         };
       })
     : [];
@@ -283,9 +283,9 @@ export function olderMeditationGoalIssue(
   activities: MeditationJson[],
 ): string | null {
   if (activities[0]?.goal !== Goal.NARRATIVE)
-    return 'Desafio 1: a primeira questão recorda a história (goal NARRATIVE).';
+    return "Desafio 1: a primeira questão recorda a história (goal NARRATIVE).";
   if (!activities.some((activity) => activity.goal !== Goal.NARRATIVE))
-    return 'A folha precisa de ao menos uma questão de compreensão ou aplicação, de preferência a última.';
+    return "A folha precisa de ao menos uma questão de compreensão ou aplicação, de preferência a última.";
   return null;
 }
 
@@ -307,7 +307,7 @@ export function olderMeditationContentIssue(
     !text(content.prayer) ||
     olderMeditationInstructionWords(content.prayer) > L.maximumPrayerWords
   )
-    return 'A oração deve ser uma frase curta ligada à aplicação.';
+    return "A oração deve ser uma frase curta ligada à aplicação.";
   const seenQuestions = new Set<string>();
   const seenMechanics = new Set<string>();
   const assets = Array.isArray(content.printableAssets)
@@ -372,7 +372,7 @@ export function olderMeditationContentIssue(
             (option) => signature(option) === signature(text(item.answer)),
           )
         )
-          return `${itemLabel} o gabarito "${text(item.answer)}" não é igual a nenhuma alternativa (${options.join(' / ')}); copie no gabarito exatamente a alternativa correta.`;
+          return `${itemLabel} o gabarito "${text(item.answer)}" não é igual a nenhuma alternativa (${options.join(" / ")}); copie no gabarito exatamente a alternativa correta.`;
       }
       if (mechanic === Mechanic.FILL_BLANK && !/_{2,}/.test(text(item.prompt)))
         return `${label} a frase precisa de uma lacuna para preencher.`;
@@ -388,7 +388,7 @@ export function olderMeditationContentIssue(
       mechanic === Mechanic.CODE &&
       !meditationCodeMatches(
         text(activity.supportText),
-        items.map((item) => text(item.answer)).join(' '),
+        items.map((item) => text(item.answer)).join(" "),
       )
     )
       return `${label} o código, decifrado pela própria tabela, não forma a resposta do gabarito; confira a tabela e a frase cifrada.`;
@@ -415,7 +415,7 @@ export function olderMeditationContentIssue(
     introWords,
   );
   if (totalWords > L.maximumSheetWords)
-    return 'A folha excede o espaço legível de uma página; reduza a extensão preservando os exercícios.';
+    return "A folha excede o espaço legível de uma página; reduza a extensão preservando os exercícios.";
   return null;
 }
 
@@ -493,6 +493,6 @@ export function olderMeditationExpansionRequest(
   const pastime =
     'um passatempo das folhas impressas: caça-palavras (WORD_SEARCH, só a linha "Palavras:" com 6 a 8 palavras da história) ou cruzadinha (CROSSWORD, 4 a 6 pistas com resposta de uma palavra)';
   if (questionCount < L.maximumActivities)
-    return `Folha: ${lacksPastime ? 'falta um passatempo' : `sobrou ${freePercent}% da página em branco`}. Acrescente a ${questionCount + 1}ª questão, ${lacksPastime ? `que deve ser ${pastime}` : 'curta e com mecânica diferente das demais'}, ligada à lição, mantendo as questões atuais.`;
+    return `Folha: ${lacksPastime ? "falta um passatempo" : `sobrou ${freePercent}% da página em branco`}. Acrescente a ${questionCount + 1}ª questão, ${lacksPastime ? `que deve ser ${pastime}` : "curta e com mecânica diferente das demais"}, ligada à lição, mantendo as questões atuais.`;
   return `Folha: falta um passatempo. Troque a questão ${questionCount - 1} por ${pastime}, mantendo as demais questões.`;
 }

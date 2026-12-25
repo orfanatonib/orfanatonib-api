@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { AiProviderSettingEntity } from '../entities/ai-provider-setting.entity';
-import { AiProviderSettingsKey } from '../constants/ai-provider-settings.constants';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { In, Repository } from "typeorm";
+import { AiProviderSettingEntity } from "../entities/ai-provider-setting.entity";
+import { AiProviderSettingsKey } from "../constants/ai-provider-settings.constants";
 import {
   StoredAiProviderSettings,
   StoredAiProviderSettingsMerge,
-} from '../types/ai-provider-settings.types';
+} from "../types/ai-provider-settings.types";
 
 @Injectable()
 export class AiProviderSettingRepository {
@@ -34,7 +34,7 @@ export class AiProviderSettingRepository {
       const repo = manager.getRepository(AiProviderSettingEntity);
       const rows = await repo.find({
         where: { provider: In(providers) },
-        lock: { mode: 'pessimistic_write' },
+        lock: { mode: "pessimistic_write" },
       });
       const current: StoredAiProviderSettings = {};
       for (const row of rows)

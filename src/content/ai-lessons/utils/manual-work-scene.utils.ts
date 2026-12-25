@@ -1,9 +1,9 @@
 import {
   MANUAL_WORK_SCENE_FOCUSES,
   MANUAL_WORK_SCENE_HISTORY_LIMIT,
-} from '../constants/manual-work-scene.constants';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
-import { lessonAsObject } from './lesson-workflow.utils';
+} from "../constants/manual-work-scene.constants";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
+import { lessonAsObject } from "./lesson-workflow.utils";
 
 /**
  * The scenes already drawn for this item, oldest first, as negative
@@ -19,7 +19,7 @@ export function manualWorkPreviousScenes(
       const prompt = lessonAsObject(
         Array.isArray(assets) ? assets[0] : undefined,
       ).prompt;
-      return typeof prompt === 'string' ? prompt.trim() : '';
+      return typeof prompt === "string" ? prompt.trim() : "";
     })
     .filter(Boolean);
   return [...new Set(scenes)]

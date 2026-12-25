@@ -22,7 +22,9 @@ describe("toPublicDisplayName", () => {
 
 describe("toFullDisplayName", () => {
   it("mantém o nome completo, normalizando espaços", () => {
-    expect(toFullDisplayName("  Maria   Souza  Lima ")).toBe("Maria Souza Lima");
+    expect(toFullDisplayName("  Maria   Souza  Lima ")).toBe(
+      "Maria Souza Lima",
+    );
     expect(toFullDisplayName("Ana")).toBe("Ana");
   });
   it("vazio ou nulo vira null e controle de caractere não passa", () => {

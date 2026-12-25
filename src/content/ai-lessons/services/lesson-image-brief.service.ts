@@ -1,13 +1,13 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { LESSON_IMAGE_BRIEF } from '../constants/lesson-image-brief.constants';
-import { LessonImageBriefOrigin } from '../enums/lesson-image-brief.enum';
-import { LessonStageType } from '../enums/lesson.enums';
+import { Injectable, Logger } from "@nestjs/common";
+import { LESSON_IMAGE_BRIEF } from "../constants/lesson-image-brief.constants";
+import { LessonImageBriefOrigin } from "../enums/lesson-image-brief.enum";
+import { LessonStageType } from "../enums/lesson.enums";
 import type {
   LessonLlmGenerationInput,
   LessonLlmProviderContract,
-} from '../providers/lesson-llm.types';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
-import { lessonString } from '../utils';
+} from "../providers/lesson-llm.types";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
+import { lessonString } from "../utils";
 import {
   buildImageBriefRequest,
   imageBriefApplies,
@@ -16,8 +16,8 @@ import {
   readImageBrief,
   stageContentForBrief,
   withImageBrief,
-} from '../utils/lesson-image-brief.utils';
-import { lessonAsObject } from '../utils/lesson-workflow.utils';
+} from "../utils/lesson-image-brief.utils";
+import { lessonAsObject } from "../utils/lesson-workflow.utils";
 
 interface EnsureImageBriefInput {
   type: LessonStageType;
@@ -53,7 +53,7 @@ export class LessonImageBriefService {
     const request = buildImageBriefRequest({
       theme: input.generationInput.theme,
       biblicalReference: input.generationInput.biblicalReference,
-      category: String(input.generationInput.category ?? ''),
+      category: String(input.generationInput.category ?? ""),
       stage: type,
       adminGuidance: input.adminPrompt,
       story: lessonString(input.canonicalLesson?.story).trim(),
@@ -77,7 +77,7 @@ export class LessonImageBriefService {
           input.generationInput,
         );
         const parsed = parseImageBrief(answer.content, planned, input.origin);
-        if ('brief' in parsed) return withImageBrief(content, parsed.brief);
+        if ("brief" in parsed) return withImageBrief(content, parsed.brief);
         this.logger.warn(
           `Prompt mestre de imagens de ${type} inválido (tentativa ${attempt}/${LESSON_IMAGE_BRIEF.ATTEMPTS}): ${parsed.problem}.`,
         );

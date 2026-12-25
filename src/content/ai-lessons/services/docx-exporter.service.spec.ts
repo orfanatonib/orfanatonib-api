@@ -1,17 +1,17 @@
-import { UnprocessableEntityException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { AwsS3Service } from 'src/infrastructure/aws/services/aws-s3.service';
-import * as JSZip from 'jszip';
-import { DocxExporterService } from './docx-exporter.service';
-import { LessonStageType, LessonVersionSource } from '../enums/lesson.enums';
-import { FORMATTED_LESSON_DOCUMENT } from '../fixtures/lesson-document.fixture';
+import { UnprocessableEntityException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import type { AwsS3Service } from "src/infrastructure/aws/services/aws-s3.service";
+import * as JSZip from "jszip";
+import { DocxExporterService } from "./docx-exporter.service";
+import { LessonStageType, LessonVersionSource } from "../enums/lesson.enums";
+import { FORMATTED_LESSON_DOCUMENT } from "../fixtures/lesson-document.fixture";
 
-jest.mock('node:fs/promises', () => ({
-  readFile: jest.fn().mockResolvedValue(Buffer.from('mock-logo')),
+jest.mock("node:fs/promises", () => ({
+  readFile: jest.fn().mockResolvedValue(Buffer.from("mock-logo")),
 }));
 
-describe('DocxExporterService lesson header', () => {
-  it('preserva estilos, espaçamento, links e células mescladas no documento que origina o PDF', async () => {
+describe("DocxExporterService lesson header", () => {
+  it("preserva estilos, espaçamento, links e células mescladas no documento que origina o PDF", async () => {
     const exporter = new DocxExporterService({
       get: jest.fn(),
     } as unknown as ConfigService);
@@ -25,10 +25,10 @@ describe('DocxExporterService lesson header', () => {
       20,
     );
     const zip = await JSZip.loadAsync(buffer);
-    const xml = await zip.file('word/document.xml')!.async('string');
+    const xml = await zip.file("word/document.xml")!.async("string");
     const relationships = await zip
-      .file('word/_rels/document.xml.rels')!
-      .async('string');
+      .file("word/_rels/document.xml.rels")!
+      .async("string");
     expect(xml).toContain('w:ascii="Arial"');
     expect(xml).toContain('w:ascii="Times New Roman"');
     expect(xml).toContain('<w:sz w:val="48"');
@@ -42,62 +42,62 @@ describe('DocxExporterService lesson header', () => {
     expect(xml).toContain('<w:vMerge w:val="restart"');
     expect(xml).toContain('<w:vMerge w:val="continue"');
     expect(xml).toContain('w:w="4500"');
-    expect(xml).toContain('Célula mesclada');
-    expect(xml).toContain('Segunda linha');
-    expect(xml).toContain('<w:hyperlink');
-    expect(relationships).toContain('https://example.com/apoio');
+    expect(xml).toContain("Célula mesclada");
+    expect(xml).toContain("Segunda linha");
+    expect(xml).toContain("<w:hyperlink");
+    expect(relationships).toContain("https://example.com/apoio");
   });
 
-  it('não duplica NVI na referência exportada do conteúdo estruturado', async () => {
+  it("não duplica NVI na referência exportada do conteúdo estruturado", async () => {
     const exporter = new DocxExporterService({
       get: jest.fn(),
     } as unknown as ConfigService);
     const buffer = await exporter.buildDocxFromTiptapOrStructuredJson({
       LESSON: {
         structuredDataJson: {
-          title: 'O PÃO DA VIDA',
+          title: "O PÃO DA VIDA",
           memoryVerse: {
-            text: 'Eu sou o pão da vida.',
-            reference: 'João 6:35 NVI',
-            version: 'NVI',
+            text: "Eu sou o pão da vida.",
+            reference: "João 6:35 NVI",
+            version: "NVI",
           },
         },
       },
     });
     const zip = await JSZip.loadAsync(buffer);
-    const xml = await zip.file('word/document.xml')!.async('string');
-    expect(xml).toContain('João 6:35 — NVI');
-    expect(xml).not.toContain('João 6:35 NVI');
+    const xml = await zip.file("word/document.xml")!.async("string");
+    expect(xml).toContain("João 6:35 — NVI");
+    expect(xml).not.toContain("João 6:35 NVI");
   });
 
   it.each([true, false])(
-    'preserva os subtítulos no PDF via DOCX, com AST presente=%s',
+    "preserva os subtítulos no PDF via DOCX, com AST presente=%s",
     async (withAst) => {
       const exporter = new DocxExporterService({
         get: jest.fn(),
       } as unknown as ConfigService);
-      const first = 'A Primeira Multiplicação dos Pães';
-      const second = 'A Segunda Multiplicação dos Pães';
+      const first = "A Primeira Multiplicação dos Pães";
+      const second = "A Segunda Multiplicação dos Pães";
       const buffer = await exporter.buildDocxFromTiptapOrStructuredJson({
         LESSON: {
           structuredDataJson: {
-            title: 'Duas multiplicações',
+            title: "Duas multiplicações",
             story: `Hoje veremos duas histórias.\n\n### ${first}\nCinco pães.\n\n### ${second}\nSete pães.`,
           },
           tiptapAstJson: withAst
             ? {
-                type: 'doc',
+                type: "doc",
                 content: [
                   {
-                    type: 'paragraph',
+                    type: "paragraph",
                     content: [
-                      { type: 'text', text: 'Hoje veremos duas histórias.' },
+                      { type: "text", text: "Hoje veremos duas histórias." },
                     ],
                   },
                   ...[first, second].map((text) => ({
-                    type: 'heading',
-                    attrs: { level: 3, textAlign: 'left' },
-                    content: [{ type: 'text', text }],
+                    type: "heading",
+                    attrs: { level: 3, textAlign: "left" },
+                    content: [{ type: "text", text }],
                   })),
                 ],
               }
@@ -105,14 +105,14 @@ describe('DocxExporterService lesson header', () => {
         },
       });
       const zip = await JSZip.loadAsync(buffer);
-      const xml = await zip.file('word/document.xml')!.async('string');
+      const xml = await zip.file("word/document.xml")!.async("string");
       const paragraphs = xml.match(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g) ?? [];
       for (const title of [first, second]) {
         const paragraph = paragraphs.find((item) => item.includes(title));
         expect(paragraph).toContain('w:pStyle w:val="Heading3"');
         expect(paragraph).toContain('w:jc w:val="left"');
       }
-      expect(xml).not.toContain('###');
+      expect(xml).not.toContain("###");
       expect(xml.indexOf(first)).toBeLessThan(xml.indexOf(second));
     },
   );
@@ -121,7 +121,7 @@ describe('DocxExporterService lesson header', () => {
     LessonStageType.MEDITATION_YOUNGER,
     LessonStageType.MEDITATION_OLDER,
   ])(
-    'exporta o documento editado da meditação %s em lugar do conteúdo estruturado antigo',
+    "exporta o documento editado da meditação %s em lugar do conteúdo estruturado antigo",
     async (type) => {
       const exporter = new DocxExporterService({
         get: jest.fn(),
@@ -129,18 +129,18 @@ describe('DocxExporterService lesson header', () => {
       const buffer = await exporter.buildDocxFromTiptapOrStructuredJson({
         [type]: {
           createdSource: LessonVersionSource.MANUAL_EDIT,
-          structuredDataJson: { title: 'Conteúdo antigo que deve desaparecer' },
+          structuredDataJson: { title: "Conteúdo antigo que deve desaparecer" },
           tiptapAstJson: FORMATTED_LESSON_DOCUMENT,
         },
       });
       const zip = await JSZip.loadAsync(buffer);
-      const xml = await zip.file('word/document.xml')!.async('string');
-      expect(xml).toContain('Texto revisado com fonte maior.');
-      expect(xml).not.toContain('Conteúdo antigo que deve desaparecer');
+      const xml = await zip.file("word/document.xml")!.async("string");
+      expect(xml).toContain("Texto revisado com fonte maior.");
+      expect(xml).not.toContain("Conteúdo antigo que deve desaparecer");
       expect(xml).toContain('<w:sz w:val="48"');
     },
   );
-  it('mantém duas cópias da folha dos menores após edição, com atividades e sem gabarito', async () => {
+  it("mantém duas cópias da folha dos menores após edição, com atividades e sem gabarito", async () => {
     const exporter = new DocxExporterService({
       get: jest.fn(),
     } as unknown as ConfigService);
@@ -148,37 +148,37 @@ describe('DocxExporterService lesson header', () => {
       [LessonStageType.MEDITATION_YOUNGER]: {
         createdSource: LessonVersionSource.MANUAL_EDIT,
         structuredDataJson: {
-          title: 'Tema original',
-          verseText: 'Jesus vive.',
-          verseReference: 'João 11:25',
-          prayer: 'Obrigado, Jesus.',
+          title: "Tema original",
+          verseText: "Jesus vive.",
+          verseReference: "João 11:25",
+          prayer: "Obrigado, Jesus.",
           activities: [
-            { instruction: 'Pinte a cena.', answer: 'Gabarito privado' },
-            { instruction: 'Circule a resposta.' },
+            { instruction: "Pinte a cena.", answer: "Gabarito privado" },
+            { instruction: "Circule a resposta." },
           ],
         },
         tiptapAstJson: {
-          type: 'doc',
+          type: "doc",
           content: [
             {
-              type: 'heading',
+              type: "heading",
               attrs: { level: 1 },
-              content: [{ type: 'text', text: 'Tema revisado' }],
+              content: [{ type: "text", text: "Tema revisado" }],
             },
             {
-              type: 'heading',
+              type: "heading",
               attrs: { level: 2 },
-              content: [{ type: 'text', text: 'INSTRUÇÃO' }],
+              content: [{ type: "text", text: "INSTRUÇÃO" }],
             },
             {
-              type: 'paragraph',
+              type: "paragraph",
               content: [
                 {
-                  type: 'text',
-                  text: 'Pinte Jesus e seus amigos.',
+                  type: "text",
+                  text: "Pinte Jesus e seus amigos.",
                   marks: [
-                    { type: 'bold' },
-                    { type: 'textStyle', attrs: { color: '#ff0000' } },
+                    { type: "bold" },
+                    { type: "textStyle", attrs: { color: "#ff0000" } },
                   ],
                 },
               ],
@@ -188,94 +188,94 @@ describe('DocxExporterService lesson header', () => {
       },
     });
     const zip = await JSZip.loadAsync(buffer);
-    const xml = await zip.file('word/document.xml')!.async('string');
+    const xml = await zip.file("word/document.xml")!.async("string");
     for (const value of [
-      'TEMA REVISADO',
-      'Pinte Jesus e seus amigos.',
-      'Circule a resposta.',
-      'FALANDO COM DEUS:',
+      "TEMA REVISADO",
+      "Pinte Jesus e seus amigos.",
+      "Circule a resposta.",
+      "FALANDO COM DEUS:",
     ]) {
       expect(xml.split(value)).toHaveLength(3);
     }
-    expect(xml).not.toContain('Gabarito privado');
-    expect(xml).not.toContain('Tema original');
+    expect(xml).not.toContain("Gabarito privado");
+    expect(xml).not.toContain("Tema original");
     expect(xml.match(/w:color w:val="FF0000"/g)).toHaveLength(2);
     expect(xml).toContain('w:fill="FFF200"');
     expect(xml).toContain('w:val="dashed"');
     expect(xml).toContain('w:w="11906"');
     expect(xml.match(/w:hRule="exact"/g)).toHaveLength(2);
     const media = Object.keys(zip.files).filter(
-      (name) => name.startsWith('word/media/') && !zip.files[name].dir,
+      (name) => name.startsWith("word/media/") && !zip.files[name].dir,
     );
     expect(media).toHaveLength(1);
   });
 
-  it('exports older meditation once with all challenges and internal answers hidden', async () => {
+  it("exports older meditation once with all challenges and internal answers hidden", async () => {
     const exporter = new DocxExporterService({
       get: jest.fn(),
     } as unknown as ConfigService);
     const buffer = await exporter.buildDocxFromTiptapOrStructuredJson({
       [LessonStageType.MEDITATION_OLDER]: {
         structuredDataJson: {
-          title: 'Jesus cuida de nós',
-          verseText: 'Jesus vive.',
-          verseReference: 'João 11:25',
-          biblicalText: 'João 11:1-44',
-          introduction: 'Leia e recorde a lição.',
-          prayer: 'Senhor, ajuda-nos.',
+          title: "Jesus cuida de nós",
+          verseText: "Jesus vive.",
+          verseReference: "João 11:25",
+          biblicalText: "João 11:1-44",
+          introduction: "Leia e recorde a lição.",
+          prayer: "Senhor, ajuda-nos.",
           activities: [
             {
-              instruction: 'Circule a resposta correta.',
-              answer: 'Gabarito privado',
+              instruction: "Circule a resposta correta.",
+              answer: "Gabarito privado",
             },
-            { instruction: 'Complete usando a legenda.' },
-            { instruction: 'Numere os acontecimentos.' },
+            { instruction: "Complete usando a legenda." },
+            { instruction: "Numere os acontecimentos." },
           ],
           printableAssets: [],
         },
       },
     });
     const zip = await JSZip.loadAsync(buffer);
-    const xml = await zip.file('word/document.xml')!.async('string');
+    const xml = await zip.file("word/document.xml")!.async("string");
     for (const value of [
-      'MEDITAÇÃO PARA CRIANÇAS MAIORES',
-      'Circule a resposta correta.',
-      'Complete usando a legenda.',
-      'Numere os acontecimentos.',
-      'FALANDO COM DEUS:',
+      "MEDITAÇÃO PARA CRIANÇAS MAIORES",
+      "Circule a resposta correta.",
+      "Complete usando a legenda.",
+      "Numere os acontecimentos.",
+      "FALANDO COM DEUS:",
     ]) {
       expect(xml.split(value)).toHaveLength(2);
     }
-    expect(xml).not.toContain('Gabarito privado');
+    expect(xml).not.toContain("Gabarito privado");
     expect(xml).not.toContain('w:hRule="exact"');
     expect(xml).toContain('w:val="14700" w:hRule="atLeast"');
   });
 
-  it('exports an existing combined title as separate paragraphs and preserves edited content', async () => {
+  it("exports an existing combined title as separate paragraphs and preserves edited content", async () => {
     const exporter = new DocxExporterService({
       get: jest.fn(),
     } as unknown as ConfigService);
     const buffer = await exporter.buildDocxFromTiptapOrStructuredJson(
       {
         [LessonStageType.LESSON]: {
-          structuredDataJson: { title: 'Título estruturado antigo' },
+          structuredDataJson: { title: "Título estruturado antigo" },
           tiptapAstJson: {
-            type: 'doc',
+            type: "doc",
             content: [
               {
-                type: 'heading',
+                type: "heading",
                 attrs: { level: 1 },
-                content: [{ type: 'text', text: 'LIÇÃO 20 – O SEMEADOR' }],
+                content: [{ type: "text", text: "LIÇÃO 20 – O SEMEADOR" }],
               },
               {
-                type: 'heading',
+                type: "heading",
                 attrs: { level: 2 },
-                content: [{ type: 'text', text: 'TEXTO BÍBLICO' }],
+                content: [{ type: "text", text: "TEXTO BÍBLICO" }],
               },
               {
-                type: 'paragraph',
+                type: "paragraph",
                 content: [
-                  { type: 'text', text: 'Referência revisada pelo professor.' },
+                  { type: "text", text: "Referência revisada pelo professor." },
                 ],
               },
             ],
@@ -285,25 +285,25 @@ describe('DocxExporterService lesson header', () => {
       20,
     );
     const zip = await JSZip.loadAsync(buffer);
-    const xml: string = await zip.file('word/document.xml')!.async('string');
+    const xml: string = await zip.file("word/document.xml")!.async("string");
     const paragraphs = xml.match(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g) ?? [];
     const texts = paragraphs.map((paragraph: string) =>
-      paragraph.replace(/<[^>]+>/g, ''),
+      paragraph.replace(/<[^>]+>/g, ""),
     );
     expect(texts).toEqual(
       expect.arrayContaining([
-        'LIÇÃO 20',
-        'TÍTULO',
-        'O SEMEADOR',
-        'TEXTO BÍBLICO',
-        'Referência revisada pelo professor.',
+        "LIÇÃO 20",
+        "TÍTULO",
+        "O SEMEADOR",
+        "TEXTO BÍBLICO",
+        "Referência revisada pelo professor.",
       ]),
     );
-    expect(texts).not.toContain('LIÇÃO 20 – O SEMEADOR');
-    expect(xml).not.toContain('Título estruturado antigo');
+    expect(texts).not.toContain("LIÇÃO 20 – O SEMEADOR");
+    expect(xml).not.toContain("Título estruturado antigo");
   });
 
-  it('T-B12: rejeita URLs de assets proibidas (SSRF) antes de tentar download', async () => {
+  it("T-B12: rejeita URLs de assets proibidas (SSRF) antes de tentar download", async () => {
     const exporter = new DocxExporterService({
       get: jest.fn(),
     } as unknown as ConfigService);
@@ -315,9 +315,9 @@ describe('DocxExporterService lesson header', () => {
             structuredDataJson: {
               assets: [
                 {
-                  id: 'visual-1',
-                  url: 'http://169.254.169.254/latest/meta-data/',
-                  instruction: 'Passo 1',
+                  id: "visual-1",
+                  url: "http://169.254.169.254/latest/meta-data/",
+                  instruction: "Passo 1",
                 },
               ],
             },
@@ -326,20 +326,20 @@ describe('DocxExporterService lesson header', () => {
         20,
       ),
     ).rejects.toThrow(
-      'Acesso a endereço IP privado ou de metadados não é permitido.',
+      "Acesso a endereço IP privado ou de metadados não é permitido.",
     );
   });
 });
 
-describe('DocxExporterService — robustez da exportação', () => {
-  const BUCKET = 'studio-bucket';
+describe("DocxExporterService — robustez da exportação", () => {
+  const BUCKET = "studio-bucket";
   const assetUrl = (name: string): string =>
     `https://${BUCKET}.s3.us-east-2.amazonaws.com/prod/uploads/1762700000000_ab12cd34_${name}`;
   const png = (width: number, height: number): Buffer => {
     const data = Buffer.alloc(24);
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(data);
     data.writeUInt32BE(13, 8);
-    data.write('IHDR', 12, 'latin1');
+    data.write("IHDR", 12, "latin1");
     data.writeUInt32BE(width, 16);
     data.writeUInt32BE(height, 20);
     return data;
@@ -359,7 +359,7 @@ describe('DocxExporterService — robustez da exportação', () => {
     const exporter = new DocxExporterService(
       {
         get: jest.fn((key: string) =>
-          key === 'AWS_S3_BUCKET_NAME' ? BUCKET : undefined,
+          key === "AWS_S3_BUCKET_NAME" ? BUCKET : undefined,
         ),
       } as unknown as ConfigService,
       { downloadOwned } as unknown as AwsS3Service,
@@ -369,29 +369,29 @@ describe('DocxExporterService — robustez da exportação', () => {
   const plainExporter = () =>
     new DocxExporterService({ get: jest.fn() } as unknown as ConfigService);
   const documentXml = async (buffer: Buffer): Promise<string> =>
-    (await JSZip.loadAsync(buffer)).file('word/document.xml')!.async('string');
+    (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
   const text = (value: string, marks?: unknown[]) => ({
-    type: 'text',
+    type: "text",
     text: value,
     ...(marks ? { marks } : {}),
   });
-  const paragraph = (...content: unknown[]) => ({ type: 'paragraph', content });
-  const item = (...content: unknown[]) => ({ type: 'listItem', content });
+  const paragraph = (...content: unknown[]) => ({ type: "paragraph", content });
+  const item = (...content: unknown[]) => ({ type: "listItem", content });
 
-  it('exporta cores rgb()/nomeadas e remove caracteres de controle sem derrubar o documento', async () => {
+  it("exporta cores rgb()/nomeadas e remove caracteres de controle sem derrubar o documento", async () => {
     const xml = await documentXml(
       await plainExporter().buildDocxFromTiptapOrStructuredJson({
         [LessonStageType.LESSON]: {
           tiptapAstJson: {
-            type: 'doc',
+            type: "doc",
             content: [
               paragraph(
-                text('vermelho\u0001 colado\u000b', [
-                  { type: 'textStyle', attrs: { color: 'rgb(255, 0, 0)' } },
-                  { type: 'highlight', attrs: { color: 'yellow' } },
+                text("vermelho\u0001 colado\u000b", [
+                  { type: "textStyle", attrs: { color: "rgb(255, 0, 0)" } },
+                  { type: "highlight", attrs: { color: "yellow" } },
                 ]),
-                text('variável', [
-                  { type: 'textStyle', attrs: { color: 'var(--x)' } },
+                text("variável", [
+                  { type: "textStyle", attrs: { color: "var(--x)" } },
                 ]),
               ),
             ],
@@ -399,7 +399,7 @@ describe('DocxExporterService — robustez da exportação', () => {
         },
       }),
     );
-    expect(xml).toContain('vermelho colado');
+    expect(xml).toContain("vermelho colado");
     expect(xml).toContain('w:color w:val="FF0000"');
     expect(xml).toContain('w:fill="FFFF00"');
     expect(
@@ -410,35 +410,35 @@ describe('DocxExporterService — robustez da exportação', () => {
     ).toBe(false);
   });
 
-  it('mantém todos os blocos de um item de lista, respeita start e não duplica o recuo', async () => {
+  it("mantém todos os blocos de um item de lista, respeita start e não duplica o recuo", async () => {
     const xml = await documentXml(
       await plainExporter().buildDocxFromTiptapOrStructuredJson({
         [LessonStageType.LESSON]: {
           tiptapAstJson: {
-            type: 'doc',
+            type: "doc",
             content: [
               {
-                type: 'orderedList',
+                type: "orderedList",
                 attrs: { start: 5 },
                 content: [
                   item(
                     {
-                      type: 'heading',
+                      type: "heading",
                       attrs: { level: 3 },
-                      content: [text('Título no item')],
+                      content: [text("Título no item")],
                     },
-                    { type: 'codeBlock', content: [text('codigo()')] },
+                    { type: "codeBlock", content: [text("codigo()")] },
                     {
-                      type: 'bulletList',
+                      type: "bulletList",
                       content: [
-                        item(paragraph(text('nível dois')), {
-                          type: 'bulletList',
-                          content: [item(paragraph(text('nível três')))],
+                        item(paragraph(text("nível dois")), {
+                          type: "bulletList",
+                          content: [item(paragraph(text("nível três")))],
                         }),
                       ],
                     },
                   ),
-                  item(paragraph(text('sexto'))),
+                  item(paragraph(text("sexto"))),
                 ],
               },
             ],
@@ -446,45 +446,45 @@ describe('DocxExporterService — robustez da exportação', () => {
         },
       }),
     );
-    expect(xml).toContain('Título no item');
-    expect(xml).toContain('codigo()');
-    expect(xml).toContain('5. ');
-    expect(xml).toContain('6. ');
-    expect(xml).not.toContain('>1. <');
+    expect(xml).toContain("Título no item");
+    expect(xml).toContain("codigo()");
+    expect(xml).toContain("5. ");
+    expect(xml).toContain("6. ");
+    expect(xml).not.toContain(">1. <");
     const indents = [...xml.matchAll(/<w:ind w:left="(\d+)"/g)].map((match) =>
       Number(match[1]),
     );
     expect(new Set(indents)).toEqual(new Set([360, 720, 1080]));
   });
 
-  it('quebra a linha entre pergunta e resposta no documento sem AST', async () => {
+  it("quebra a linha entre pergunta e resposta no documento sem AST", async () => {
     const xml = await documentXml(
       await plainExporter().buildDocxFromTiptapOrStructuredJson({
         [LessonStageType.LESSON]: {
           structuredDataJson: {
-            title: 'TEMA',
-            reviewQuestions: [{ question: 'Quem?', answer: 'Jesus.' }],
+            title: "TEMA",
+            reviewQuestions: [{ question: "Quem?", answer: "Jesus." }],
           },
         },
       }),
     );
-    expect(xml).toContain('1. Quem?');
+    expect(xml).toContain("1. Quem?");
     expect(xml).toMatch(/<w:br\/>\s*<w:t[^>]*>Resposta: Jesus\./);
-    expect(xml).not.toContain('Quem?\nResposta');
+    expect(xml).not.toContain("Quem?\nResposta");
   });
 
-  it('lê os assets do bucket pelo SDK, uma vez por URL, com proporção e tipo reais', async () => {
+  it("lê os assets do bucket pelo SDK, uma vez por URL, com proporção e tipo reais", async () => {
     const { exporter, downloadOwned } = exporterWithS3(png(1536, 1024));
-    const url = assetUrl('lesson-1-LESSON_VISUALS-kit-01.png');
+    const url = assetUrl("lesson-1-LESSON_VISUALS-kit-01.png");
     const buffer = await exporter.buildDocxFromTiptapOrStructuredJson({
       [LessonStageType.LESSON_VISUALS]: {
         structuredDataJson: {
           assets: [
-            { id: 'kit-01', url },
-            { id: 'kit-02', url },
+            { id: "kit-01", url },
+            { id: "kit-02", url },
             {
-              id: 'kit-03',
-              url: assetUrl('lesson-1-LESSON_VISUALS-kit-03.png'),
+              id: "kit-03",
+              url: assetUrl("lesson-1-LESSON_VISUALS-kit-03.png"),
             },
           ],
         },
@@ -498,66 +498,66 @@ describe('DocxExporterService — robustez da exportação', () => {
     expect(xml).not.toContain('cy="7219950"');
   });
 
-  it('declara JPEG como JPEG no pacote', async () => {
+  it("declara JPEG como JPEG no pacote", async () => {
     const { exporter } = exporterWithS3(jpeg(1024, 1536));
     const zip = await JSZip.loadAsync(
       await exporter.buildDocxFromTiptapOrStructuredJson({
         [LessonStageType.VERSE_VISUALS]: {
           structuredDataJson: {
             printableAssets: [
-              { id: 'card-01', url: assetUrl('l-VERSE_VISUALS-1.jpg') },
+              { id: "card-01", url: assetUrl("l-VERSE_VISUALS-1.jpg") },
             ],
           },
         },
       }),
     );
     const media = Object.keys(zip.files).filter((name) =>
-      name.startsWith('word/media/'),
+      name.startsWith("word/media/"),
     );
-    expect(media.some((name) => name.endsWith('.jpg'))).toBe(true);
+    expect(media.some((name) => name.endsWith(".jpg"))).toBe(true);
   });
 
   it.each([
     [
-      'imagem sem URL em etapa visual',
+      "imagem sem URL em etapa visual",
       {
         [LessonStageType.STANDARD_GAME]: {
           structuredDataJson: {
-            name: 'Roda',
-            steps: ['a'],
-            assets: [{ id: 'instrucao-01', instruction: 'a' }],
+            name: "Roda",
+            steps: ["a"],
+            assets: [{ id: "instrucao-01", instruction: "a" }],
           },
         },
       },
-      'Uma imagem obrigatória deste item ainda não foi gerada',
+      "Uma imagem obrigatória deste item ainda não foi gerada",
     ],
     [
-      'trabalho manual sem arte',
+      "trabalho manual sem arte",
       {
         [LessonStageType.MANUAL_WORK]: {
-          structuredDataJson: { verseText: 'Texto', printableAssets: [] },
+          structuredDataJson: { verseText: "Texto", printableAssets: [] },
         },
       },
-      'ainda não possui a arte para colorir',
+      "ainda não possui a arte para colorir",
     ],
     [
-      'folha dos menores com atividades além do suportado',
+      "folha dos menores com atividades além do suportado",
       {
         [LessonStageType.MEDITATION_YOUNGER]: {
           structuredDataJson: {
-            title: 'Tema',
+            title: "Tema",
             activities: [
-              { instruction: 'Um.' },
-              { instruction: 'Dois.' },
-              { instruction: 'Três.' },
+              { instruction: "Um." },
+              { instruction: "Dois." },
+              { instruction: "Três." },
             ],
           },
         },
       },
-      'comporta no máximo 2 atividades',
+      "comporta no máximo 2 atividades",
     ],
   ])(
-    'responde 422 para %s em vez de omitir conteúdo',
+    "responde 422 para %s em vez de omitir conteúdo",
     async (_label, input, message) => {
       const error = await plainExporter()
         .buildDocxFromTiptapOrStructuredJson(input)
@@ -567,23 +567,23 @@ describe('DocxExporterService — robustez da exportação', () => {
     },
   );
 
-  it('rejeita a folha dos menores cujo texto não cabe em vez de cortá-la no PDF', async () => {
+  it("rejeita a folha dos menores cujo texto não cabe em vez de cortá-la no PDF", async () => {
     const long =
-      'Leia com atenção e pinte somente o que aconteceu na história. '.repeat(
+      "Leia com atenção e pinte somente o que aconteceu na história. ".repeat(
         40,
       );
     await expect(
       plainExporter().buildDocxFromTiptapOrStructuredJson({
         [LessonStageType.MEDITATION_YOUNGER]: {
           structuredDataJson: {
-            title: 'Tema',
-            verseText: 'Jesus vive.',
-            verseReference: 'João 11:25',
-            prayer: 'Obrigado, Jesus.',
+            title: "Tema",
+            verseText: "Jesus vive.",
+            verseReference: "João 11:25",
+            prayer: "Obrigado, Jesus.",
             activities: [{ instruction: long }, { instruction: long }],
           },
         },
       }),
-    ).rejects.toThrow('não cabe nas duas cópias da folha');
+    ).rejects.toThrow("não cabe nas duas cópias da folha");
   });
 });

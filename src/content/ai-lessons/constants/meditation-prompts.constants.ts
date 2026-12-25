@@ -1,6 +1,6 @@
 /** The printed models for the younger children are always black line art to be coloured. */
 export const YOUNGER_MEDITATION_LINE_ART_RULE =
-  'Desenho em preto e branco para a criança pintar: somente contornos pretos nítidos sobre fundo branco puro, com interiores brancos. Sem cores, tons de cinza, sombreado, degradê ou preenchimentos. Desenhe grande, ocupando todo o quadro, com poucos elementos e traço grosso.';
+  "Desenho em preto e branco para a criança pintar: somente contornos pretos nítidos sobre fundo branco puro, com interiores brancos. Sem cores, tons de cinza, sombreado, degradê ou preenchimentos. Desenhe grande, ocupando todo o quadro, com poucos elementos e traço grosso.";
 
 export const YOUNGER_MEDITATION_BASE_PROMPT = `Produza somente a MEDITAÇÃO PARA CRIANÇAS MENORES, seguindo os modelos reais do Clubinho Bíblico NIB: O Semeador, os poderes de Jesus sobre os demônios, as doenças, a natureza e a morte, e a multiplicação dos pães.
 
@@ -58,8 +58,8 @@ export const VISUAL_ACTIVITY_REFERENCE =
   /\b(figuras?|imagens?|desenhos?|cenas?|labirinto|caminho|pontilhad[ao]s?|pontinhos)\b/i;
 
 export const MISSING_ACTIVITY_ART = {
-  purpose: 'Figuras indispensáveis ao comando da atividade.',
+  purpose: "Figuras indispensáveis ao comando da atividade.",
   prompt:
-    'Desenhe somente os elementos indispensáveis citados no comando da atividade (figuras para circular ou pintar, labirinto ou caminho com entrada e destino, cenas para ordenar), grandes e bem separados, em preto e branco para pintar: contornos pretos limpos, fundo e interiores brancos, sem destacar a resposta nem desenhar o caminho resolvido.',
-  altText: 'Figuras da atividade.',
+    "Desenhe somente os elementos indispensáveis citados no comando da atividade (figuras para circular ou pintar, labirinto ou caminho com entrada e destino, cenas para ordenar), grandes e bem separados, em preto e branco para pintar: contornos pretos limpos, fundo e interiores brancos, sem destacar a resposta nem desenhar o caminho resolvido.",
+  altText: "Figuras da atividade.",
 } as const;

@@ -1,26 +1,26 @@
-import { OLDER_MEDITATION_LAYOUT as O } from '../constants/older-meditation-layout.constants';
+import { OLDER_MEDITATION_LAYOUT as O } from "../constants/older-meditation-layout.constants";
 
 /**
  * A code legend written on one line ("Código: A=1, B=2, …" or "1 = E | 2 = A")
  * as [symbol, meaning] pairs, or null when the line is not a legend.
  */
 export function codeLegendPairs(line: string): Array<[string, string]> | null {
-  const body = line.replace(/^\s*(código|legenda|tabela)\s*:?\s*/i, '').trim();
+  const body = line.replace(/^\s*(código|legenda|tabela)\s*:?\s*/i, "").trim();
   const pairs = [
     ...body.matchAll(/([^\s=,;|]{1,3})\s*=\s*([^\s=,;|]{1,3})/gu),
   ].map((match): [string, string] => [match[1], match[2]]);
   const leftover = body
-    .replace(/([^\s=,;|]{1,3})\s*=\s*([^\s=,;|]{1,3})/gu, '')
-    .replace(/[\s,;|]/g, '');
+    .replace(/([^\s=,;|]{1,3})\s*=\s*([^\s=,;|]{1,3})/gu, "")
+    .replace(/[\s,;|]/g, "");
   return pairs.length >= O.codeLegendMinimumPairs && !leftover ? pairs : null;
 }
 
 const lettersOnly = (value: string): string =>
   value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toUpperCase()
-    .replace(/[^A-Z]/g, '');
+    .replace(/[^A-Z]/g, "");
 
 /**
  * Decodes the ciphered lines of a code exercise with its own legend, or null
@@ -30,7 +30,7 @@ export function decodeMeditationCode(supportText: string): string | null {
   const lines = supportText.split(/\r?\n/);
   const legend = lines.map(codeLegendPairs).find(Boolean);
   if (!legend) return null;
-  const clean = (value: string): string => value.replace(/[.,;:]+$/, '');
+  const clean = (value: string): string => value.replace(/[.,;:]+$/, "");
   const table = new Map<string, string>();
   for (const [left, right] of legend) {
     const [symbol, letter] = /^\p{L}$/u.test(clean(left))
@@ -41,7 +41,7 @@ export function decodeMeditationCode(supportText: string): string | null {
   const ciphered = lines
     .filter((line) => !codeLegendPairs(line))
     .map((line) =>
-      line.replace(/^\s*(código|codigo|frase)\s*:?\s*/i, '').trim(),
+      line.replace(/^\s*(código|codigo|frase)\s*:?\s*/i, "").trim(),
     )
     .filter(isCipheredLine);
   if (!ciphered.length) return null;
@@ -55,9 +55,9 @@ export function decodeMeditationCode(supportText: string): string | null {
       .map((line) =>
         Array.from(line)
           .map((char) => table.get(char) ?? char)
-          .join(''),
+          .join(""),
       )
-      .join(' ');
+      .join(" ");
   return ciphered
     .map((line) =>
       line
@@ -66,12 +66,12 @@ export function decodeMeditationCode(supportText: string): string | null {
           word
             .split(/[-\s]+/)
             .filter(Boolean)
-            .map((symbol) => table.get(clean(symbol)) ?? '?')
-            .join(''),
+            .map((symbol) => table.get(clean(symbol)) ?? "?")
+            .join(""),
         )
-        .join(' '),
+        .join(" "),
     )
-    .join(' ');
+    .join(" ");
 }
 
 /** A line written in code: most of its words carry a digit. */

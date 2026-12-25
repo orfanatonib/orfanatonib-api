@@ -8,23 +8,23 @@ export const DEFAULT_IMAGE_DOWNLOAD_TOTAL_TIMEOUT_MS = 45_000;
 export const IMAGE_DOWNLOAD_CONCURRENCY = 4;
 
 export const ASSET_FORBIDDEN_HOSTNAMES: ReadonlySet<string> = new Set([
-  'localhost',
-  'localhost.localdomain',
-  'ip6-localhost',
-  'ip6-loopback',
-  'metadata',
-  'metadata.google.internal',
-  'instance-data',
+  "localhost",
+  "localhost.localdomain",
+  "ip6-localhost",
+  "ip6-loopback",
+  "metadata",
+  "metadata.google.internal",
+  "instance-data",
 ]);
 
 export const ASSET_FORBIDDEN_HOSTNAME_SUFFIXES: readonly string[] = [
-  '.localhost',
-  '.local',
-  '.internal',
+  ".localhost",
+  ".local",
+  ".internal",
 ];
 
 export const ASSET_ALLOWED_PORTS: ReadonlySet<string> = new Set([
-  '',
-  '80',
-  '443',
+  "",
+  "80",
+  "443",
 ]);

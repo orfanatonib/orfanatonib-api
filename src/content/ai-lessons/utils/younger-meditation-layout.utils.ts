@@ -1,5 +1,5 @@
-import { meditationRichParagraphs } from './meditation-rich-text.utils';
-import { youngerMeditationFit } from './younger-meditation-fit.utils';
+import { meditationRichParagraphs } from "./meditation-rich-text.utils";
+import { youngerMeditationFit } from "./younger-meditation-fit.utils";
 import {
   BorderStyle,
   HeightRule,
@@ -9,14 +9,14 @@ import {
   TableRow,
   VerticalAlign,
   WidthType,
-} from 'docx';
-import { UnprocessableEntityException } from '@nestjs/common';
-import { YOUNGER_MEDITATION_LAYOUT as L } from '../constants/younger-meditation-layout.constants';
-import { YOUNGER_MEDITATION_MAX_ACTIVITIES } from '../constants/lesson-document.constants';
+} from "docx";
+import { UnprocessableEntityException } from "@nestjs/common";
+import { YOUNGER_MEDITATION_LAYOUT as L } from "../constants/younger-meditation-layout.constants";
+import { YOUNGER_MEDITATION_MAX_ACTIVITIES } from "../constants/lesson-document.constants";
 import type {
   YoungerMeditationFit,
   YoungerMeditationSheet,
-} from '../types/younger-meditation.types';
+} from "../types/younger-meditation.types";
 
 import {
   noBorders,
@@ -29,7 +29,7 @@ import {
   prayerTable,
   framedSheet,
   verseLabelCell,
-} from './meditation-layout.utils';
+} from "./meditation-layout.utils";
 
 /** “Verse text” then “(Reference – NVI)” on its own line, as in the printed sheets. */
 export function youngerVerseParagraphs(
@@ -38,7 +38,7 @@ export function youngerVerseParagraphs(
 ): Paragraph[] {
   const match = /^(.*?)\s*\(([^()]*)\)\s*$/s.exec(verse.trim());
   const body = (match ? match[1] : verse).trim();
-  const reference = match ? match[2].trim() : '';
+  const reference = match ? match[2].trim() : "";
   return [
     paragraph([text(body, size)], true),
     ...(reference
@@ -73,10 +73,10 @@ export function buildYoungerMeditationCopy(
                           paragraph(
                             [
                               text(
-                                'MEDITAÇÃO PARA CRIANÇAS MENORES',
+                                "MEDITAÇÃO PARA CRIANÇAS MENORES",
                                 23,
                                 true,
-                                'FFFFFF',
+                                "FFFFFF",
                               ),
                             ],
                             true,
@@ -117,7 +117,7 @@ export function buildYoungerMeditationCopy(
         cantSplit: true,
         children: [
           verseLabelCell(3250),
-          cell([paragraph([text('❯', 46, true, 'ED1C24')], true)], 430),
+          cell([paragraph([text("❯", 46, true, "ED1C24")], true)], 430),
           new TableCell({
             // As in the printed sheets: the verse, then its reference with the
             // version between parentheses on a line of its own.
@@ -126,7 +126,7 @@ export function buildYoungerMeditationCopy(
             margins: { top: 70, bottom: 70, left: 90, right: 90 },
             verticalAlign: VerticalAlign.CENTER,
             borders: Object.fromEntries(
-              ['top', 'bottom', 'left', 'right'].map((side) => [
+              ["top", "bottom", "left", "right"].map((side) => [
                 side,
                 { style: BorderStyle.DASHED, size: 20, color: L.black },
               ]),
@@ -194,7 +194,7 @@ export function buildYoungerMeditationCopy(
   const prayer = prayerTable(
     meditationRichParagraphs(
       sheet.document,
-      'prayer',
+      "prayer",
       sheet.prayer,
       fit.textSize,
     ),
@@ -214,7 +214,7 @@ export function buildYoungerMeditationCopy(
                 [
                   paragraph([
                     text(
-                      'Nome: _________________________________________________________',
+                      "Nome: _________________________________________________________",
                       20,
                     ),
                   ]),
@@ -222,7 +222,7 @@ export function buildYoungerMeditationCopy(
                 8200,
               ),
               cell(
-                [paragraph([text('Data: ____/____/____', 20)])],
+                [paragraph([text("Data: ____/____/____", 20)])],
                 innerWidth - 8200,
               ),
             ],
@@ -249,13 +249,13 @@ export function buildYoungerMeditationSheet(
   const fit = youngerMeditationFit(sheet);
   if (!fit.fits)
     throw new UnprocessableEntityException(
-      'O conteúdo da meditação dos menores não cabe nas duas cópias da folha. Reduza os textos das atividades, do versículo ou da oração e visualize novamente.',
+      "O conteúdo da meditação dos menores não cabe nas duas cópias da folha. Reduza os textos das atividades, do versículo ou da oração e visualize novamente.",
     );
   return [
     buildYoungerMeditationCopy(sheet, fit),
     new Paragraph({
       spacing: { before: 0, after: 0, line: L.gap },
-      children: [text(' ', 2)],
+      children: [text(" ", 2)],
     }),
     buildYoungerMeditationCopy(sheet, fit),
   ];

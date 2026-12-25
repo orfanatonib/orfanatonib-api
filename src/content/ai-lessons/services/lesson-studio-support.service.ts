@@ -1,22 +1,22 @@
-import { LessonNotificationService } from './lesson-notification.service';
-import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager } from 'typeorm';
-import { MediaItemProcessor } from 'src/shared/media/media-item-processor';
-import { AwsS3Service } from 'src/infrastructure/aws/services/aws-s3.service';
-import { LESSON_ASSET_CLEANUP_CONCURRENCY } from '../constants/lesson-workflow.constants';
-import { LessonEntity } from '../entities/lesson.entity';
+import { LessonNotificationService } from "./lesson-notification.service";
+import { Injectable, Logger } from "@nestjs/common";
+import { EntityManager } from "typeorm";
+import { MediaItemProcessor } from "src/shared/media/media-item-processor";
+import { AwsS3Service } from "src/infrastructure/aws/services/aws-s3.service";
+import { LESSON_ASSET_CLEANUP_CONCURRENCY } from "../constants/lesson-workflow.constants";
+import { LessonEntity } from "../entities/lesson.entity";
 import {
   getLessonStageOrder,
   LessonStageStatus,
   LessonStageType,
-} from '../enums/lesson.enums';
-import { LessonWorkflowAction } from '../enums/lesson-failure-code.enum';
-import { AiLessonsRepository } from '../repositories/ai-lessons.repository';
+} from "../enums/lesson.enums";
+import { LessonWorkflowAction } from "../enums/lesson-failure-code.enum";
+import { AiLessonsRepository } from "../repositories/ai-lessons.repository";
 import {
   isLessonInReviewCycle,
   recomputeLessonStatus,
   settleWithConcurrency,
-} from '../utils/lesson-workflow.utils';
+} from "../utils/lesson-workflow.utils";
 
 /** Shared write-side helpers of the studio: aggregate status, downstream invalidation, S3 cleanup and the workflow audit trail. */
 @Injectable()
@@ -152,11 +152,11 @@ export class LessonStudioSupportService {
     } = {},
   ): void {
     this.logger.log(
-      `Estúdio: ação=${action} lição=${lessonId} ator=${actorId ?? 'sistema'}` +
-        (details.stage ? ` etapa=${details.stage}` : '') +
-        (details.versionId ? ` versão=${details.versionId}` : '') +
-        (details.weekMaterialId ? ` material=${details.weekMaterialId}` : '') +
-        (details.commentId ? ` comentário=${details.commentId}` : ''),
+      `Estúdio: ação=${action} lição=${lessonId} ator=${actorId ?? "sistema"}` +
+        (details.stage ? ` etapa=${details.stage}` : "") +
+        (details.versionId ? ` versão=${details.versionId}` : "") +
+        (details.weekMaterialId ? ` material=${details.weekMaterialId}` : "") +
+        (details.commentId ? ` comentário=${details.commentId}` : ""),
     );
     // Sem esperar: o aviso do sininho é auxiliar e nunca atrasa nem derruba a ação.
     void this.notices.workflow(action, lessonId, actorId, details);

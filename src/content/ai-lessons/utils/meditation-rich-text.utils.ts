@@ -9,53 +9,53 @@ import {
   TextRun,
   UnderlineType,
   WidthType,
-} from 'docx';
+} from "docx";
 import {
   MEDITATION_ACTIVITY_FIELDS,
   MEDITATION_FORMATTING_LABELS,
   MEDITATION_HEADING_SCALE,
-} from '../constants/meditation-formatting.constants';
-import type { MeditationJson } from '../types/younger-meditation.types';
-import { YOUNGER_MEDITATION_LAYOUT as L } from '../constants/younger-meditation-layout.constants';
-import { DOCUMENT_DEFAULT_COLOR } from '../constants/lesson-document.constants';
+} from "../constants/meditation-formatting.constants";
+import type { MeditationJson } from "../types/younger-meditation.types";
+import { YOUNGER_MEDITATION_LAYOUT as L } from "../constants/younger-meditation-layout.constants";
+import { DOCUMENT_DEFAULT_COLOR } from "../constants/lesson-document.constants";
 import {
   documentFontFamily,
   documentFontSize,
   documentLink,
-} from '../lessonDocument.utils';
+} from "../lessonDocument.utils";
 import {
   docxTextLines,
   normalizeDocxColor,
   sanitizeDocxText,
-} from './docx-text.utils';
+} from "./docx-text.utils";
 
 function object(value: unknown): MeditationJson {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as MeditationJson)
     : {};
 }
 export function meditationNodeText(value: unknown): string {
   const node = object(value);
-  if (node.type === 'hardBreak') return '\n';
-  return typeof node.text === 'string'
+  if (node.type === "hardBreak") return "\n";
+  return typeof node.text === "string"
     ? node.text
     : Array.isArray(node.content)
       ? node.content
           .map(meditationNodeText)
           .join(
             [
-              'bulletList',
-              'orderedList',
-              'listItem',
-              'table',
-              'tableRow',
-              'tableCell',
-              'tableHeader',
+              "bulletList",
+              "orderedList",
+              "listItem",
+              "table",
+              "tableRow",
+              "tableCell",
+              "tableHeader",
             ].includes(String(node.type))
-              ? '\n'
-              : '',
+              ? "\n"
+              : "",
           )
-      : '';
+      : "";
 }
 export function meditationRichNodes(
   document: MeditationJson | undefined,
@@ -70,10 +70,10 @@ export function meditationRichNodes(
     (node) => object(node.attrs).meditationField === marker,
   );
   if (marked.length) return marked;
-  if (field === 'title') {
+  if (field === "title") {
     const node = nodes.find(
       (node) =>
-        node.type === 'heading' &&
+        node.type === "heading" &&
         Number(object(node.attrs).level) === 1 &&
         !/^MEDITAÇÃO|^LIÇÃO\s+\d|^TÍTULO$/i.test(
           meditationNodeText(node).trim(),
@@ -82,7 +82,7 @@ export function meditationRichNodes(
     return node ? [node] : [];
   }
   const headings = nodes.flatMap((node, index) =>
-    node.type === 'heading' && meditationNodeText(node).trim() === 'INSTRUÇÃO'
+    node.type === "heading" && meditationNodeText(node).trim() === "INSTRUÇÃO"
       ? [index]
       : [],
   );
@@ -90,19 +90,19 @@ export function meditationRichNodes(
     ? headings[activity - 1]
     : nodes.findIndex(
         (node) =>
-          node.type === 'heading' &&
+          node.type === "heading" &&
           meditationNodeText(node).trim().toUpperCase() ===
             MEDITATION_FORMATTING_LABELS[field],
       );
   if (index === undefined || index < 0) return [];
   const remaining = nodes.slice(index + 1);
   const end = remaining.findIndex(
-    (node) => node.type === 'heading' && !object(node.attrs).meditationField,
+    (node) => node.type === "heading" && !object(node.attrs).meditationField,
   );
   const content = end < 0 ? remaining : remaining.slice(0, end);
-  return field === 'verseText'
+  return field === "verseText"
     ? content.slice(0, 1)
-    : field === 'verseReference'
+    : field === "verseReference"
       ? content.slice(1, 2)
       : content;
 }
@@ -111,19 +111,19 @@ function runs(
   size: number,
   bold: boolean,
 ): Array<TextRun | ExternalHyperlink> {
-  if (node.type === 'hardBreak') return [new TextRun({ break: 1 })];
-  if (typeof node.text === 'string') {
+  if (node.type === "hardBreak") return [new TextRun({ break: 1 })];
+  if (typeof node.text === "string") {
     const marks = Array.isArray(node.marks) ? node.marks.map(object) : [];
     const style = object(
-      marks.find((mark) => mark.type === 'textStyle')?.attrs,
+      marks.find((mark) => mark.type === "textStyle")?.attrs,
     );
     const highlight = object(
-      marks.find((mark) => mark.type === 'highlight')?.attrs,
+      marks.find((mark) => mark.type === "highlight")?.attrs,
     );
     const color = normalizeDocxColor(style.color) ?? DOCUMENT_DEFAULT_COLOR;
     const fontSize = documentFontSize(style.fontSize, size) ?? size;
     const font = documentFontFamily(style.fontFamily) ?? L.font;
-    const highlightFill = marks.some((mark) => mark.type === 'highlight')
+    const highlightFill = marks.some((mark) => mark.type === "highlight")
       ? normalizeDocxColor(highlight.color)
       : undefined;
     const textRuns = docxTextLines(node.text).map(
@@ -133,12 +133,12 @@ function runs(
           ...(index ? { break: 1 } : {}),
           font,
           size: fontSize,
-          bold: bold || marks.some((mark) => mark.type === 'bold'),
-          italics: marks.some((mark) => mark.type === 'italic'),
-          strike: marks.some((mark) => mark.type === 'strike'),
-          subScript: marks.some((mark) => mark.type === 'subscript'),
-          superScript: marks.some((mark) => mark.type === 'superscript'),
-          ...(marks.some((mark) => mark.type === 'underline')
+          bold: bold || marks.some((mark) => mark.type === "bold"),
+          italics: marks.some((mark) => mark.type === "italic"),
+          strike: marks.some((mark) => mark.type === "strike"),
+          subScript: marks.some((mark) => mark.type === "subscript"),
+          superScript: marks.some((mark) => mark.type === "superscript"),
+          ...(marks.some((mark) => mark.type === "underline")
             ? { underline: { type: UnderlineType.SINGLE } }
             : {}),
           color,
@@ -146,7 +146,7 @@ function runs(
         }),
     );
     const href = documentLink(
-      object(marks.find((mark) => mark.type === 'link')?.attrs).href,
+      object(marks.find((mark) => mark.type === "link")?.attrs).href,
     );
     return href
       ? [new ExternalHyperlink({ link: href, children: textRuns })]
@@ -159,7 +159,7 @@ function runs(
 function upperCaseNode(node: MeditationJson): MeditationJson {
   return {
     ...node,
-    ...(typeof node.text === 'string' ? { text: node.text.toUpperCase() } : {}),
+    ...(typeof node.text === "string" ? { text: node.text.toUpperCase() } : {}),
     ...(Array.isArray(node.content)
       ? { content: node.content.map((value) => upperCaseNode(object(value))) }
       : {}),
@@ -169,13 +169,13 @@ function upperCaseNode(node: MeditationJson): MeditationJson {
 function singleQuotedNode(node: MeditationJson): MeditationJson {
   return {
     ...node,
-    ...(typeof node.text === 'string'
+    ...(typeof node.text === "string"
       ? {
           text: node.text
-            .replace(/[“"]{2,}/g, '“')
-            .replace(/[”"]{2,}/g, '”')
-            .replace(/“"/g, '“')
-            .replace(/"”/g, '”'),
+            .replace(/[“"]{2,}/g, "“")
+            .replace(/[”"]{2,}/g, "”")
+            .replace(/“"/g, "“")
+            .replace(/"”/g, "”"),
         }
       : {}),
     ...(Array.isArray(node.content)
@@ -191,27 +191,27 @@ export function meditationRichParagraphs(
   fallback: string,
   size: number,
   center = false,
-  prefix = '',
+  prefix = "",
   bold = false,
 ): Array<Paragraph | Table> {
   const nodes = meditationRichNodes(document, field);
   const source = nodes.length
     ? nodes
-    : [{ type: 'paragraph', content: [{ type: 'text', text: fallback }] }];
+    : [{ type: "paragraph", content: [{ type: "text", text: fallback }] }];
   const blocks = (node: MeditationJson): MeditationJson[] => {
-    if (node.type === 'bulletList' || node.type === 'orderedList')
+    if (node.type === "bulletList" || node.type === "orderedList")
       return (Array.isArray(node.content) ? node.content : []).flatMap(
         (item, index) =>
           blocks(object(item)).map((block) => ({
             ...block,
-            listPrefix: node.type === 'bulletList' ? '• ' : `${index + 1}. `,
+            listPrefix: node.type === "bulletList" ? "• " : `${index + 1}. `,
           })),
       );
-    if (node.type === 'blockquote')
+    if (node.type === "blockquote")
       return (Array.isArray(node.content) ? node.content : [])
         .flatMap((item) => blocks(object(item)))
         .map((block) => ({ ...block, quote: true }));
-    if (node.type === 'listItem')
+    if (node.type === "listItem")
       return (Array.isArray(node.content) ? node.content : []).flatMap((item) =>
         blocks(object(item)),
       );
@@ -220,17 +220,17 @@ export function meditationRichParagraphs(
   return source.flatMap(blocks).map((node, index) => {
     const attrs = object(node.attrs);
     const headingLevel =
-      field === 'title'
-        ? attrs.meditationRichType === 'heading'
+      field === "title"
+        ? attrs.meditationRichType === "heading"
           ? Number(attrs.meditationHeadingLevel)
           : 0
-        : node.type === 'heading'
+        : node.type === "heading"
           ? Number(attrs.level)
           : 0;
     const actualSize = Math.round(
       size * (MEDITATION_HEADING_SCALE[headingLevel] ?? 1),
     );
-    if (node.type === 'table') {
+    if (node.type === "table") {
       const rows = Array.isArray(node.content) ? node.content.map(object) : [];
       return new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
@@ -244,8 +244,8 @@ export function meditationRichParagraphs(
                   return new TableCell({
                     columnSpan: Math.max(1, Number(cellAttrs.colspan) || 1),
                     rowSpan: Math.max(1, Number(cellAttrs.rowspan) || 1),
-                    ...(cell.type === 'tableHeader'
-                      ? { shading: { fill: 'EEEEEE' } }
+                    ...(cell.type === "tableHeader"
+                      ? { shading: { fill: "EEEEEE" } }
                       : {}),
                     children: meditationRichParagraphs(
                       {
@@ -255,14 +255,14 @@ export function meditationRichParagraphs(
                                 ...object(value),
                                 attrs: {
                                   ...object(object(value).attrs),
-                                  meditationField: 'firstActivity',
+                                  meditationField: "firstActivity",
                                 },
                               }))
                             : []),
                         ],
                       },
-                      'activity1',
-                      '',
+                      "activity1",
+                      "",
                       size,
                     ),
                   });
@@ -272,23 +272,23 @@ export function meditationRichParagraphs(
         ),
       });
     }
-    if (node.type === 'horizontalRule')
+    if (node.type === "horizontalRule")
       return new Paragraph({
         border: {
-          bottom: { style: BorderStyle.SINGLE, size: 6, color: '777777' },
+          bottom: { style: BorderStyle.SINGLE, size: 6, color: "777777" },
         },
       });
     const lineHeight =
-      typeof attrs.lineHeight === 'string'
+      typeof attrs.lineHeight === "string"
         ? Number.parseFloat(attrs.lineHeight)
         : 1.2;
     const align = attrs.textAlign;
     const alignment =
-      align === 'center'
+      align === "center"
         ? AlignmentType.CENTER
-        : align === 'right'
+        : align === "right"
           ? AlignmentType.RIGHT
-          : align === 'justify'
+          : align === "justify"
             ? AlignmentType.JUSTIFIED
             : center
               ? AlignmentType.CENTER
@@ -308,22 +308,22 @@ export function meditationRichParagraphs(
         ? {
             indent: { left: 180 },
             border: {
-              left: { style: BorderStyle.SINGLE, size: 12, color: 'CCCCCC' },
+              left: { style: BorderStyle.SINGLE, size: 12, color: "CCCCCC" },
             },
           }
         : {}),
       children: [
         new TextRun({
           text: sanitizeDocxText(
-            `${index === 0 ? prefix : ''}${typeof node.listPrefix === 'string' ? node.listPrefix : ''}`,
+            `${index === 0 ? prefix : ""}${typeof node.listPrefix === "string" ? node.listPrefix : ""}`,
           ),
           size,
           font: L.font,
         }),
         ...runs(
-          field === 'title'
+          field === "title"
             ? upperCaseNode(node)
-            : field === 'verseText'
+            : field === "verseText"
               ? singleQuotedNode(node)
               : node,
           actualSize,
@@ -343,16 +343,16 @@ export function extractMeditationSectionText(
     : [];
   const index = nodes.findIndex(
     (node) =>
-      node.type === 'heading' &&
+      node.type === "heading" &&
       !object(node.attrs).meditationField &&
       meditationNodeText(node).trim().toUpperCase() === heading,
   );
   if (index < 0) return null;
   const remaining = nodes.slice(index + 1);
   const end = remaining.findIndex(
-    (node) => node.type === 'heading' && !object(node.attrs).meditationField,
+    (node) => node.type === "heading" && !object(node.attrs).meditationField,
   );
   return (end < 0 ? remaining : remaining.slice(0, end))
     .map(meditationNodeText)
-    .join('\n');
+    .join("\n");
 }

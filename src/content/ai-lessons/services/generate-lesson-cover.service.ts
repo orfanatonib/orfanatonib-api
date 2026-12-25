@@ -1,13 +1,13 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { AwsS3Service } from 'src/infrastructure/aws/services/aws-s3.service';
-import { LESSON_COVER } from '../constants/lesson-cover.constants';
+import { Injectable, Logger } from "@nestjs/common";
+import { AwsS3Service } from "src/infrastructure/aws/services/aws-s3.service";
+import { LESSON_COVER } from "../constants/lesson-cover.constants";
 import {
   LessonImagePurpose,
   LessonLlmGenerationInput,
   LessonLlmProviderContract,
-} from '../providers/lesson-llm.types';
-import type { LessonCoverBrief } from '../types/lesson-cover.types';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
+} from "../providers/lesson-llm.types";
+import type { LessonCoverBrief } from "../types/lesson-cover.types";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
 import {
   buildCoverBriefRequest,
   buildLessonCoverPrompt,
@@ -17,10 +17,10 @@ import {
   lessonCoverLlmContext,
   parseCoverBrief,
   type LessonCoverSource,
-} from '../utils/lesson-cover.utils';
-import { LessonGenerationAbortedError } from '../utils/lesson-ai-failure.utils';
-import { throwIfGenerationAborted } from '../utils/lesson-studio-errors.utils';
-import { assertLessonUploadImage } from '../utils/lesson-upload-image.utils';
+} from "../utils/lesson-cover.utils";
+import { LessonGenerationAbortedError } from "../utils/lesson-ai-failure.utils";
+import { throwIfGenerationAborted } from "../utils/lesson-studio-errors.utils";
+import { assertLessonUploadImage } from "../utils/lesson-upload-image.utils";
 
 /**
  * Draws and stores the presentation image of a lesson in two steps: the text
@@ -84,7 +84,7 @@ export class GenerateLessonCoverService {
       try {
         const answer = await llmProvider.generateStructured(request, context);
         const parsed = parseCoverBrief(answer.content, lesson);
-        if ('brief' in parsed) return parsed.brief;
+        if ("brief" in parsed) return parsed.brief;
         this.logger.warn(
           `Briefing da capa da lição ${params.lessonId} inválido (tentativa ${attempt}/${LESSON_COVER.BRIEF_ATTEMPTS}): ${parsed.problem}.`,
         );

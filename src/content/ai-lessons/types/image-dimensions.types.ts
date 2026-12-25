@@ -1,9 +1,9 @@
-export type DocxImageType = 'png' | 'jpg';
+export type DocxImageType = "png" | "jpg";
 
 export interface ImageDimensions {
   width: number;
   height: number;
-  type: DocxImageType | 'webp';
+  type: DocxImageType | "webp";
 }
 
 export interface ImageBox {

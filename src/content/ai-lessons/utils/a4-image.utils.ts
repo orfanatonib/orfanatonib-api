@@ -1,11 +1,11 @@
-import { sharp } from './sharp.utils';
+import { sharp } from "./sharp.utils";
 import {
   A4_ASPECT_RATIO,
   A4_ASPECT_TOLERANCE,
   A4_PAD_BACKGROUND_SAMPLE_PX,
   A4_PAD_BACKGROUND_TOLERANCE,
   A4_PAD_EDGE_TRIM_PX,
-} from '../constants/lesson-visual-style.constants';
+} from "../constants/lesson-visual-style.constants";
 
 /** Crop box that gives the image the A4 proportion, centred, on its own orientation. */
 export function a4CropBox(
@@ -94,15 +94,15 @@ export function edgeBackground(
   width: number,
   height: number,
   channels: number,
-  side: 'top' | 'bottom' | 'left' | 'right',
+  side: "top" | "bottom" | "left" | "right",
   sample: number,
 ): Uint8Array {
-  const vertical = side === 'top' || side === 'bottom';
+  const vertical = side === "top" || side === "bottom";
   const length = vertical ? width : height;
   const depth = Math.max(1, Math.min(sample, vertical ? height : width));
   const pixel = (i: number, d: number): number => {
-    const x = vertical ? i : side === 'left' ? d : width - 1 - d;
-    const y = vertical ? (side === 'top' ? d : height - 1 - d) : i;
+    const x = vertical ? i : side === "left" ? d : width - 1 - d;
+    const y = vertical ? (side === "top" ? d : height - 1 - d) : i;
     return (y * width + x) * channels;
   };
   const strip: number[] = [];
@@ -141,17 +141,17 @@ export function padWithEdgeBackground(
   const outWidth = width + box.left + box.right;
   const outHeight = height + box.top + box.bottom;
   const out = new Uint8Array(outWidth * outHeight * channels);
-  const top = edgeBackground(data, width, height, channels, 'top', sample);
+  const top = edgeBackground(data, width, height, channels, "top", sample);
   const bottom = edgeBackground(
     data,
     width,
     height,
     channels,
-    'bottom',
+    "bottom",
     sample,
   );
-  const left = edgeBackground(data, width, height, channels, 'left', sample);
-  const right = edgeBackground(data, width, height, channels, 'right', sample);
+  const left = edgeBackground(data, width, height, channels, "left", sample);
+  const right = edgeBackground(data, width, height, channels, "right", sample);
   const rowBytes = width * channels;
   for (let y = 0; y < outHeight; y += 1) {
     const iy = y - box.top;

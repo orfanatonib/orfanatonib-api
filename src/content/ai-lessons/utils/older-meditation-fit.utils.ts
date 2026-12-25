@@ -1,18 +1,18 @@
-import { UnprocessableEntityException } from '@nestjs/common';
+import { UnprocessableEntityException } from "@nestjs/common";
 import {
   gridRowCells,
   isPuzzleGridBlock,
   isPuzzleGridRow,
-} from './meditation-grid.utils';
-import { codeLegendPairs } from './meditation-code.utils';
-import { olderMeditationRichHeight } from './older-meditation-measure.utils';
-import { OLDER_MEDITATION_LAYOUT as O } from '../constants/older-meditation-layout.constants';
-import { OLDER_MEDITATION_MAX_ACTIVITIES } from '../constants/lesson-document.constants';
-import { YOUNGER_MEDITATION_LAYOUT as L } from '../constants/younger-meditation-layout.constants';
+} from "./meditation-grid.utils";
+import { codeLegendPairs } from "./meditation-code.utils";
+import { olderMeditationRichHeight } from "./older-meditation-measure.utils";
+import { OLDER_MEDITATION_LAYOUT as O } from "../constants/older-meditation-layout.constants";
+import { OLDER_MEDITATION_MAX_ACTIVITIES } from "../constants/lesson-document.constants";
+import { YOUNGER_MEDITATION_LAYOUT as L } from "../constants/younger-meditation-layout.constants";
 import type {
   OlderMeditationFit,
   OlderMeditationSheet,
-} from '../types/older-meditation.types';
+} from "../types/older-meditation.types";
 
 function wrappedLines(value: string, columns: number): number {
   return value
@@ -96,7 +96,7 @@ export function fitOlderMeditationSheet(
             O.lineHeight,
           olderMeditationRichHeight(
             sheet.document,
-            'introduction',
+            "introduction",
             fontSize,
             O.introductionColumns,
           ),
@@ -105,7 +105,7 @@ export function fitOlderMeditationSheet(
           0,
           olderMeditationRichHeight(
             sheet.document,
-            'title',
+            "title",
             24,
             O.titleColumns,
           ) -
@@ -115,7 +115,7 @@ export function fitOlderMeditationSheet(
           0,
           olderMeditationRichHeight(
             sheet.document,
-            'verseText',
+            "verseText",
             22,
             O.verseColumns,
           ) -
@@ -125,7 +125,7 @@ export function fitOlderMeditationSheet(
           0,
           olderMeditationRichHeight(
             sheet.document,
-            'prayer',
+            "prayer",
             fontSize,
             O.prayerColumns,
           ) -
@@ -169,7 +169,7 @@ export function fitOlderMeditationSheet(
               (line) =>
                 !(hasGrid && isPuzzleGridRow(line)) && !codeLegendPairs(line),
             )
-            .join('\n');
+            .join("\n");
           const proseHeight =
             wrappedLines(prose, columns) * fontSize * O.lineHeight +
             legendRows * (fontSize * O.lineHeight + O.gridPadding);
@@ -209,7 +209,7 @@ export function fitOlderMeditationSheet(
   }
   if (!fit)
     throw new UnprocessableEntityException(
-      'Não foi possível calcular o encaixe da meditação dos maiores.',
+      "Não foi possível calcular o encaixe da meditação dos maiores.",
     );
   return fit;
 }

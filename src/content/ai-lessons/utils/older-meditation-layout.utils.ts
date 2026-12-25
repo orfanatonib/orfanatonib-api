@@ -1,9 +1,9 @@
-import { UnprocessableEntityException } from '@nestjs/common';
+import { UnprocessableEntityException } from "@nestjs/common";
 import {
   meditationNodeText,
   meditationRichNodes,
   meditationRichParagraphs,
-} from './meditation-rich-text.utils';
+} from "./meditation-rich-text.utils";
 import {
   BorderStyle,
   HeightRule,
@@ -13,20 +13,20 @@ import {
   TableRow,
   WidthType,
   VerticalAlign,
-} from 'docx';
-import { YOUNGER_MEDITATION_LAYOUT as L } from '../constants/younger-meditation-layout.constants';
-import { youngerVerseParagraphs } from './younger-meditation-layout.utils';
+} from "docx";
+import { YOUNGER_MEDITATION_LAYOUT as L } from "../constants/younger-meditation-layout.constants";
+import { youngerVerseParagraphs } from "./younger-meditation-layout.utils";
 import {
   OLDER_MEDITATION_LAYOUT as O,
   OLDER_MEDITATION_REFERENCE_ONLY,
-} from '../constants/older-meditation-layout.constants';
-import { OLDER_MEDITATION_MAX_ACTIVITIES } from '../constants/lesson-document.constants';
-import type { OlderMeditationSheet } from '../types/older-meditation.types';
-import { olderMeditationActivityBlocks } from './older-meditation-activity.utils';
+} from "../constants/older-meditation-layout.constants";
+import { OLDER_MEDITATION_MAX_ACTIVITIES } from "../constants/lesson-document.constants";
+import type { OlderMeditationSheet } from "../types/older-meditation.types";
+import { olderMeditationActivityBlocks } from "./older-meditation-activity.utils";
 import {
   fitOlderMeditationSheet,
   olderMeditationSideGridColumns,
-} from './older-meditation-fit.utils';
+} from "./older-meditation-fit.utils";
 import {
   table,
   cell,
@@ -38,22 +38,22 @@ import {
   prayerTable,
   framedSheet,
   verseLabelCell,
-} from './meditation-layout.utils';
+} from "./meditation-layout.utils";
 
 /**
  * Os relatos estudados, sem rótulo nem parênteses: a folha os imprime entre
  * parênteses logo abaixo do tema, como nos modelos feitos à mão.
  */
 export function olderMeditationSubtitle(sheet: OlderMeditationSheet): string {
-  const nodes = meditationRichNodes(sheet.document, 'biblicalText');
+  const nodes = meditationRichNodes(sheet.document, "biblicalText");
   const value = nodes.length
-    ? nodes.map(meditationNodeText).join(' ')
+    ? nodes.map(meditationNodeText).join(" ")
     : sheet.biblicalText;
   return value
-    .replace(/\s+/g, ' ')
-    .replace(/^\s*TEXTO BÍBLICO\s*:?\s*/i, '')
+    .replace(/\s+/g, " ")
+    .replace(/^\s*TEXTO BÍBLICO\s*:?\s*/i, "")
     .trim()
-    .replace(/^\((.*)\)[\s.]*$/s, '$1')
+    .replace(/^\((.*)\)[\s.]*$/s, "$1")
     .trim();
 }
 
@@ -72,7 +72,7 @@ function olderMeditationTitleBlocks(
       [
         text(
           OLDER_MEDITATION_REFERENCE_ONLY.test(subtitle)
-            ? `TEXTO BÍBLICO: ${subtitle.replace(/[\s.]+$/, '')}`
+            ? `TEXTO BÍBLICO: ${subtitle.replace(/[\s.]+$/, "")}`
             : `(${subtitle})`,
           22,
         ),
@@ -89,7 +89,7 @@ function olderMeditationTitleBlocks(
 function activityChildren(
   sheet: OlderMeditationSheet,
   index: number,
-  activity: OlderMeditationSheet['activities'][number],
+  activity: OlderMeditationSheet["activities"][number],
   width: number,
   fontSize: number,
   imageHeight: number,
@@ -153,7 +153,7 @@ export function buildOlderMeditationSheet(
     fitOlderMeditationSheet(sheet);
   if (!fits)
     throw new UnprocessableEntityException(
-      'O conteúdo da meditação dos maiores não cabe em uma página legível. Reduza os textos ou as artes e visualize novamente.',
+      "O conteúdo da meditação dos maiores não cabe em uma página legível. Reduza os textos ou as artes e visualize novamente.",
     );
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
   const bannerWidth = Math.min(6500, width - 2700 - 180);
@@ -174,10 +174,10 @@ export function buildOlderMeditationSheet(
                           paragraph(
                             [
                               text(
-                                'MEDITAÇÃO PARA CRIANÇAS MAIORES',
+                                "MEDITAÇÃO PARA CRIANÇAS MAIORES",
                                 24,
                                 true,
-                                'FFFFFF',
+                                "FFFFFF",
                               ),
                             ],
                             true,
@@ -209,7 +209,7 @@ export function buildOlderMeditationSheet(
       new TableRow({
         children: [
           verseLabelCell(3250),
-          cell([paragraph([text('❯', 46, true, 'ED1C24')], true)], 430),
+          cell([paragraph([text("❯", 46, true, "ED1C24")], true)], 430),
           new TableCell({
             // As in the printed sheets: the verse, then "(Reference – NVI)".
             children: youngerVerseParagraphs(sheet.verse, 22),
@@ -217,7 +217,7 @@ export function buildOlderMeditationSheet(
             margins: { top: 70, bottom: 70, left: 90, right: 90 },
             verticalAlign: VerticalAlign.CENTER,
             borders: Object.fromEntries(
-              ['top', 'bottom', 'left', 'right'].map((side) => [
+              ["top", "bottom", "left", "right"].map((side) => [
                 side,
                 { style: BorderStyle.DASHED, size: 20, color: L.black },
               ]),
@@ -232,21 +232,21 @@ export function buildOlderMeditationSheet(
     header,
     paragraph([
       text(
-        'Nome: _______________________________________________________    Data: ____/____/____',
+        "Nome: _______________________________________________________    Data: ____/____/____",
         22,
       ),
     ]),
     new Paragraph({ spacing: { before: 0, after: 0, line: 100 } }),
     verse,
-    paragraph([text('Entendendo a lição:', fontSize, true)]),
+    paragraph([text("Entendendo a lição:", fontSize, true)]),
     // The context lives inside each question; the intro is printed only when written.
     ...(sheet.introduction.trim() ||
-    meditationRichNodes(sheet.document, 'introduction').some((node) =>
+    meditationRichNodes(sheet.document, "introduction").some((node) =>
       meditationNodeText(node).trim(),
     )
       ? meditationRichParagraphs(
           sheet.document,
-          'introduction',
+          "introduction",
           sheet.introduction,
           fontSize,
         )
@@ -307,7 +307,7 @@ export function buildOlderMeditationSheet(
       prayerTable(
         meditationRichParagraphs(
           sheet.document,
-          'prayer',
+          "prayer",
           sheet.prayer,
           fontSize,
         ),

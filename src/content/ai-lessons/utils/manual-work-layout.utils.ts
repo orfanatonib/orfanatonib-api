@@ -1,4 +1,4 @@
-import { UnprocessableEntityException } from '@nestjs/common';
+import { UnprocessableEntityException } from "@nestjs/common";
 import {
   AlignmentType,
   BorderStyle,
@@ -10,19 +10,19 @@ import {
   TextRun,
   VerticalAlign,
   WidthType,
-} from 'docx';
-import { MANUAL_WORK_LAYOUT as L } from '../constants/manual-work-layout.constants';
-import { docxTextLines } from './docx-text.utils';
+} from "docx";
+import { MANUAL_WORK_LAYOUT as L } from "../constants/manual-work-layout.constants";
+import { docxTextLines } from "./docx-text.utils";
 import {
   cell,
   imageParagraph,
   noBorders,
   table,
-} from './meditation-layout.utils';
+} from "./meditation-layout.utils";
 
 /** The verse as the handmade sheets print it: in capitals. */
 export function manualWorkVerse(verse: string): string {
-  return verse.toLocaleUpperCase('pt-BR');
+  return verse.toLocaleUpperCase("pt-BR");
 }
 
 /**
@@ -57,7 +57,7 @@ export function buildManualWorkSheet(
   const imageHeight = manualWorkImageHeight(verse);
   if (imageHeight < L.imageMinimumHeight)
     throw new UnprocessableEntityException(
-      'O versículo do trabalho manual excede o espaço das duas cópias na mesma página. Revise o texto antes de exportar.',
+      "O versículo do trabalho manual excede o espaço das duas cópias na mesma página. Revise o texto antes de exportar.",
     );
   // As in the handmade sheets: the logo on the left and the black band
   // "TRABALHO MANUAL" centred on the copy, over the verse in bold capitals.
@@ -80,7 +80,7 @@ export function buildManualWorkSheet(
                   spacing: { before: 0, after: 0, line: 240 },
                   children: [
                     new TextRun({
-                      text: 'TRABALHO MANUAL',
+                      text: "TRABALHO MANUAL",
                       bold: true,
                       font: L.font,
                       size: L.bandSize,
@@ -128,11 +128,11 @@ export function buildManualWorkSheet(
             new TableCell({
               verticalAlign: VerticalAlign.CENTER,
               borders: Object.fromEntries(
-                ['top', 'bottom', 'left', 'right'].map((side) => [
+                ["top", "bottom", "left", "right"].map((side) => [
                   side,
                   {
                     style: BorderStyle.SINGLE,
-                    color: '000000',
+                    color: "000000",
                     size: L.frameBorderSize,
                   },
                 ]),
@@ -170,11 +170,11 @@ export function buildManualWorkSheet(
                   border: {
                     bottom: {
                       style: BorderStyle.DASHED,
-                      color: '777777',
+                      color: "777777",
                       size: 8,
                     },
                   },
-                  children: [new TextRun({ text: '', size: 2 })],
+                  children: [new TextRun({ text: "", size: 2 })],
                 }),
                 ...copy(),
               ],

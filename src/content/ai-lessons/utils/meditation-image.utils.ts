@@ -1,18 +1,18 @@
-import { CUTOUT_CUT_LINE_RULE } from '../constants/lesson-visual-style.constants';
-import { LessonImagePurpose } from '../providers/lesson-llm.types';
+import { CUTOUT_CUT_LINE_RULE } from "../constants/lesson-visual-style.constants";
+import { LessonImagePurpose } from "../providers/lesson-llm.types";
 
 export function lessonImageTextPolicy(purpose?: LessonImagePurpose): string {
   if (purpose === LessonImagePurpose.MANUAL_COLORING)
-    return 'Imagem para pintar: somente contornos pretos, interiores brancos e fundo branco puro. Sem cores, cinza, sombras, texturas, preenchimentos, letras ou logotipos.';
+    return "Imagem para pintar: somente contornos pretos, interiores brancos e fundo branco puro. Sem cores, cinza, sombras, texturas, preenchimentos, letras ou logotipos.";
   if (purpose === LessonImagePurpose.CUTOUT_SHEET)
     return `Sem letras, números, logotipos ou legendas. Elementos isolados em fundo branco puro. ${CUTOUT_CUT_LINE_RULE}`;
   if (purpose === LessonImagePurpose.COVER)
     return "Capa com um único texto: escreva SOMENTE o título pedido a seguir, exatamente como está (mesmas letras, acentos e ordem), em português do Brasil, grande e legível, sem letras trocadas, repetidas ou inventadas. Nenhum outro texto, número, legenda, marca d'água, assinatura ou logotipo.";
   if (purpose === LessonImagePurpose.GAME_SUMMARY)
-    return 'Infográfico com texto: escreva em português do Brasil, legível e com ortografia correta, o título da brincadeira, os nomes das faixas, os números e títulos curtos dos passos e a frase de encerramento pedidos a seguir. Nenhuma faixa, placa ou etiqueta pode ficar em branco. Sem logotipos ou marcas.';
+    return "Infográfico com texto: escreva em português do Brasil, legível e com ortografia correta, o título da brincadeira, os nomes das faixas, os números e títulos curtos dos passos e a frase de encerramento pedidos a seguir. Nenhuma faixa, placa ou etiqueta pode ficar em branco. Sem logotipos ou marcas.";
   return purpose === LessonImagePurpose.MEDITATION_ACTIVITY
-    ? 'Letras, números e rótulos curtos são permitidos somente quando indispensáveis ao enigma descrito, em português e legíveis. Não acrescente texto editorial, logotipos, marcas nem gabarito.'
-    : 'Sem letras, palavras, números, logotipos ou marcas.';
+    ? "Letras, números e rótulos curtos são permitidos somente quando indispensáveis ao enigma descrito, em português e legíveis. Não acrescente texto editorial, logotipos, marcas nem gabarito."
+    : "Sem letras, palavras, números, logotipos ou marcas.";
 }
 
 export function buildMeditationActivityImagePrompt(

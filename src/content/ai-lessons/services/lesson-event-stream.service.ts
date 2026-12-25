@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable, MessageEvent } from '@nestjs/common';
+import { HttpStatus, Injectable, MessageEvent } from "@nestjs/common";
 import {
   Observable,
   defer,
@@ -9,14 +9,17 @@ import {
   map,
   startWith,
   take,
-} from 'rxjs';
-import { AppException, ErrorCode } from 'src/content/ai-lessons/compat/exceptions';
-import { LESSON_EVENT_STREAM } from '../constants/lesson-workflow.constants';
-import { toLessonResponse } from '../dto/lesson-response.dto';
-import { LessonView } from '../enums/lesson-failure-code.enum';
-import { generationProgressDigest } from '../utils/lesson-generation-progress.utils';
-import { LessonDraftService } from './lesson-draft.service';
-import { LessonGenerationProgressService } from './lesson-generation-progress.service';
+} from "rxjs";
+import {
+  AppException,
+  ErrorCode,
+} from "src/content/ai-lessons/compat/exceptions";
+import { LESSON_EVENT_STREAM } from "../constants/lesson-workflow.constants";
+import { toLessonResponse } from "../dto/lesson-response.dto";
+import { LessonView } from "../enums/lesson-failure-code.enum";
+import { generationProgressDigest } from "../utils/lesson-generation-progress.utils";
+import { LessonDraftService } from "./lesson-draft.service";
+import { LessonGenerationProgressService } from "./lesson-generation-progress.service";
 
 /**
  * Server-sent snapshots of one lesson. Each tick costs a light digest query;
@@ -67,8 +70,8 @@ export class LessonEventStreamService {
       return {
         digest,
         event: {
-          type: 'heartbeat',
-          data: { type: 'heartbeat', timestamp: new Date().toISOString() },
+          type: "heartbeat",
+          data: { type: "heartbeat", timestamp: new Date().toISOString() },
         },
       };
     const lesson = await this.lessons.getById(lessonId);
@@ -83,7 +86,7 @@ export class LessonEventStreamService {
     if (current >= LESSON_EVENT_STREAM.MAX_CONNECTIONS_PER_USER_AND_LESSON)
       throw new AppException(
         ErrorCode.LESSON_EVENT_STREAM_LIMIT,
-        'Há muitas telas acompanhando esta lição ao mesmo tempo. Feche as abas que não estiver usando.',
+        "Há muitas telas acompanhando esta lição ao mesmo tempo. Feche as abas que não estiver usando.",
         HttpStatus.TOO_MANY_REQUESTS,
       );
     this.connections.set(key, current + 1);

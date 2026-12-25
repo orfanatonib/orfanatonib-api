@@ -1,11 +1,11 @@
-import { PROVIDER_JSON_DIAGNOSTIC_EDGE } from '../providers/lesson-llm.constants';
+import { PROVIDER_JSON_DIAGNOSTIC_EDGE } from "../providers/lesson-llm.constants";
 
 const CODE_FENCE = /^```(?:json)?\s*([\s\S]*?)\s*```$/i;
 
 function parseObject(text: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(text);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
       : null;
   } catch {
@@ -25,8 +25,8 @@ export function parseProviderJsonObject(
     const text = candidate?.trim();
     if (!text) continue;
     const unfenced = text.match(CODE_FENCE)?.[1] ?? text;
-    const start = unfenced.indexOf('{');
-    const end = unfenced.lastIndexOf('}');
+    const start = unfenced.indexOf("{");
+    const end = unfenced.lastIndexOf("}");
     const parsed =
       parseObject(unfenced) ??
       (start >= 0 && end > start
@@ -39,8 +39,8 @@ export function parseProviderJsonObject(
 
 /** What an unreadable answer looked like, short enough for a log line. */
 export function providerJsonDiagnostic(blocks: readonly string[]): string {
-  const joined = blocks.join('');
+  const joined = blocks.join("");
   const edge = PROVIDER_JSON_DIAGNOSTIC_EDGE;
-  const oneLine = (value: string) => value.replace(/\s+/g, ' ');
+  const oneLine = (value: string) => value.replace(/\s+/g, " ");
   return `blocos=${blocks.length} tamanho=${joined.length} início="${oneLine(joined.slice(0, edge))}" fim="${oneLine(joined.slice(-edge))}"`;
 }

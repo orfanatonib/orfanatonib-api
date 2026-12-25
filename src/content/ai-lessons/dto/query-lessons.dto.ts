@@ -8,20 +8,20 @@ import {
   Max,
   MaxLength,
   Min,
-} from 'class-validator';
-import { Transform, Type } from 'class-transformer';
-import { LessonCategory, LessonStatus } from '../enums/lesson.enums';
+} from "class-validator";
+import { Transform, Type } from "class-transformer";
+import { LessonCategory, LessonStatus } from "../enums/lesson.enums";
 
 export enum LessonSortField {
-  CREATED_AT = 'createdAt',
-  UPDATED_AT = 'updatedAt',
-  THEME = 'theme',
-  WEEK_NUMBER = 'weekNumber',
+  CREATED_AT = "createdAt",
+  UPDATED_AT = "updatedAt",
+  THEME = "theme",
+  WEEK_NUMBER = "weekNumber",
 }
 
 export enum SortOrder {
-  ASC = 'ASC',
-  DESC = 'DESC',
+  ASC = "ASC",
+  DESC = "DESC",
 }
 
 export class QueryLessonsDto {
@@ -31,9 +31,9 @@ export class QueryLessonsDto {
 
   @IsOptional()
   @Transform(({ value }: { value: unknown }): unknown[] => {
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       return value
-        .split(',')
+        .split(",")
         .map((item) => item.trim())
         .filter(Boolean);
     }

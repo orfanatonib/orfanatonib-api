@@ -31,9 +31,9 @@ export const MANUAL_WORK_LAYOUT = {
   logoHeight: 36,
   logoColumnWidth: 2000,
   bandWidth: 3400,
-  bandFill: '000000',
-  bandColor: 'FFFFFF',
+  bandFill: "000000",
+  bandColor: "FFFFFF",
   bandSize: 22,
-  font: 'Arial',
+  font: "Arial",
   framePadding: 80,
 } as const;

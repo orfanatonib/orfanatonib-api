@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException } from "@nestjs/common";
 import {
   BIBLE_REFERENCE_PATTERN,
   BIBLE_VERSION_PATTERN,
@@ -12,30 +12,30 @@ import {
   LESSON_REQUIRED_BIBLE_VERSION,
   LESSON_VERSE_SUBHEADINGS,
   SERVER_AUTHORITATIVE_STAGES,
-} from '../constants/lesson-canonical-content.constants';
-import { LESSON_ASSET_LIST_FIELDS } from '../constants/lesson-asset.constants';
-import { LESSON_NARRATIVE_INCOMPLETE_PREFIX } from '../constants/lesson-editorial.constants';
-import { CanonicalSectionKind } from '../enums/lesson-canonical-content.enums';
-import { LessonStageType } from '../enums/lesson.enums';
-import { lessonNarrativeIssue } from '../lessonNarrative.utils';
+} from "../constants/lesson-canonical-content.constants";
+import { LESSON_ASSET_LIST_FIELDS } from "../constants/lesson-asset.constants";
+import { LESSON_NARRATIVE_INCOMPLETE_PREFIX } from "../constants/lesson-editorial.constants";
+import { CanonicalSectionKind } from "../enums/lesson-canonical-content.enums";
+import { LessonStageType } from "../enums/lesson.enums";
+import { lessonNarrativeIssue } from "../lessonNarrative.utils";
 import type {
   CanonicalJsonObject as JsonObject,
   CanonicalSectionField,
   ExtractedTiptapSection,
   LessonMemoryVerse,
   LessonReviewQuestion,
-} from '../types/lesson-canonical-content.types';
-import { lessonString, normalizeLessonVerseReference } from '../utils';
-import { preserveServerOwnedAssetsOnManualSave } from './lesson-asset-ownership.utils';
-import { isGameSummaryAssetList } from './lesson-game-summary.utils';
-import { editedOlderMeditation } from './older-meditation-content.utils';
-import { editedYoungerMeditation } from './younger-meditation-content.utils';
+} from "../types/lesson-canonical-content.types";
+import { lessonString, normalizeLessonVerseReference } from "../utils";
+import { preserveServerOwnedAssetsOnManualSave } from "./lesson-asset-ownership.utils";
+import { isGameSummaryAssetList } from "./lesson-game-summary.utils";
+import { editedOlderMeditation } from "./older-meditation-content.utils";
+import { editedYoungerMeditation } from "./younger-meditation-content.utils";
 
-const LIST_NODE_TYPES = ['bulletList', 'orderedList', 'listItem'];
-const TABLE_CELL_NODE_TYPES = ['tableCell', 'tableHeader'];
+const LIST_NODE_TYPES = ["bulletList", "orderedList", "listItem"];
+const TABLE_CELL_NODE_TYPES = ["tableCell", "tableHeader"];
 
 function asObject(value: unknown): JsonObject {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as JsonObject)
     : {};
 }
@@ -44,36 +44,36 @@ function childNodes(node: JsonObject): JsonObject[] {
   return Array.isArray(node.content)
     ? node.content.filter(
         (item): item is JsonObject =>
-          Boolean(item) && typeof item === 'object' && !Array.isArray(item),
+          Boolean(item) && typeof item === "object" && !Array.isArray(item),
       )
     : [];
 }
 
 /** Flattens a node to text keeping list items, table rows and cells apart. */
 export function tiptapNodeText(node: JsonObject): string {
-  if (node.type === 'hardBreak') return '\n';
+  if (node.type === "hardBreak") return "\n";
   const type = lessonString(node.type);
   const ownText = lessonString(node.text);
   const children = childNodes(node).map(tiptapNodeText);
-  if (type === 'tableRow')
+  if (type === "tableRow")
     return children
       .map((cell) => cell.trim())
       .join(CANONICAL_TABLE_CELL_SEPARATOR);
   if (TABLE_CELL_NODE_TYPES.includes(type))
-    return children.filter(Boolean).join(' ');
+    return children.filter(Boolean).join(" ");
   const separator =
-    LIST_NODE_TYPES.includes(type) || type === 'table' ? '\n' : '';
+    LIST_NODE_TYPES.includes(type) || type === "table" ? "\n" : "";
   return [ownText, ...children].filter(Boolean).join(separator);
 }
 
 /** Case-, accent- and punctuation-insensitive key ("Aplicação & Apelo" ≡ "APLICAÇÃO E APELO"). */
 export function normalizeHeading(value: string): string {
   return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/&/g, ' E ')
-    .toLocaleUpperCase('pt-BR')
-    .replace(/[^A-Z0-9]+/g, ' ')
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, " E ")
+    .toLocaleUpperCase("pt-BR")
+    .replace(/[^A-Z0-9]+/g, " ")
     .trim();
 }
 
@@ -82,7 +82,7 @@ function headingLevel(node: JsonObject): number {
 }
 
 function isHeading(node: JsonObject): boolean {
-  return node.type === 'heading';
+  return node.type === "heading";
 }
 
 /**
@@ -90,7 +90,7 @@ function isHeading(node: JsonObject): boolean {
  * such headings also delimit sections (see `LessonDraftService.toTiptap`).
  */
 function genericKeyHeading(key: string): string {
-  return key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+  return key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ");
 }
 
 function recognizedHeadingSet(
@@ -103,7 +103,7 @@ function recognizedHeadingSet(
       ...fields.flatMap((field) => field.headings),
       ...extraHeadings,
       ...Object.keys(base)
-        .filter((key) => !key.startsWith('_'))
+        .filter((key) => !key.startsWith("_"))
         .map(genericKeyHeading),
     ].map(normalizeHeading),
   );
@@ -130,7 +130,7 @@ export function extractTiptapSection(
       normalizedCandidates.includes(normalizeHeading(tiptapNodeText(node))),
   );
   if (start < 0) {
-    return { present: false, text: '', nodes: [] };
+    return { present: false, text: "", nodes: [] };
   }
 
   const startLevel = headingLevel(nodes[start]);
@@ -150,7 +150,7 @@ export function extractTiptapSection(
       return isHeading(node) && nodeText ? `### ${nodeText}` : nodeText;
     })
     .filter(Boolean)
-    .join('\n\n')
+    .join("\n\n")
     .trim();
 
   return { present: true, text, nodes: sectionNodes };
@@ -159,7 +159,7 @@ export function extractTiptapSection(
 function stripListMarker(value: string): string {
   return value
     .trim()
-    .replace(/^(?:•|\d+[.)])\s*/, '')
+    .replace(/^(?:•|\d+[.)])\s*/, "")
     .trim();
 }
 
@@ -168,12 +168,12 @@ function extractListItemsFromSection(
 ): string[] {
   const items: string[] = [];
   for (const node of section.nodes) {
-    if (node.type === 'bulletList' || node.type === 'orderedList') {
+    if (node.type === "bulletList" || node.type === "orderedList") {
       for (const child of childNodes(node)) {
         const text = stripListMarker(tiptapNodeText(child));
         if (text) items.push(text);
       }
-    } else if (node.type === 'paragraph') {
+    } else if (node.type === "paragraph") {
       items.push(
         ...tiptapNodeText(node)
           .split(/\r?\n/)
@@ -188,8 +188,8 @@ function extractListItemsFromSection(
 function stripQuotes(value: string): string {
   return value
     .trim()
-    .replace(/^[“"«]+/, '')
-    .replace(/[”"»]+$/, '')
+    .replace(/^[“"«]+/, "")
+    .replace(/[”"»]+$/, "")
     .trim();
 }
 
@@ -232,10 +232,10 @@ function parseVerseSubheadings(
   }
   if (!found) return null;
   return {
-    text: stripQuotes(parts.text.join(' ')),
-    reference: normalizeLessonVerseReference(parts.reference.join(' ')),
+    text: stripQuotes(parts.text.join(" ")),
+    reference: normalizeLessonVerseReference(parts.reference.join(" ")),
     version:
-      parts.version.join(' ').trim() ||
+      parts.version.join(" ").trim() ||
       lessonString(previousVerse.version).trim() ||
       LESSON_REQUIRED_BIBLE_VERSION,
   };
@@ -262,11 +262,11 @@ export function parseLessonMemoryVerseSection(
     .map((line) => line.trim())
     .filter(Boolean);
   if (lines.length === 0) {
-    return { text: '', reference: '', version: '' };
+    return { text: "", reference: "", version: "" };
   }
 
   // `“text” (Reference - NVI)` or `“text” (Reference)` closing the section.
-  const parenthetical = lines.join(' ').match(/^(.*?)\s*\(([^()]+)\)\s*$/s);
+  const parenthetical = lines.join(" ").match(/^(.*?)\s*\(([^()]+)\)\s*$/s);
   if (parenthetical) {
     const inner = parenthetical[2].trim();
     const innerVersion = inner.match(/\s*[-–—,]?\s*(\p{Lu}{2,5})$/u);
@@ -291,7 +291,7 @@ export function parseLessonMemoryVerseSection(
       if (!value) continue;
       segments.push({
         value,
-        separator: index === 0 ? (lineIndex === 0 ? '' : ' ') : ' — ',
+        separator: index === 0 ? (lineIndex === 0 ? "" : " ") : " — ",
       });
     }
   });
@@ -311,12 +311,12 @@ export function parseLessonMemoryVerseSection(
       .map((segment, index) =>
         index === 0 ? segment.value : `${segment.separator}${segment.value}`,
       )
-      .join('');
+      .join("");
 
   const candidate = segments[segments.length - 1];
   const candidateReference = candidate
     ? normalizeLessonVerseReference(candidate.value)
-    : '';
+    : "";
   if (segments.length >= 2 && isBibleReference(candidateReference)) {
     return {
       text: stripQuotes(joinSegments(segments.slice(0, -1))),
@@ -336,7 +336,7 @@ export function parseLessonMemoryVerseSection(
 
   // Several segments and none is a reference: keep the whole text and leave
   // the reference empty so completion fails with a specific message.
-  return { text: stripQuotes(joinSegments(segments)), reference: '', version };
+  return { text: stripQuotes(joinSegments(segments)), reference: "", version };
 }
 
 /**
@@ -355,14 +355,14 @@ export function parseReviewQuestionsSection(
   let answering = false;
   for (const line of lines) {
     const numbered = /^\d+[.)]\s*/.test(line);
-    const body = line.replace(/^\d+[.)]\s*/, '').trim();
+    const body = line.replace(/^\d+[.)]\s*/, "").trim();
     const answerOnly = body.match(/^resposta\s*:\s*(.*)$/is);
     const current = questions[questions.length - 1];
     if (answerOnly && !numbered) {
       if (current) {
         current.answer = [current.answer, answerOnly[1].trim()]
           .filter(Boolean)
-          .join('\n');
+          .join("\n");
         answering = true;
       }
       continue;
@@ -373,14 +373,14 @@ export function parseReviewQuestionsSection(
       (answering ? /\?\s*$/.test(body) : /\?\s*$/.test(current.question));
     if (!startsQuestion) {
       if (answering)
-        current.answer = [current.answer, body].filter(Boolean).join('\n');
+        current.answer = [current.answer, body].filter(Boolean).join("\n");
       else current.question = `${current.question} ${body}`.trim();
       continue;
     }
     const inline = body.match(/^(.*?)\s+resposta\s*:\s*(.*)$/is);
     const question = (inline ? inline[1] : body).trim();
     if (!question) continue;
-    questions.push({ question, answer: inline ? inline[2].trim() : '' });
+    questions.push({ question, answer: inline ? inline[2].trim() : "" });
     answering = Boolean(inline);
   }
   return questions;
@@ -408,13 +408,13 @@ function emptyValue(field: CanonicalSectionField, previous: unknown): unknown {
     case CanonicalSectionKind.QUESTIONS:
       return [];
     case CanonicalSectionKind.TEXT_OR_LIST:
-      return Array.isArray(previous) ? [] : '';
+      return Array.isArray(previous) ? [] : "";
     case CanonicalSectionKind.VERSE:
-      return { text: '', reference: '', version: '' };
+      return { text: "", reference: "", version: "" };
     case CanonicalSectionKind.NUMBER:
       return previous;
     default:
-      return '';
+      return "";
   }
 }
 
@@ -516,7 +516,7 @@ function reconcileGameStructuredContent(
   );
   const clearMissing = hasRecognizedSection(document, allFields);
 
-  if ('title' in next) {
+  if ("title" in next) {
     const editedTitle = extractLessonTitleFromAst(document);
     if (editedTitle !== undefined) next.title = editedTitle;
   }
@@ -584,7 +584,7 @@ export function reconcileStageStructuredContent(
   const safeBase = preserveServerOwnedAssetsOnManualSave(server, { ...server });
   const document =
     tiptapAstJson &&
-    typeof tiptapAstJson === 'object' &&
+    typeof tiptapAstJson === "object" &&
     !Array.isArray(tiptapAstJson)
       ? tiptapAstJson
       : null;
@@ -634,7 +634,7 @@ function assertLessonReady(canonical: JsonObject): void {
   const story = lessonString(canonical.story).trim();
   if (!story) {
     throw new ConflictException(
-      'A lição não pode ser concluída ou publicada com o tópico LIÇÃO BÍBLICA vazio.',
+      "A lição não pode ser concluída ou publicada com o tópico LIÇÃO BÍBLICA vazio.",
     );
   }
   const narrativeIssue = lessonNarrativeIssue(story);
@@ -647,7 +647,7 @@ function assertLessonReady(canonical: JsonObject): void {
   const reference = lessonString(verse.reference).trim();
   if (lessonString(verse.text).trim() && !reference) {
     throw new ConflictException(
-      'Não foi possível identificar a referência do versículo principal. Escreva a referência em uma linha própria, no formato Livro capítulo:versículo (ex.: João 3:16), seguida de — NVI.',
+      "Não foi possível identificar a referência do versículo principal. Escreva a referência em uma linha própria, no formato Livro capítulo:versículo (ex.: João 3:16), seguida de — NVI.",
     );
   }
   if (
@@ -657,7 +657,7 @@ function assertLessonReady(canonical: JsonObject): void {
       LESSON_REQUIRED_BIBLE_VERSION
   ) {
     throw new ConflictException(
-      'A lição precisa manter o versículo principal com texto, referência e versão NVI antes de concluir.',
+      "A lição precisa manter o versículo principal com texto, referência e versão NVI antes de concluir.",
     );
   }
   if (!isBibleReference(reference)) {
@@ -671,22 +671,22 @@ function assertGameReady(canonical: JsonObject): void {
   const steps = Array.isArray(canonical.steps)
     ? canonical.steps.map((step) => lessonString(step).trim()).filter(Boolean)
     : [];
-  const assets = assetList(canonical, 'assets');
+  const assets = assetList(canonical, "assets");
   if (steps.length === 0) {
     throw new ConflictException(
-      'A brincadeira precisa manter ao menos um passo no PASSO A PASSO.',
+      "A brincadeira precisa manter ao menos um passo no PASSO A PASSO.",
     );
   }
   if (isGameSummaryAssetList(assets)) {
     if (!lessonString(assets[0].url).trim())
       throw new ConflictException(
-        'A brincadeira precisa ter a imagem com o compilado gerada antes da conclusão ou publicação.',
+        "A brincadeira precisa ter a imagem com o compilado gerada antes da conclusão ou publicação.",
       );
     return;
   }
   if (assets.length > 0 && steps.length !== assets.length) {
     throw new ConflictException(
-      'A quantidade de passos do texto editado não corresponde às imagens instrucionais geradas. Ajuste os passos ou gere a etapa novamente.',
+      "A quantidade de passos do texto editado não corresponde às imagens instrucionais geradas. Ajuste os passos ou gere a etapa novamente.",
     );
   }
   if (
@@ -697,7 +697,7 @@ function assertGameReady(canonical: JsonObject): void {
     )
   ) {
     throw new ConflictException(
-      'Cada passo da brincadeira precisa corresponder exatamente à sua imagem instrucional.',
+      "Cada passo da brincadeira precisa corresponder exatamente à sua imagem instrucional.",
     );
   }
 }
@@ -747,21 +747,21 @@ export function assertStageReadyForCompletionOrPublication(
     case LessonStageType.LESSON_VISUALS:
       assertImagesReady(
         canonical,
-        'assets',
-        'Os visuais da história precisam conter imagens válidas antes da conclusão ou publicação.',
+        "assets",
+        "Os visuais da história precisam conter imagens válidas antes da conclusão ou publicação.",
       );
       return;
     case LessonStageType.VERSE_VISUALS:
     case LessonStageType.MANUAL_WORK:
       assertImagesReady(
         canonical,
-        'printableAssets',
-        'Este item precisa conter todas as artes imprimíveis válidas antes da conclusão ou publicação.',
+        "printableAssets",
+        "Este item precisa conter todas as artes imprimíveis válidas antes da conclusão ou publicação.",
       );
       return;
     case LessonStageType.MEDITATION_YOUNGER:
     case LessonStageType.MEDITATION_OLDER: {
-      const activities = assetList(canonical, 'activities');
+      const activities = assetList(canonical, "activities");
       // Legacy free-form meditations have no structured activities and are
       // exported straight from their document.
       if (!Array.isArray(raw.activities) && hasDocumentContent(tiptapAstJson)) {
@@ -774,7 +774,7 @@ export function assertStageReadyForCompletionOrPublication(
         )
       ) {
         throw new ConflictException(
-          'Todas as atividades da meditação precisam manter instruções preenchidas.',
+          "Todas as atividades da meditação precisam manter instruções preenchidas.",
         );
       }
       return;

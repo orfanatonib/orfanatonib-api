@@ -1,5 +1,5 @@
-import { LessonGenerationPhase } from '../enums/lesson-generation-phase.enum';
-import { LessonStageType } from '../enums/lesson.enums';
+import { LessonGenerationPhase } from "../enums/lesson-generation-phase.enum";
+import { LessonStageType } from "../enums/lesson.enums";
 
 /** Progress record of the single generation a lesson can run at a time. */
 export interface LessonGenerationProgress {
@@ -27,7 +27,7 @@ export interface LessonGenerationProgressStart {
 }
 
 export type LessonGenerationProgressPatch = Partial<
-  Pick<LessonGenerationProgress, 'phase' | 'totalImages' | 'completedImages'>
+  Pick<LessonGenerationProgress, "phase" | "totalImages" | "completedImages">
 >;
 
 /** Storage boundary: Redis in the application, memory in specs. */

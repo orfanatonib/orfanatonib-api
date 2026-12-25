@@ -1,4 +1,4 @@
-import * as sharpModule from 'sharp';
+import * as sharpModule from "sharp";
 
 type SharpFactory = typeof sharpModule.default;
 

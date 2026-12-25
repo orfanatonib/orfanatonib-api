@@ -1,0 +1,43 @@
+# Testes unitários isolados (antes só rodavam dentro do build-prod/deploy-prod).
+# Mesmo comando e mesmo env dummy do passo "Testes unitários" do deploy-prod.yml:
+# valores dummy só para os testes no CI, nenhum segredo real.
+name: Testes Unitários
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes unitários
+        run: npx jest --runInBand --silent
+        env:
+          NODE_OPTIONS: --max-old-space-size=2048
+          JWT_SECRET: ci-test-jwt-secret-not-for-production
+          JWT_EXPIRES_IN: 1h
+          JWT_REFRESH_SECRET: ci-test-jwt-refresh-secret-not-for-production

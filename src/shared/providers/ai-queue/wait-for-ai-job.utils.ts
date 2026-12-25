@@ -1,13 +1,13 @@
-import { Job, Queue, QueueEvents } from 'bullmq';
-import { EventEmitter } from 'node:events';
+import { Job, Queue, QueueEvents } from "bullmq";
+import { EventEmitter } from "node:events";
 import {
   AiQueueCompletion,
   AiQueueRequest,
   AiQueueCompletedEvent,
   AiQueueFailedEvent,
-} from './types';
-import { AiQueueFailure } from './enums';
-import { AiQueueException } from './ai-queue.exception';
+} from "./types";
+import { AiQueueFailure } from "./enums";
+import { AiQueueException } from "./ai-queue.exception";
 
 /** Own the async error boundary: Redis can disconnect during the initial state check. */
 export function waitForAiJob(
@@ -27,7 +27,7 @@ export function waitForAiJob(
       clearTimeout(timer);
       events.removeListener(completedEvent, completed);
       events.removeListener(failedEvent, failed);
-      queue.removeListener('closing', closing);
+      queue.removeListener("closing", closing);
     };
     const fail = (error: unknown) => {
       if (settled) return;
@@ -65,19 +65,19 @@ export function waitForAiJob(
     );
     jobEvents.on(completedEvent, completed);
     jobEvents.on(failedEvent, failed);
-    producerEvents.on('closing', closing);
+    producerEvents.on("closing", closing);
 
     // Subscribe first, then inspect: completion may have preceded registration.
     const inspect = async () => {
       await events.waitUntilReady();
       const state = await job.getState();
       if (settled) return;
-      if (state === 'unknown')
+      if (state === "unknown")
         throw new AiQueueException(AiQueueFailure.RESULT_EXPIRED);
-      if (state !== 'completed' && state !== 'failed') return;
+      if (state !== "completed" && state !== "failed") return;
       const stored = await queue.getJob(job.id!);
       if (!stored) throw new AiQueueException(AiQueueFailure.RESULT_EXPIRED);
-      if (state === 'completed') completed({ returnvalue: stored.returnvalue });
+      if (state === "completed") completed({ returnvalue: stored.returnvalue });
       else failed({ failedReason: stored.failedReason });
     };
     void inspect().catch(fail);

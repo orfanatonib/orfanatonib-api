@@ -1,22 +1,22 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
-import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonStageEntity } from '../entities/lesson-stage.entity';
-import { LessonVersionEntity } from '../entities/lesson-version.entity';
-import { LessonCommentEntity } from '../entities/lesson-comment.entity';
-import { LessonStageStatus, LessonStatus } from '../enums/lesson.enums';
-import { QueryLessonsDto } from '../dto/query-lessons.dto';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { DataSource, EntityManager, Repository } from "typeorm";
+import { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity";
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonStageEntity } from "../entities/lesson-stage.entity";
+import { LessonVersionEntity } from "../entities/lesson-version.entity";
+import { LessonCommentEntity } from "../entities/lesson-comment.entity";
+import { LessonStageStatus, LessonStatus } from "../enums/lesson.enums";
+import { QueryLessonsDto } from "../dto/query-lessons.dto";
 import {
   LESSON_ASSET_REFERENCE_BATCH_SIZE,
   LESSON_SORT_COLUMNS,
-} from '../constants/lesson-repository.constants';
+} from "../constants/lesson-repository.constants";
 import type {
   LessonEventDigestSource,
   LessonGenerationRequest,
-} from '../types/lesson-generation.types';
-import { escapeLikePattern } from '../utils/lesson-workflow.utils';
+} from "../types/lesson-generation.types";
+import { escapeLikePattern } from "../utils/lesson-workflow.utils";
 
 /** `DATE_ADD` on the database clock: leases never depend on the app clock. */
 function leaseExpiry(seconds: number): string {
@@ -30,11 +30,11 @@ function assetBaseName(url: string): string {
   try {
     const path = decodeURIComponent(new URL(trimmed).pathname).replace(
       /^\/+/,
-      '',
+      "",
     );
-    return path.split('/').pop() || trimmed;
+    return path.split("/").pop() || trimmed;
   } catch {
-    return trimmed.split('/').pop() || trimmed;
+    return trimmed.split("/").pop() || trimmed;
   }
 }
 
@@ -118,10 +118,10 @@ export class AiLessonsRepository {
     manager: EntityManager,
   ): Promise<LessonEntity | null> {
     return this.lessons(manager)
-      .createQueryBuilder('lesson')
-      .leftJoinAndSelect('lesson.stages', 'stages')
-      .setLock('pessimistic_write')
-      .where('lesson.id = :id', { id })
+      .createQueryBuilder("lesson")
+      .leftJoinAndSelect("lesson.stages", "stages")
+      .setLock("pessimistic_write")
+      .where("lesson.id = :id", { id })
       .getOne();
   }
 
@@ -132,8 +132,8 @@ export class AiLessonsRepository {
   ): Promise<LessonEntity | null> {
     return this.lessons(manager).findOne({
       where: { id },
-      relations: ['stages', 'stages.versions', 'comments'],
-      lock: forUpdate ? { mode: 'pessimistic_write' } : undefined,
+      relations: ["stages", "stages.versions", "comments"],
+      lock: forUpdate ? { mode: "pessimistic_write" } : undefined,
     });
   }
 
@@ -153,23 +153,23 @@ export class AiLessonsRepository {
     } = params;
 
     const query = this.lessonsRepo
-      .createQueryBuilder('lesson')
-      .leftJoinAndSelect('lesson.stages', 'stages')
+      .createQueryBuilder("lesson")
+      .leftJoinAndSelect("lesson.stages", "stages")
       .orderBy(LESSON_SORT_COLUMNS[sort], order)
-      .addOrderBy('lesson.id', 'ASC')
+      .addOrderBy("lesson.id", "ASC")
       .skip((page - 1) * limit)
       .take(limit);
 
     if (statuses && statuses.length > 0) {
-      query.andWhere('lesson.status IN (:...statuses)', { statuses });
+      query.andWhere("lesson.status IN (:...statuses)", { statuses });
     } else if (status) {
-      query.andWhere('lesson.status = :status', { status });
+      query.andWhere("lesson.status = :status", { status });
     }
     if (category) {
-      query.andWhere('lesson.category = :category', { category });
+      query.andWhere("lesson.category = :category", { category });
     }
     if (weekNumber !== undefined) {
-      query.andWhere('lesson.weekNumber = :weekNumber', { weekNumber });
+      query.andWhere("lesson.weekNumber = :weekNumber", { weekNumber });
     }
     if (search?.trim()) {
       query.andWhere(
@@ -186,18 +186,18 @@ export class AiLessonsRepository {
     Array<{ status: LessonStatus; count: string }>
   > {
     return this.lessonsRepo
-      .createQueryBuilder('lesson')
-      .select('lesson.status', 'status')
-      .addSelect('COUNT(lesson.id)', 'count')
-      .groupBy('lesson.status')
+      .createQueryBuilder("lesson")
+      .select("lesson.status", "status")
+      .addSelect("COUNT(lesson.id)", "count")
+      .groupBy("lesson.status")
       .getRawMany<{ status: LessonStatus; count: string }>();
   }
 
   async findRecentLessons(limit = 5): Promise<LessonEntity[]> {
     return this.lessonsRepo
-      .createQueryBuilder('lesson')
-      .leftJoinAndSelect('lesson.stages', 'stages')
-      .orderBy('lesson.updatedAt', 'DESC')
+      .createQueryBuilder("lesson")
+      .leftJoinAndSelect("lesson.stages", "stages")
+      .orderBy("lesson.updatedAt", "DESC")
       .take(limit)
       .getMany();
   }
@@ -208,10 +208,10 @@ export class AiLessonsRepository {
     limit: number,
   ): Promise<LessonEntity[]> {
     return this.lessonsRepo
-      .createQueryBuilder('lesson')
-      .leftJoinAndSelect('lesson.stages', 'stages')
-      .where('lesson.status NOT IN (:...excluded)', { excluded })
-      .orderBy('lesson.updatedAt', 'DESC')
+      .createQueryBuilder("lesson")
+      .leftJoinAndSelect("lesson.stages", "stages")
+      .where("lesson.status NOT IN (:...excluded)", { excluded })
+      .orderBy("lesson.updatedAt", "DESC")
       .take(limit)
       .getMany();
   }
@@ -273,12 +273,12 @@ export class AiLessonsRepository {
       .set({
         generationLeaseOwner: owner,
         generationLeaseUntil: () => leaseExpiry(leaseSeconds),
-        lockVersion: () => 'lock_version',
+        lockVersion: () => "lock_version",
       })
-      .where('id = :stageId', { stageId })
-      .andWhere('status = :status', { status: LessonStageStatus.GENERATING })
+      .where("id = :stageId", { stageId })
+      .andWhere("status = :status", { status: LessonStageStatus.GENERATING })
       .andWhere(
-        '(generation_lease_until IS NULL OR generation_lease_until < NOW())',
+        "(generation_lease_until IS NULL OR generation_lease_until < NOW())",
       )
       .execute();
     return result.affected === 1;
@@ -294,11 +294,11 @@ export class AiLessonsRepository {
       .update(LessonStageEntity)
       .set({
         generationLeaseUntil: () => leaseExpiry(leaseSeconds),
-        lockVersion: () => 'lock_version',
+        lockVersion: () => "lock_version",
       })
-      .where('id = :stageId', { stageId })
-      .andWhere('generation_lease_owner = :owner', { owner })
-      .andWhere('status = :status', { status: LessonStageStatus.GENERATING })
+      .where("id = :stageId", { stageId })
+      .andWhere("generation_lease_owner = :owner", { owner })
+      .andWhere("status = :status", { status: LessonStageStatus.GENERATING })
       .execute();
     return result.affected === 1;
   }
@@ -314,11 +314,11 @@ export class AiLessonsRepository {
       .set({
         generationLeaseOwner: null,
         generationLeaseUntil: null,
-        lockVersion: () => 'lock_version',
+        lockVersion: () => "lock_version",
       })
-      .where('id = :stageId', { stageId })
-      .andWhere('generation_lease_owner = :owner', { owner })
-      .andWhere('status = :status', { status: LessonStageStatus.GENERATING })
+      .where("id = :stageId", { stageId })
+      .andWhere("generation_lease_owner = :owner", { owner })
+      .andWhere("status = :status", { status: LessonStageStatus.GENERATING })
       .execute();
     return result.affected === 1;
   }
@@ -334,11 +334,11 @@ export class AiLessonsRepository {
       .update(LessonStageEntity)
       .set({
         generationRequestJson: request,
-        lockVersion: () => 'lock_version',
+        lockVersion: () => "lock_version",
       } as QueryDeepPartialEntity<LessonStageEntity>)
-      .where('id = :stageId', { stageId })
-      .andWhere('generation_lease_owner = :owner', { owner })
-      .andWhere('status = :status', { status: LessonStageStatus.GENERATING })
+      .where("id = :stageId", { stageId })
+      .andWhere("generation_lease_owner = :owner", { owner })
+      .andWhere("status = :status", { status: LessonStageStatus.GENERATING })
       .execute();
     return result.affected === 1;
   }
@@ -346,10 +346,10 @@ export class AiLessonsRepository {
   /** Publications whose lease is absent or expired on the database clock. */
   async findExpiredPublishingLessons(): Promise<LessonEntity[]> {
     return this.lessonsRepo
-      .createQueryBuilder('lesson')
-      .where('lesson.status = :status', { status: LessonStatus.PUBLISHING })
+      .createQueryBuilder("lesson")
+      .where("lesson.status = :status", { status: LessonStatus.PUBLISHING })
       .andWhere(
-        '(lesson.publicationLeaseUntil IS NULL OR lesson.publicationLeaseUntil < NOW())',
+        "(lesson.publicationLeaseUntil IS NULL OR lesson.publicationLeaseUntil < NOW())",
       )
       .getMany();
   }
@@ -359,9 +359,9 @@ export class AiLessonsRepository {
     manager?: EntityManager,
   ): Promise<boolean> {
     const count = await this.lessons(manager)
-      .createQueryBuilder('lesson')
-      .where('lesson.id = :lessonId', { lessonId })
-      .andWhere('lesson.publicationLeaseUntil > NOW()')
+      .createQueryBuilder("lesson")
+      .where("lesson.id = :lessonId", { lessonId })
+      .andWhere("lesson.publicationLeaseUntil > NOW()")
       .getCount();
     return count > 0;
   }
@@ -384,7 +384,7 @@ export class AiLessonsRepository {
         publicationReservedVersionsJson: reservedVersions,
         publicationFailureMessage: null,
       })
-      .where('id = :lessonId', { lessonId })
+      .where("id = :lessonId", { lessonId })
       .execute();
   }
 
@@ -397,9 +397,9 @@ export class AiLessonsRepository {
       .createQueryBuilder()
       .update(LessonEntity)
       .set({ publicationLeaseUntil: () => leaseExpiry(leaseSeconds) })
-      .where('id = :lessonId', { lessonId })
-      .andWhere('publication_lease_owner = :owner', { owner })
-      .andWhere('status = :status', { status: LessonStatus.PUBLISHING })
+      .where("id = :lessonId", { lessonId })
+      .andWhere("publication_lease_owner = :owner", { owner })
+      .andWhere("status = :status", { status: LessonStatus.PUBLISHING })
       .execute();
     return result.affected === 1;
   }
@@ -427,10 +427,10 @@ export class AiLessonsRepository {
         offset + LESSON_ASSET_REFERENCE_BATCH_SIZE,
       );
       const query = this.versions(manager)
-        .createQueryBuilder('version')
-        .innerJoin('version.stage', 'stage')
-        .select('COUNT(version.id)', 'scanned')
-        .where('stage.lessonId <> :lessonId', { lessonId });
+        .createQueryBuilder("version")
+        .innerJoin("version.stage", "stage")
+        .select("COUNT(version.id)", "scanned")
+        .where("stage.lessonId <> :lessonId", { lessonId });
       batch.forEach((url, index) => {
         query
           .addSelect(
@@ -461,27 +461,27 @@ export class AiLessonsRepository {
     id: string,
   ): Promise<LessonEventDigestSource | null> {
     const lesson = await this.lessonsRepo
-      .createQueryBuilder('lesson')
-      .leftJoin('lesson.stages', 'stages')
+      .createQueryBuilder("lesson")
+      .leftJoin("lesson.stages", "stages")
       .select([
-        'lesson.id',
-        'lesson.status',
-        'lesson.weekMaterialId',
-        'lesson.publicationFailureMessage',
-        'stages.id',
-        'stages.type',
-        'stages.status',
-        'stages.lockVersion',
-        'stages.currentVersionId',
-        'stages.failureCode',
-        'stages.failureMessage',
+        "lesson.id",
+        "lesson.status",
+        "lesson.weekMaterialId",
+        "lesson.publicationFailureMessage",
+        "stages.id",
+        "stages.type",
+        "stages.status",
+        "stages.lockVersion",
+        "stages.currentVersionId",
+        "stages.failureCode",
+        "stages.failureMessage",
       ])
-      .where('lesson.id = :id', { id })
+      .where("lesson.id = :id", { id })
       .getOne();
     if (!lesson) return null;
     const commentCount = await this.commentsRepo
-      .createQueryBuilder('comment')
-      .where('comment.lesson = :id', { id })
+      .createQueryBuilder("comment")
+      .where("comment.lesson = :id", { id })
       .getCount();
     return {
       id: lesson.id,
@@ -512,9 +512,9 @@ export class AiLessonsRepository {
     const ids = [...new Set(versionIds)];
     if (!ids.length) return new Map();
     const rows = await this.versions(manager)
-      .createQueryBuilder('version')
-      .select(['version.id', 'version.createdAt'])
-      .where('version.id IN (:...ids)', { ids })
+      .createQueryBuilder("version")
+      .select(["version.id", "version.createdAt"])
+      .where("version.id IN (:...ids)", { ids })
       .getMany();
     return new Map(rows.map((row) => [row.id, row.createdAt]));
   }
@@ -557,8 +557,8 @@ export class AiLessonsRepository {
       .createQueryBuilder()
       .update(LessonCommentEntity)
       .set({ isResolved: true })
-      .where('id = :commentId', { commentId })
-      .andWhere('lesson_id = :lessonId', { lessonId })
+      .where("id = :commentId", { commentId })
+      .andWhere("lesson_id = :lessonId", { lessonId })
       .execute();
     return result.affected === 1;
   }

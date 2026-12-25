@@ -1,6 +1,6 @@
-import { MANUAL_WORK_LAYOUT as L } from '../constants/manual-work-layout.constants';
-import { MANUAL_WORK_FRAMINGS } from '../constants/manual-work-scene.constants';
-import { sharp } from './sharp.utils';
+import { MANUAL_WORK_LAYOUT as L } from "../constants/manual-work-layout.constants";
+import { MANUAL_WORK_FRAMINGS } from "../constants/manual-work-scene.constants";
+import { sharp } from "./sharp.utils";
 /** Mandatory print style is appended after the proposed composition to override colored drafts. */
 export function buildManualWorkImagePrompt(
   composition: string,
@@ -33,7 +33,7 @@ export async function fitManualWorkArt(
 ): Promise<Buffer> {
   try {
     const trimmed = await sharp(image)
-      .trim({ background: '#ffffff', threshold: L.trimThreshold })
+      .trim({ background: "#ffffff", threshold: L.trimThreshold })
       .png()
       .toBuffer({ resolveWithObject: true });
     const { width, height } = trimmed.info;

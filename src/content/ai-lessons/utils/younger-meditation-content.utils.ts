@@ -2,24 +2,24 @@ import {
   extractMeditationSectionText,
   meditationNodeText,
   meditationRichNodes,
-} from './meditation-rich-text.utils';
-import type { MeditationJson } from '../types/younger-meditation.types';
+} from "./meditation-rich-text.utils";
+import type { MeditationJson } from "../types/younger-meditation.types";
 
 function nodeText(node: MeditationJson): string {
-  if (node.type === 'hardBreak') return '\n';
-  return typeof node.text === 'string'
+  if (node.type === "hardBreak") return "\n";
+  return typeof node.text === "string"
     ? node.text
     : Array.isArray(node.content)
       ? node.content
           .map((child: MeditationJson) => nodeText(child))
           .join(
-            ['bulletList', 'orderedList', 'listItem'].includes(
+            ["bulletList", "orderedList", "listItem"].includes(
               String(node.type),
             )
-              ? '\n'
-              : '',
+              ? "\n"
+              : "",
           )
-      : '';
+      : "";
 }
 
 /** Preserve saved edits while recovering instructions omitted by legacy editor ASTs. */
@@ -33,54 +33,54 @@ export function editedYoungerMeditation(
     : [];
   const title = nodes.find(
     (node) =>
-      node.type === 'heading' &&
+      node.type === "heading" &&
       Number((node.attrs as MeditationJson)?.level) === 1 &&
       !/^MEDITAÇÃO|^LIÇÃO\s+\d|^TÍTULO$/i.test(nodeText(node).trim()),
   );
-  const richTitleNodes = meditationRichNodes(document, 'title');
+  const richTitleNodes = meditationRichNodes(document, "title");
   const resolvedTitle = title
     ? nodeText(title).trim()
     : richTitleNodes.length
-      ? richTitleNodes.map(meditationNodeText).join(' ').trim()
+      ? richTitleNodes.map(meditationNodeText).join(" ").trim()
       : undefined;
 
   const verse = extractMeditationSectionText(
     document,
-    'VERSÍCULO PARA MEMORIZAR',
+    "VERSÍCULO PARA MEMORIZAR",
   );
   const verseLines =
     verse
       ?.split(/\n+/)
       .map((line) => line.trim())
       .filter(Boolean) ?? [];
-  const prayer = extractMeditationSectionText(document, 'FALANDO COM DEUS');
-  const richPrayerNodes = meditationRichNodes(document, 'prayer');
+  const prayer = extractMeditationSectionText(document, "FALANDO COM DEUS");
+  const richPrayerNodes = meditationRichNodes(document, "prayer");
   const hasPrayer = nodes.some(
     (node) =>
-      node.type === 'heading' &&
-      nodeText(node).trim().toUpperCase() === 'FALANDO COM DEUS',
+      node.type === "heading" &&
+      nodeText(node).trim().toUpperCase() === "FALANDO COM DEUS",
   );
   const hasVerse = nodes.some(
     (node) =>
-      node.type === 'heading' &&
-      nodeText(node).trim().toUpperCase() === 'VERSÍCULO PARA MEMORIZAR',
+      node.type === "heading" &&
+      nodeText(node).trim().toUpperCase() === "VERSÍCULO PARA MEMORIZAR",
   );
   const instructions = nodes.flatMap((node, index) => {
     if (
-      node.type !== 'heading' ||
+      node.type !== "heading" ||
       (node.attrs as MeditationJson)?.meditationField ||
-      nodeText(node).trim() !== 'INSTRUÇÃO'
+      nodeText(node).trim() !== "INSTRUÇÃO"
     )
       return [];
     const remaining = nodes.slice(index + 1);
     const end = remaining.findIndex(
       (item) =>
-        item.type === 'heading' &&
+        item.type === "heading" &&
         !(item.attrs as MeditationJson)?.meditationField,
     );
     const instruction = (end < 0 ? remaining : remaining.slice(0, end))
       .map(nodeText)
-      .join('\n')
+      .join("\n")
       .trim();
     return [instruction];
   });
@@ -92,17 +92,17 @@ export function editedYoungerMeditation(
     ...(nodes.length ? { meditationDocument: document } : {}),
     ...(resolvedTitle !== undefined ? { title: resolvedTitle } : {}),
     ...(hasPrayer
-      ? { prayer: prayer ?? '' }
+      ? { prayer: prayer ?? "" }
       : richPrayerNodes.length
-        ? { prayer: richPrayerNodes.map(meditationNodeText).join('\n').trim() }
+        ? { prayer: richPrayerNodes.map(meditationNodeText).join("\n").trim() }
         : {}),
     ...(hasVerse
       ? {
-          verseText: (verseLines[0] ?? '').replace(/^[“"]|[”"]$/g, ''),
-          verseReference: (verseLines[1] ?? '').replace(/\s*—\s*NVI$/i, ''),
+          verseText: (verseLines[0] ?? "").replace(/^[“"]|[”"]$/g, ""),
+          verseReference: (verseLines[1] ?? "").replace(/\s*—\s*NVI$/i, ""),
         }
       : verseLines[0]
-        ? { verseText: verseLines[0].replace(/^[“"]|[”"]$/g, '') }
+        ? { verseText: verseLines[0].replace(/^[“"]|[”"]$/g, "") }
         : {}),
     activities: activities.map((activity, index) => {
       if (instructions[index] !== undefined) {
@@ -120,7 +120,7 @@ export function editedYoungerMeditation(
           ...activity,
           instruction: richActivityNodes
             .map(meditationNodeText)
-            .join('\n')
+            .join("\n")
             .trim(),
         };
       }

@@ -1,13 +1,16 @@
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { AppConflictException, ErrorCode } from 'src/content/ai-lessons/compat/exceptions';
-import { LessonStatus } from '../enums/lesson.enums';
-import { LessonWorkflowAction } from '../enums/lesson-failure-code.enum';
-import { AiLessonsRepository } from '../repositories/ai-lessons.repository';
-import { extractOwnedLessonVersionAssetUrls } from '../utils/lesson-asset-ownership.utils';
-import { assertLessonMutable } from '../utils/lesson-workflow.utils';
-import { LessonStudioSupportService } from './lesson-studio-support.service';
-import { lessonNotFound } from '../utils/lesson-studio-errors.utils';
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import {
+  AppConflictException,
+  ErrorCode,
+} from "src/content/ai-lessons/compat/exceptions";
+import { LessonStatus } from "../enums/lesson.enums";
+import { LessonWorkflowAction } from "../enums/lesson-failure-code.enum";
+import { AiLessonsRepository } from "../repositories/ai-lessons.repository";
+import { extractOwnedLessonVersionAssetUrls } from "../utils/lesson-asset-ownership.utils";
+import { assertLessonMutable } from "../utils/lesson-workflow.utils";
+import { LessonStudioSupportService } from "./lesson-studio-support.service";
+import { lessonNotFound } from "../utils/lesson-studio-errors.utils";
 
 /** Deletes a lesson and, after the commit, the S3 objects only it owned. */
 @Injectable()
@@ -29,20 +32,20 @@ export class DeleteLessonService {
       if (!lesson) throw lessonNotFound();
       assertLessonMutable(
         lesson,
-        'Aguarde a geração ou publicação em andamento antes de excluir a lição.',
+        "Aguarde a geração ou publicação em andamento antes de excluir a lição.",
       );
       if (lesson.status === LessonStatus.PUBLISHED)
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
-          'Uma lição publicada deve ser arquivada, não excluída.',
+          "Uma lição publicada deve ser arquivada, não excluída.",
         );
       if (lesson.status === LessonStatus.ARCHIVED)
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
-          'Uma lição arquivada preserva o histórico do material publicado e não pode ser excluída.',
+          "Uma lição arquivada preserva o histórico do material publicado e não pode ser excluída.",
         );
 
-      const bucketName = this.config.get<string>('AWS_S3_BUCKET_NAME');
+      const bucketName = this.config.get<string>("AWS_S3_BUCKET_NAME");
       const ownedUrls = new Set<string>();
       for (const stage of lesson.stages || []) {
         for (const version of stage.versions || []) {
@@ -77,7 +80,7 @@ export class DeleteLessonService {
     return {
       success: true,
       message:
-        'Lição e todos os seus itens associados foram excluídos com sucesso.',
+        "Lição e todos os seus itens associados foram excluídos com sucesso.",
     };
   }
 }

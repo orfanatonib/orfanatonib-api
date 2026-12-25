@@ -8,11 +8,16 @@ describe("createdRange", () => {
     });
 
     expect(from?.getTime()).toBe(new Date(2026, 10, 22, 0, 0, 0, 0).getTime());
-    expect(to?.getTime()).toBe(new Date(2026, 10, 22, 23, 59, 59, 999).getTime());
+    expect(to?.getTime()).toBe(
+      new Date(2026, 10, 22, 23, 59, 59, 999).getTime(),
+    );
   });
 
   it("o dia inteiro cabe no intervalo: das 00:00:00 às 23:59:59.999 locais", () => {
-    const { from, to } = createdRange({ createdFrom: "2026-01-05", createdTo: "2026-01-05" });
+    const { from, to } = createdRange({
+      createdFrom: "2026-01-05",
+      createdTo: "2026-01-05",
+    });
     const noon = new Date(2026, 0, 5, 12, 0, 0, 0).getTime();
 
     expect(from!.getTime()).toBeLessThan(noon);

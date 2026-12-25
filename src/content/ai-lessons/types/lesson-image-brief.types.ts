@@ -1,4 +1,4 @@
-import { LessonImageBriefOrigin } from '../enums/lesson-image-brief.enum';
+import { LessonImageBriefOrigin } from "../enums/lesson-image-brief.enum";
 
 /** Fixed look of one character or place of the lesson. */
 export interface LessonImageBriefSubject {

@@ -1,5 +1,5 @@
-import { LessonEntity } from '../entities/lesson.entity';
-import type { LessonEventDigestSource } from '../types/lesson-generation.types';
+import { LessonEntity } from "../entities/lesson.entity";
+import type { LessonEventDigestSource } from "../types/lesson-generation.types";
 
 export function lessonEventDigestSource(
   lesson: LessonEntity,
@@ -31,15 +31,15 @@ export function lessonEventDigest(source: LessonEventDigestSource): string {
     .sort((a, b) => a.type.localeCompare(b.type))
     .map(
       (stage) =>
-        `${stage.type}:${stage.status}:${stage.lockVersion}:${stage.currentVersionId ?? ''}:${stage.failureCode ?? ''}:${stage.failureMessage ?? ''}`,
+        `${stage.type}:${stage.status}:${stage.lockVersion}:${stage.currentVersionId ?? ""}:${stage.failureCode ?? ""}:${stage.failureMessage ?? ""}`,
     )
-    .join('|');
+    .join("|");
   return [
     source.id,
     source.status,
-    source.weekMaterialId ?? '',
-    source.publicationFailureMessage ?? '',
+    source.weekMaterialId ?? "",
+    source.publicationFailureMessage ?? "",
     stagePart,
     String(source.commentCount),
-  ].join('::');
+  ].join("::");
 }

@@ -1,6 +1,6 @@
-import { LESSON_GAME_SUMMARY_ASSET_ID } from '../constants/lesson-workflow.constants';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
-import { lessonString } from '../utils';
+import { LESSON_GAME_SUMMARY_ASSET_ID } from "../constants/lesson-workflow.constants";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
+import { lessonString } from "../utils";
 
 /**
  * True when the fun game carries the single compiled image (current format).
@@ -11,7 +11,7 @@ export function isGameSummaryAssetList(assets: unknown): boolean {
   const [asset] = assets as unknown[];
   return (
     Boolean(asset) &&
-    typeof asset === 'object' &&
+    typeof asset === "object" &&
     lessonString((asset as LessonJsonObject).id).trim() ===
       LESSON_GAME_SUMMARY_ASSET_ID
   );

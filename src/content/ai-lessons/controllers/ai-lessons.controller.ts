@@ -1,6 +1,6 @@
-import { FeatureFlag } from 'src/core/feature-flags/decorators/feature-flag.decorator';
-import { FeatureFlagGuard } from 'src/core/feature-flags/guards/feature-flag.guard';
-import { FeatureFlagKeys } from 'src/core/feature-flags/enums/feature-flag-keys.enum';
+import { FeatureFlag } from "src/core/feature-flags/decorators/feature-flag.decorator";
+import { FeatureFlagGuard } from "src/core/feature-flags/guards/feature-flag.guard";
+import { FeatureFlagKeys } from "src/core/feature-flags/enums/feature-flag-keys.enum";
 import {
   Body,
   Controller,
@@ -20,13 +20,13 @@ import {
   Sse,
   StreamableFile,
   UseGuards,
-} from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { AuthenticatedRequest as AuthRequest } from 'src/core/auth/auth.types';
-import { JwtAuthGuard } from 'src/core/auth/guards/jwt-auth.guard';
-import { AdminRoleGuard } from 'src/core/auth/guards/role-guard';
-import { LessonDraftService } from '../services/lesson-draft.service';
-import { GenerateLessonRequestDto } from '../dto/generate-lesson-request.dto';
+} from "@nestjs/common";
+import { Observable } from "rxjs";
+import { AuthenticatedRequest as AuthRequest } from "src/core/auth/auth.types";
+import { JwtAuthGuard } from "src/core/auth/guards/jwt-auth.guard";
+import { AdminRoleGuard } from "src/core/auth/guards/role-guard";
+import { LessonDraftService } from "../services/lesson-draft.service";
+import { GenerateLessonRequestDto } from "../dto/generate-lesson-request.dto";
 import {
   ApproveStageRequestDto,
   CompleteStageRequestDto,
@@ -36,23 +36,23 @@ import {
   PreviewStagePdfQueryDto,
   ReopenStageRequestDto,
   RequestStageChangesDto,
-} from '../dto/generate-stage-request.dto';
-import { LessonEventStreamService } from '../services/lesson-event-stream.service';
-import { LessonGenerationProgressService } from '../services/lesson-generation-progress.service';
+} from "../dto/generate-stage-request.dto";
+import { LessonEventStreamService } from "../services/lesson-event-stream.service";
+import { LessonGenerationProgressService } from "../services/lesson-generation-progress.service";
 import {
   LessonActiveGenerationResponseDto,
   toActiveGenerationResponse,
-} from '../dto/lesson-generation-progress.dto';
-import { ChangeMemoryVerseRequestDto } from '../dto/change-memory-verse.dto';
-import { SaveTiptapContentDto } from '../dto/save-tiptap-content.dto';
-import { LessonStageType } from '../enums/lesson.enums';
-import { AdminLessonPromptService } from '../services/admin-lesson-prompt.service';
+} from "../dto/lesson-generation-progress.dto";
+import { ChangeMemoryVerseRequestDto } from "../dto/change-memory-verse.dto";
+import { SaveTiptapContentDto } from "../dto/save-tiptap-content.dto";
+import { LessonStageType } from "../enums/lesson.enums";
+import { AdminLessonPromptService } from "../services/admin-lesson-prompt.service";
 import {
   ResetAdminLessonPromptDto,
   ListAdminLessonPromptsQueryDto,
   SaveAdminLessonPromptDto,
-} from '../dto/admin-lesson-prompt.dto';
-import { QueryLessonsDto } from '../dto/query-lessons.dto';
+} from "../dto/admin-lesson-prompt.dto";
+import { QueryLessonsDto } from "../dto/query-lessons.dto";
 import {
   LessonDashboardResponseDto,
   LessonDeleteResponseDto,
@@ -61,9 +61,9 @@ import {
   LessonPublicationResponseDto,
   LessonResponseDto,
   toLessonResponse,
-} from '../dto/lesson-response.dto';
+} from "../dto/lesson-response.dto";
 
-@Controller('api/v1/lessons')
+@Controller("api/v1/lessons")
 @UseGuards(JwtAuthGuard, AdminRoleGuard, FeatureFlagGuard)
 @FeatureFlag(FeatureFlagKeys.CONTENT_STUDIO)
 export class AiLessonsController {
@@ -73,13 +73,13 @@ export class AiLessonsController {
     private readonly eventStream: LessonEventStreamService,
     private readonly progress: LessonGenerationProgressService,
   ) {}
-  @Get('prompt-preferences/me') promptPreferences(
+  @Get("prompt-preferences/me") promptPreferences(
     @Req() req: AuthRequest,
     @Query() query: ListAdminLessonPromptsQueryDto,
   ) {
     return this.prompts.list(req.user!.userId, query.category);
   }
-  @Patch('prompt-preferences/me') savePrompt(
+  @Patch("prompt-preferences/me") savePrompt(
     @Body() dto: SaveAdminLessonPromptDto,
     @Req() req: AuthRequest,
   ) {
@@ -91,7 +91,7 @@ export class AiLessonsController {
       dto.category,
     );
   }
-  @Post('prompt-preferences/me/reset') resetPrompt(
+  @Post("prompt-preferences/me/reset") resetPrompt(
     @Body() dto: ResetAdminLessonPromptDto,
     @Req() req: AuthRequest,
   ) {
@@ -108,7 +108,7 @@ export class AiLessonsController {
   ): Promise<LessonResponseDto> {
     return toLessonResponse(await this.service.create(dto, req.user!.userId));
   }
-  @Get('dashboard') async dashboard(): Promise<LessonDashboardResponseDto> {
+  @Get("dashboard") async dashboard(): Promise<LessonDashboardResponseDto> {
     const result = await this.service.getDashboard();
     return {
       ...result,
@@ -126,13 +126,13 @@ export class AiLessonsController {
     };
   }
   /** Generations in progress, so any screen can find them again after a reload. */
-  @Get('generations/active') async activeGenerations(): Promise<
+  @Get("generations/active") async activeGenerations(): Promise<
     LessonActiveGenerationResponseDto[]
   > {
     return (await this.progress.listActive()).map(toActiveGenerationResponse);
   }
-  @Get(':id') async get(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Get(":id") async get(
+    @Param("id", ParseUUIDPipe) id: string,
     @Query() query: LessonViewQueryDto = {},
   ): Promise<LessonResponseDto> {
     return toLessonResponse(await this.service.getById(id), {
@@ -140,44 +140,44 @@ export class AiLessonsController {
       generation: await this.progress.get(id),
     });
   }
-  @Sse(':id/events') events(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Sse(":id/events") events(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
     @Query() query: LessonViewQueryDto = {},
   ): Observable<MessageEvent> {
     return this.eventStream.stream(id, req.user!.userId, query.view);
   }
-  @Delete(':id') @HttpCode(HttpStatus.OK) delete(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Delete(":id") @HttpCode(HttpStatus.OK) delete(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
   ): Promise<LessonDeleteResponseDto> {
     return this.service.delete(id, req.user!.userId);
   }
-  @Post(':id/archive') @HttpCode(HttpStatus.OK) async archive(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/archive") @HttpCode(HttpStatus.OK) async archive(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
     return toLessonResponse(await this.service.archive(id, req.user!.userId));
   }
-  @Post(':id/unarchive') @HttpCode(HttpStatus.OK) async unarchive(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/unarchive") @HttpCode(HttpStatus.OK) async unarchive(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
     return toLessonResponse(await this.service.unarchive(id, req.user!.userId));
   }
-  @Post(':id/comments/:commentId/resolve')
+  @Post(":id/comments/:commentId/resolve")
   @HttpCode(HttpStatus.OK)
   async resolveComment(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("commentId", ParseUUIDPipe) commentId: string,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
     return toLessonResponse(
       await this.service.resolveComment(id, commentId, req.user!.userId),
     );
   }
-  @Post(':id/stages/generate') async generate(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/stages/generate") async generate(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: GenerateStageRequestDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -187,8 +187,8 @@ export class AiLessonsController {
     );
   }
   /** Generates again only the chosen images; text and the others are kept. */
-  @Post(':id/stages/regenerate-images') async regenerateImages(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/stages/regenerate-images") async regenerateImages(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: RegenerateStageImagesRequestDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -201,8 +201,8 @@ export class AiLessonsController {
    * Changes only the memory verse: item 1 gets a new version and goes back to
    * production, and every later item already generated becomes outdated.
    */
-  @Patch(':id/memory-verse') async changeMemoryVerse(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Patch(":id/memory-verse") async changeMemoryVerse(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: ChangeMemoryVerseRequestDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -212,8 +212,8 @@ export class AiLessonsController {
     );
   }
   /** Draws the presentation image again; the items are not touched. */
-  @Post(':id/cover/regenerate') @HttpCode(HttpStatus.OK) async regenerateCover(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/cover/regenerate") @HttpCode(HttpStatus.OK) async regenerateCover(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
     return toLessonResponse(
@@ -221,8 +221,8 @@ export class AiLessonsController {
       { generation: await this.progress.get(id) },
     );
   }
-  @Patch(':id/stages/content') async save(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Patch(":id/stages/content") async save(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: SaveTiptapContentDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -230,8 +230,8 @@ export class AiLessonsController {
       await this.service.saveContent(id, dto, req.user!.userId),
     );
   }
-  @Post(':id/stages/complete-production') async completeProduction(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/stages/complete-production") async completeProduction(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: CompleteStageRequestDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -247,16 +247,16 @@ export class AiLessonsController {
       ),
     );
   }
-  @Post(':id/package/submit-review') async submitPackage(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/package/submit-review") async submitPackage(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
     return toLessonResponse(
       await this.service.submitPackageReview(id, req.user!.userId),
     );
   }
-  @Post(':id/stages/approve') async approve(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/stages/approve") async approve(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: ApproveStageRequestDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -269,8 +269,8 @@ export class AiLessonsController {
       ),
     );
   }
-  @Post(':id/stages/request-changes') async requestChanges(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/stages/request-changes") async requestChanges(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: RequestStageChangesDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -284,8 +284,8 @@ export class AiLessonsController {
       ),
     );
   }
-  @Post(':id/stages/reopen') @HttpCode(HttpStatus.OK) async reopen(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/stages/reopen") @HttpCode(HttpStatus.OK) async reopen(
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: ReopenStageRequestDto,
     @Req() req: AuthRequest,
   ): Promise<LessonResponseDto> {
@@ -299,22 +299,22 @@ export class AiLessonsController {
       ),
     );
   }
-  @Post(':id/export/pdf')
-  @Header('Content-Type', 'application/pdf')
+  @Post(":id/export/pdf")
+  @Header("Content-Type", "application/pdf")
   async exportPdf(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDPipe) id: string,
   ): Promise<StreamableFile> {
     const result = await this.service.exportPdf(id);
     return new StreamableFile(result.pdfBuffer, {
       disposition: `attachment; filename="${result.fileName}"`,
-      type: 'application/pdf',
+      type: "application/pdf",
     });
   }
-  @Get(':id/stages/:stage/preview.pdf')
-  @Header('Content-Type', 'application/pdf')
+  @Get(":id/stages/:stage/preview.pdf")
+  @Header("Content-Type", "application/pdf")
   async previewStage(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('stage', new ParseEnumPipe(LessonStageType)) stage: LessonStageType,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("stage", new ParseEnumPipe(LessonStageType)) stage: LessonStageType,
     @Query() query?: PreviewStagePdfQueryDto,
   ): Promise<StreamableFile> {
     const result = await this.service.previewStagePdf(
@@ -325,16 +325,16 @@ export class AiLessonsController {
     );
     return new StreamableFile(result.pdfBuffer, {
       disposition: `inline; filename="${result.fileName}"`,
-      type: 'application/pdf',
+      type: "application/pdf",
     });
   }
-  @Get(':id/publication-preview') publicationPreview(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Get(":id/publication-preview") publicationPreview(
+    @Param("id", ParseUUIDPipe) id: string,
   ): Promise<LessonPublicationPreviewResponseDto> {
     return this.service.getPublicationPreview(id);
   }
-  @Post(':id/publish-week-material') async publish(
-    @Param('id', ParseUUIDPipe) id: string,
+  @Post(":id/publish-week-material") async publish(
+    @Param("id", ParseUUIDPipe) id: string,
     @Req() req: AuthRequest,
   ): Promise<LessonPublicationResponseDto> {
     const result = await this.service.publishToWeekMaterial(
