@@ -22,13 +22,23 @@ describe("autoria da seção", () => {
         public: false,
         createdAt: new Date(),
         updatedAt: new Date(),
-        author: { id: "u1", name: "Ana Paula", email: "a@b.c", phone: "119" },
+        author: {
+          id: "u1",
+          name: "Ana Paula",
+          email: "a@b.c",
+          phone: "11987654321",
+        },
       } as never,
       [],
     );
     expect(dto.authorId).toBe("u1");
     expect(dto.author).toEqual({ displayName: "Ana Paula" });
-    expect(JSON.stringify(dto)).not.toMatch(/a@b\.c|119/);
+    // Valores completos (não "119" solto, que casava com os milissegundos do
+    // timestamp ISO e tornava o teste flaky) + ausência das chaves sensíveis.
+    const serialized = JSON.stringify(dto);
+    expect(serialized).not.toContain("a@b.c");
+    expect(serialized).not.toContain("11987654321");
+    expect(serialized).not.toMatch(/"email"|"phone"/);
   });
 
   it("seção antiga (sem autor): authorId e author nulos", () => {
