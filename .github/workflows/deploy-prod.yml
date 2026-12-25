@@ -73,7 +73,9 @@ jobs:
       - name: Build arm64 e push (tag = SHA do commit)
         run: |
           docker buildx build --platform linux/arm64 -f Dockerfile \
-            -t $ECR/$REPO:${{ github.sha }}-arm64 --push .
+            -t $ECR/$REPO:${{ github.sha }}-arm64 --push \
+            --cache-from "type=registry,ref=$ECR/$REPO:buildcache" \
+            --cache-to "type=registry,ref=$ECR/$REPO:buildcache,mode=max" .
 
       - name: Deploy via SSM (env, dump verificado, migrations, troca, readiness, rollback)
         env:

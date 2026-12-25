@@ -43,6 +43,14 @@ jobs:
           JWT_EXPIRES_IN: 1h
           JWT_REFRESH_SECRET: ci-test-jwt-refresh-secret-not-for-production
 
+      # Prova que a imagem de produção (linux/arm64) constrói, sem push e sem deploy.
+      # O `npm ci` roda na plataforma nativa (ver Dockerfile); Node emulado via QEMU quebra.
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build da imagem arm64 (sem push)
+        run: docker buildx build --platform linux/arm64 -f Dockerfile .
+
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
