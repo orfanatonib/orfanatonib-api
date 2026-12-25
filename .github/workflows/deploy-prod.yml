@@ -103,6 +103,28 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: curl -fsS --retry 5 --retry-delay 5 "$HEALTH_URL"
 
+      # Limpeza pos-deploy: cada deploy deixa a imagem anterior na EC2 e o
+      # disco enche (25/12: "no space left on device" derrubou este deploy).
+      # prune -a nunca apaga imagem em uso por container; until=168h preserva
+      # imagens recentes (rollback). Sem volume prune. Falha aqui nao derruba
+      # um deploy que ja esta saudavel.
+      - name: Limpar imagens Docker antigas na EC2
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true
+        run: |
+          mapfile -t INSTANCES < <(aws ec2 describe-instances \
+            --filters "Name=tag:Project,Values=super-stack-prod" "Name=instance-state-name,Values=running" \
+            --query 'Reservations[].Instances[].InstanceId' --output text | tr '\t' '\n' | sed '/^$/d')
+          test "${#INSTANCES[@]}" -eq 1
+          INSTANCE=${INSTANCES[0]}
+          CMD_ID=$(aws ssm send-command --document-name AWS-RunShellScript --instance-ids "$INSTANCE" \
+            --timeout-seconds 600 --comment "prune-imagens-antigas ${{ github.sha }}" \
+            --parameters 'commands=["docker image prune -a -f --filter \"until=168h\"; docker system df; df -h /"]' \
+            --query 'Command.CommandId' --output text)
+          aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "$INSTANCE" || true
+          aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE" \
+            --query '[Status,StandardOutputContent,StandardErrorContent]' --output text || true
+
       - name: Juri depois da tentativa de deploy
         if: ${{ always() }}
         run: curl -fsS --connect-timeout 10 --max-time 20 https://api.juri-pilot.com/healthcheck/deep >/dev/null
