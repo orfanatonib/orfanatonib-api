@@ -1,0 +1,8 @@
+# Saídas geradas — nunca formatar à mão.
+dist/
+coverage/
+
+# Migrations geradas automaticamente pelo TypeORM CLI (regra do AGENTS.md:
+# nunca criar/editar migration manualmente). Fora dos globs atuais do check
+# (src/**, test/**); o ignore protege se o escopo um dia ampliar.
+database/migrations/

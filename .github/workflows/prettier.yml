@@ -1,8 +1,11 @@
 # Formatação isolada, só verificação (--check, nunca reescreve arquivos).
 # Mesmos globs do script "format" do package.json. Não há config do Prettier
-# na raiz, então valem os padrões da ferramenta. Se este check ficar vermelho
-# em massa, é formatação pré-existente: corrigir exige PR próprio de
-# reformatação, não misturar com mudança funcional.
+# na raiz, então valem os padrões da ferramenta. Os 237 arquivos fora do
+# padrão foram formatados neste PR (commit próprio só de formatação), então
+# o check nasce verde e vermelho aqui é regressão nova.
+# --no-error-on-unmatched-pattern: hoje não há nenhum .ts em test/ (só .js de
+# automação) e sem a flag o Prettier sai com erro mesmo com tudo formatado;
+# o glob fica para cobrir .ts futuros em test/.
 name: Prettier
 
 on:
@@ -37,4 +40,4 @@ jobs:
         run: npm ci
 
       - name: Prettier (check)
-        run: npx prettier --check "src/**/*.ts" "test/**/*.ts"
+        run: npx prettier --check --no-error-on-unmatched-pattern "src/**/*.ts" "test/**/*.ts"

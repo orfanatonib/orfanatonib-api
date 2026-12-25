@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\"",
     "start:local": "dotenv -e env/local.env -- nest start --watch",
     "start:staging": "dotenv -e env/staging.env -- nest start --watch",
     "start:prod": "dotenv -e env/prod.env -- nest start --watch",

@@ -68,12 +68,13 @@ npx tsc --noEmit
 # 3. Lint (check only, no --fix)
 npm run lint:check
 
-# 4. Prettier (check only, does not rewrite)
-npx prettier --check "src/**/*.ts" "test/**/*.ts"
+# 4. Prettier (check only, does not rewrite; the flag only tolerates the
+#    currently-empty test/**/*.ts glob, it does not skip any existing file)
+npx prettier --check --no-error-on-unmatched-pattern "src/**/*.ts" "test/**/*.ts"
 ```
 
 Rules for interpreting the results:
 
 - Fix every failure your change introduced before pushing. Do not push a known-red change hoping CI will sort it out.
-- **Prettier caveat:** 237 pre-existing files are already outside the Prettier standard, so the full check above can fail on files you did not touch. Do NOT mass-reformat unrelated files to chase a green run. The rule is to introduce NO new Prettier error in the files you changed — verify them specifically (e.g. `npx prettier --check <changed-files>`) and report the remaining pre-existing failures as such.
+- **Prettier:** the 237 pre-existing unformatted files were formatted on 2026-12-25 (PR #23, dedicated formatting commit), so the full check above is green and must stay green — a red Prettier check is a new regression, fix it with `npm run format` (or `npx prettier --write <changed-files>`) before pushing. Generated TypeORM migrations under `database/migrations/` are in `.prettierignore` and outside the checked globs; do not hand-format them.
 - A change is incomplete if its unit tests, TypeCheck, or lint fail, or if it adds a new Prettier error. Run build/coverage additionally when the change touches build, bootstrap, or coverage-sensitive behavior (`NODE_OPTIONS='--max-old-space-size=2048' npm run build`, `npm run test:cov -- --runInBand`); the `lint` script applies fixes, so inspect its diff if you use it.
