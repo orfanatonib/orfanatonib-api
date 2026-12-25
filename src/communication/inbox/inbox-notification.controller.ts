@@ -1,4 +1,13 @@
+import { DeleteInboxNotificationService } from "./services/delete-inbox-notification.service";
 import {
+  BulkInboxIdsDto,
+  BulkInboxReadStatusDto,
+} from "./dto/bulk-inbox-notifications.dto";
+import {
+  Body,
+  Delete,
+  Post,
+  HttpCode,
   Controller,
   Get,
   Param,
@@ -32,6 +41,7 @@ import { UpdateInboxNotificationService } from "./services/update-inbox-notifica
 @FeatureFlag(FeatureFlagKeys.NOTIFICATION_CENTER)
 export class InboxNotificationController {
   constructor(
+    private readonly deletes: DeleteInboxNotificationService,
     private readonly getService: GetInboxNotificationService,
     private readonly updateService: UpdateInboxNotificationService,
   ) {}
@@ -59,6 +69,38 @@ export class InboxNotificationController {
     return this.updateService.markAllRead(this.recipientId(request));
   }
 
+  @Post("bulk-status")
+  @HttpCode(200)
+  bulkStatus(
+    @Req() req: AuthenticatedRequest,
+    @Body() body: BulkInboxReadStatusDto,
+  ) {
+    return this.updateService.bulkStatus(
+      this.recipientId(req),
+      body.ids,
+      body.read,
+    );
+  }
+  @Post("bulk-delete")
+  @HttpCode(200)
+  bulkDelete(@Req() req: AuthenticatedRequest, @Body() body: BulkInboxIdsDto) {
+    return this.deletes.remove(this.recipientId(req), body.ids);
+  }
+  @Delete("read") clear(@Req() req: AuthenticatedRequest) {
+    return this.deletes.remove(this.recipientId(req));
+  }
+  @Delete(":id") remove(
+    @Req() req: AuthenticatedRequest,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ) {
+    return this.deletes.remove(this.recipientId(req), [id], true);
+  }
+  @Patch(":id/unread") unread(
+    @Req() req: AuthenticatedRequest,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ) {
+    return this.updateService.markUnread(id, this.recipientId(req));
+  }
   @Get(":id")
   detail(
     @Param("id", new ParseUUIDPipe()) id: string,

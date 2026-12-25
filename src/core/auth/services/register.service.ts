@@ -1,4 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import {
   ResourceConflictException,
   UnauthenticatedException,
@@ -36,6 +39,7 @@ export class RegisterService {
     private readonly updateMemberProfileService: UpdateMemberProfileService,
     private readonly emailVerification: EmailVerificationService,
     private readonly completionTokens: CompletionTokenService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /** Cadastro direto: a conta nasce inativa, aguardando validação. */
@@ -59,6 +63,10 @@ export class RegisterService {
     });
 
     await this.assignTeam(user.id, user.role, data.teamId);
+    if (!user.active)
+      await this.inbox?.notifyAdmins(
+        domainNotice(NoticeType.USER_REGISTRATION_PENDING, user.id, user.id),
+      );
     const emailVerification = await this.emailVerification.requestFor(user);
     this.logger.log(AuthLogs.REGISTRATION_SUCCESS);
 
@@ -90,6 +98,10 @@ export class RegisterService {
     });
 
     await this.assignTeam(user.id, finalRole, data.teamId);
+    if (!user.active)
+      await this.inbox?.notifyAdmins(
+        domainNotice(NoticeType.USER_REGISTRATION_PENDING, user.id, user.id),
+      );
     const emailVerification = await this.emailVerification.requestFor(user);
     this.logger.log(AuthLogs.COMPLETE_REGISTRATION_SUCCESS);
 

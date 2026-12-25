@@ -1,4 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable } from "@nestjs/common";
 import { MediaItemEntity } from "src/shared/media/media-item/media-item.entity";
 
 import { IdeasSectionMediaItemDto } from "../dto/ideas-section-media-item.dto";
@@ -16,6 +19,7 @@ export class CreateIdeasSectionService {
   constructor(
     private readonly repository: IdeasSectionRepository,
     private readonly mediaService: IdeasSectionMediaService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async execute(
@@ -41,6 +45,9 @@ export class CreateIdeasSectionService {
     // A seção recém-criada carrega o autor só como `{ id }`; a releitura é o
     // que faz a resposta trazer nome e contato de quem enviou.
     const saved = await this.repository.findById(section.id);
+    await this.inbox?.notifyAdmins(
+      domainNotice(NoticeType.IDEA_PENDING, section.id, userId),
+    );
     return toIdeasSectionDto(saved ?? section, medias);
   }
 

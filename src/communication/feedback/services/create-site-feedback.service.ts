@@ -1,4 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import { SiteFeedbackEntity } from "../entity/site-feedback.entity";
 import { SiteFeedbackRepository } from "../repository/site-feedback.repository";
 import { CreateSiteFeedbackDto } from "../dto/create-site-feedback.dto";
@@ -13,12 +16,19 @@ export class CreateSiteFeedbackService {
     private readonly siteFeedbackRepo: SiteFeedbackRepository,
     private readonly notificationService: NotificationService,
     private readonly getUsersService: GetUsersService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
-  async execute(dto: CreateSiteFeedbackDto): Promise<SiteFeedbackEntity> {
+  async execute(
+    dto: CreateSiteFeedbackDto,
+    actorId?: string | null,
+  ): Promise<SiteFeedbackEntity> {
     const feedback = this.siteFeedbackRepo.create(dto);
     const saved = await this.siteFeedbackRepo.save(feedback);
 
+    await this.inbox?.notifyAdmins(
+      domainNotice(NoticeType.FEEDBACK_RECEIVED, saved.id, actorId),
+    );
     void this.notifyAdmins(saved);
 
     return saved;

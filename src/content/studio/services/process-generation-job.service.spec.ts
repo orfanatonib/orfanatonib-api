@@ -50,8 +50,10 @@ function setup(gatewayDirective?: string, attempts = 1, quota?: number) {
     currentVersionIdOf: jest.fn().mockResolvedValue("ver-9"),
   };
   const images = { process: jest.fn().mockResolvedValue({}) };
+  const generationFinished = jest.fn();
   const requestImages = { execute: jest.fn().mockResolvedValue({}) };
   return {
+    generationFinished,
     packages,
     gateway,
     images,
@@ -62,7 +64,7 @@ function setup(gatewayDirective?: string, attempts = 1, quota?: number) {
       gateway,
       images as never,
       requestImages as never,
-      { generationFinished: jest.fn() } as never,
+      { generationFinished } as never,
     ),
   };
 }
@@ -186,7 +188,7 @@ describe("ProcessGenerationJobService (provedor simulado)", () => {
   });
 
   it("visuais da lição: grava as escolhas na versão e enfileira o job de imagens depois do plano", async () => {
-    const { service, packages, requestImages } = setup();
+    const { service, packages, requestImages, generationFinished } = setup();
     const cfg = {
       quantity: 4,
       format: "CUTOUT_KIT",
@@ -200,6 +202,7 @@ describe("ProcessGenerationJobService (provedor simulado)", () => {
     });
     await service.handle({ jobId: "job-1" });
     const saved = packages.saveStageContent.mock.calls[0][0];
+    expect(generationFinished).not.toHaveBeenCalled();
     expect(saved.structuredContent.visualConfig).toEqual(cfg);
     expect(saved.structuredContent.items).toHaveLength(4);
     expect(requestImages.execute).toHaveBeenCalledWith(

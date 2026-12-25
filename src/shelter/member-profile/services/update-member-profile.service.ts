@@ -1,4 +1,8 @@
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
 import {
+  Optional,
   ForbiddenException,
   Injectable,
   forwardRef,
@@ -27,6 +31,7 @@ export class UpdateMemberProfileService {
     @Inject(forwardRef(() => UpdateTeamService))
     private readonly updateTeamService: UpdateTeamService,
     private readonly notificationService: NotificationService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   private async getCtx(req: Request): Promise<AccessCtx> {
@@ -94,6 +99,20 @@ export class UpdateMemberProfileService {
 
     const updated = await this.getMemberProfilesService.findOne(memberId, req);
     // Só avisa quando a equipe mudou de fato (repetir o pedido não reenvia o e-mail).
+    if (changed)
+      await this.inbox?.notifyUser(
+        updated.user?.id,
+        domainNotice(
+          NoticeType.TEAM_ASSIGNMENT_CHANGED,
+          memberId,
+          ctx.userId,
+          [
+            memberId,
+            updated.shelter?.team?.id ?? dto.shelterId,
+            updated.updatedAt?.toISOString(),
+          ].join(":"),
+        ),
+      );
     if (changed) await this.notifyTeamAssignment(updated);
     return updated;
   }

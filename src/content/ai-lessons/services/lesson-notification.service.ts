@@ -47,8 +47,7 @@ export class LessonNotificationService {
   ): Promise<void> {
     const type = ACTION_NOTICE_TYPES[action];
     if (!type) return;
-    // Sem id estável do evento, a chave leva o instante: cada ação executada é um evento distinto.
-    const event = details.versionId ?? details.commentId ?? Date.now();
+    const event = details.versionId ?? details.commentId ?? actorId ?? "-";
     await this.send(lessonId, type, actorId, details.stage ?? null, [
       action,
       lessonId,
@@ -75,7 +74,7 @@ export class LessonNotificationService {
         failed ? "GENERATION_FAILED" : "GENERATION_COMPLETED",
         lessonId,
         stage,
-        String(Date.now()),
+        String(actorId ?? "-"),
       ],
     );
   }
@@ -97,7 +96,7 @@ export class LessonNotificationService {
         label: lesson?.theme ?? "",
         targetStage: stage,
         actorId: actorId ?? null,
-        dedupeKey: `lesson:${type}:${keyParts.join(":")}`,
+        dedupeKey: `lesson:${type}:${keyParts.join(":")}:${lesson?.updatedAt?.toISOString() ?? "-"}`,
       });
     } catch (error: unknown) {
       this.logger.warn(

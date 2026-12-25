@@ -1,4 +1,8 @@
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
 import {
+  Optional,
   ConflictException,
   Injectable,
   Logger,
@@ -23,6 +27,7 @@ export class RejectImageSectionService {
     private readonly sectionRepository: ImageSectionRepository,
     private readonly mediaItemProcessor: MediaItemProcessor,
     private readonly notifications: NotificationService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /**
@@ -61,6 +66,11 @@ export class RejectImageSectionService {
       [section.id],
       MediaTargetType.ImagesPage,
     );
+    if (!alreadyRejected)
+      await this.inbox?.notifyUser(
+        section.author?.id,
+        domainNotice(NoticeType.FEED_PHOTO_REJECTED, section.id, reviewerId),
+      );
     if (!alreadyRejected) void this.notifyAuthor(section.id);
     return ImageSectionResponseDto.fromEntity(section, media);
   }

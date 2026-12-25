@@ -1,4 +1,8 @@
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
 import {
+  Optional,
   Injectable,
   Logger,
   NotFoundException,
@@ -19,6 +23,7 @@ export class CreateVisitReportService {
   constructor(
     private readonly visitReportRepo: VisitReportRepository,
     private readonly scheduleRepo: ShelterScheduleRepository,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async execute(
@@ -82,6 +87,13 @@ export class CreateVisitReportService {
     }
 
     this.logger.log(`Visit report created with ID ${visitReport.id}`);
+    await this.inbox?.notifyAdmins(
+      domainNotice(
+        NoticeType.VISIT_REPORT_SUBMITTED,
+        visitReport.id,
+        actor.userId,
+      ),
+    );
     return visitReport;
   }
 }

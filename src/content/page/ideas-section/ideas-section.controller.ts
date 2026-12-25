@@ -106,9 +106,16 @@ export class IdeasSectionController {
     @Param("pageId", new ParseUUIDPipe()) pageId: string,
     @UploadedFiles() files: Express.Multer.File[],
     @Body(IDEAS_SECTION_PAYLOAD_FIELD) raw: string,
+    @Req() request?: AuthenticatedRequest,
   ): Promise<IdeasSectionResponseDto> {
     const dto = parseIdeasSectionPayload(raw, UpdateIdeasSectionDto);
-    return this.attachService.execute(id, pageId, dto, toFilesDict(files));
+    return this.attachService.execute(
+      id,
+      pageId,
+      dto,
+      toFilesDict(files),
+      request?.user?.userId,
+    );
   }
 
   @FeatureFlag(FeatureFlagKeys.IDEA_MODERATION)

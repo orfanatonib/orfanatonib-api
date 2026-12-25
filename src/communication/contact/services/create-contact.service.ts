@@ -1,4 +1,8 @@
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
 import {
+  Optional,
   Injectable,
   Logger,
   InternalServerErrorException,
@@ -23,6 +27,7 @@ export class CreateContactService {
     private readonly contactRepo: ContactRepository,
     private readonly notificationService: NotificationService,
     private readonly getUsersService: GetUsersService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async execute(data: Partial<ContactEntity>): Promise<ContactEntity> {
@@ -45,6 +50,9 @@ export class CreateContactService {
 
   private async handleNotifications(contact: ContactEntity): Promise<void> {
     try {
+      await this.inbox?.notifyAdmins(
+        domainNotice(NoticeType.CONTACT_RECEIVED, contact.id),
+      );
       const adminEmails = await this.getUsersService.findAdminEmails();
 
       if (adminEmails.length > 0) {

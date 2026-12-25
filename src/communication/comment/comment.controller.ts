@@ -1,4 +1,6 @@
+import type { AuthenticatedRequest } from "src/core/auth/auth.types";
 import {
+  Req,
   Controller,
   Get,
   Post,
@@ -46,9 +48,15 @@ export class CommentController {
   @Post()
   @UseGuards(JwtAuthGuard)
   @UsePipes(new ValidationPipe({ whitelist: true }))
-  async create(@Body() dto: CreateCommentDto): Promise<CommentResponseDto> {
+  async create(
+    @Body() dto: CreateCommentDto,
+    @Req() request?: AuthenticatedRequest,
+  ): Promise<CommentResponseDto> {
     this.logger.log("Creating new comment");
-    const created = await this.createCommentService.execute(dto);
+    const created = await this.createCommentService.execute(
+      dto,
+      request?.user?.userId,
+    );
     this.logger.log(`Comment created successfully: ${created.id}`);
     return plainToInstance(CommentResponseDto, created);
   }

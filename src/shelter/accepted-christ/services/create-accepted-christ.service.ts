@@ -1,4 +1,7 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, NotFoundException } from "@nestjs/common";
 import { AcceptedChristRepository } from "../repositories/accepted-christ.repository";
 import { CreateAcceptedChristDto } from "../dto/create-accepted-christ.dto";
 import { AcceptedChristResponseDto } from "../dto/accepted-christ-response.dto";
@@ -10,6 +13,7 @@ export class CreateAcceptedChristService {
   constructor(
     private readonly acceptedChristRepository: AcceptedChristRepository,
     private readonly access: PagelaAccessService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /**
@@ -21,7 +25,15 @@ export class CreateAcceptedChristService {
     dto: CreateAcceptedChristDto,
   ): Promise<AcceptedChristResponseDto> {
     await this.access.assertCanAccessSheltered(dto.shelteredId, actor);
-    return this.create(dto);
+    const saved = await this.create(dto);
+    await this.inbox?.notifyAdmins(
+      domainNotice(
+        NoticeType.ACCEPTED_CHRIST_REGISTERED,
+        saved.id,
+        actor.userId,
+      ),
+    );
+    return saved;
   }
 
   async create(

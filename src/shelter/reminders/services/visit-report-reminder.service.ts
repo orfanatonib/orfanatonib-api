@@ -1,4 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import { NotificationService } from "src/communication/notification/services/notification.service";
 import { PendingWorkRepository } from "../repositories/pending-work.repository";
 import {
@@ -19,6 +22,7 @@ export class VisitReportReminderService {
   constructor(
     private readonly pendingWork: PendingWorkRepository,
     private readonly notificationService: NotificationService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /** Cobra o relatório de cada visita passada que ainda não tem um. */
@@ -36,6 +40,10 @@ export class VisitReportReminderService {
 
       for (const leader of leaders) {
         try {
+          await this.inbox?.notifyUser(
+            leader.userId,
+            domainNotice(NoticeType.VISIT_REPORT_REMINDER, visit.scheduleId),
+          );
           await this.notificationService.sendVisitReportReminder(
             leader.email,
             {

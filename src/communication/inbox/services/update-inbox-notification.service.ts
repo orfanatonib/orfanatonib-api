@@ -35,4 +35,27 @@ export class UpdateInboxNotificationService {
       ),
     };
   }
+  async markUnread(id: string, recipientId: string) {
+    await this.notifications.setStatus(recipientId, [id], false);
+    const item = await this.notifications.findOneFor(id, recipientId);
+    if (!item) throw new ResourceNotFoundException(INBOX_NOT_FOUND_MESSAGE);
+    return InboxNotificationResponseDto.fromEntity(item);
+  }
+  async bulkStatus(
+    recipientId: string,
+    ids: string[],
+    read: boolean,
+  ): Promise<InboxReadAllResponseDto> {
+    const updatedCount = await this.notifications.setStatus(
+      recipientId,
+      ids,
+      read,
+    );
+    return {
+      updatedCount,
+      summary: InboxSummaryResponseDto.fromData(
+        await this.notifications.summarize(recipientId),
+      ),
+    };
+  }
 }

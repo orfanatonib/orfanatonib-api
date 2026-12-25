@@ -14,6 +14,7 @@ const NO_MEDIA_OWNERS: ReadonlySet<string> = new Set([
   "communication/comment/services/delete-comment.service.ts",
   "communication/contact/services/delete-contact.service.ts",
   "communication/feedback/services/delete-site-feedback.service.ts",
+  "communication/inbox/services/delete-inbox-notification.service.ts",
   "content/informative/services/delete-informative.service.ts",
   "content/page/feed-celebration/services/delete-celebration.service.ts", // celebração é um clique, sem arquivo
   "content/page/feed-photo-comment/services/delete-feed-comment.service.ts", // comentário é só texto

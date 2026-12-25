@@ -34,6 +34,7 @@ export class CreateEventService {
   async create(
     dto: CreateEventDto,
     file?: Express.Multer.File,
+    actorId?: string | null,
   ): Promise<EventEntity> {
     this.logger.log("Creating new event");
 
@@ -88,7 +89,7 @@ export class CreateEventService {
     }
 
     this.eventNotificationHelper
-      .notifyEventCreated(event)
+      .notifyEventCreated(event, actorId)
       .catch((error: unknown) => {
         this.logger.error(
           `Failed to send event creation notification: ${error instanceof Error ? error.message : String(error)}`,

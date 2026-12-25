@@ -35,6 +35,7 @@ export class UpdateEventService {
     id: string,
     dto: UpdateEventDto,
     file?: Express.Multer.File,
+    actorId?: string | null,
   ): Promise<EventEntity> {
     const originalEvent = await this.eventRepo.findById(id);
     if (!originalEvent) throw new NotFoundException("Event not found");
@@ -69,7 +70,7 @@ export class UpdateEventService {
     if (!updated) throw new NotFoundException("Event not found");
 
     this.eventNotificationHelper
-      .notifyEventUpdated(originalEventSnapshot, updated)
+      .notifyEventUpdated(originalEventSnapshot, updated, actorId)
       .catch((error: unknown) => {
         this.logger.error(
           `Failed to send event update notification: ${error instanceof Error ? error.message : String(error)}`,

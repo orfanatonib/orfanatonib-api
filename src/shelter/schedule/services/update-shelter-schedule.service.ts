@@ -57,12 +57,13 @@ export class UpdateShelterScheduleService {
         this.getTeamsService,
       );
     }
-    return this.execute(id, dto);
+    return this.execute(id, dto, actor.userId);
   }
 
   async execute(
     id: string,
     dto: UpdateShelterScheduleDto,
+    actorId?: string | null,
   ): Promise<ShelterScheduleEntity> {
     this.logger.log(`Updating shelter schedule ${id}`);
 
@@ -130,6 +131,7 @@ export class UpdateShelterScheduleService {
       newObservation,
       newMeetingRoom,
       team,
+      actorId,
     );
 
     const updated = await this.scheduleRepo.findById(id);

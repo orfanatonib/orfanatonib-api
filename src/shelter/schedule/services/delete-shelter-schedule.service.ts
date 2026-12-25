@@ -30,10 +30,10 @@ export class DeleteShelterScheduleService {
       schedule.team.shelter.id,
       this.getTeamsService,
     );
-    return this.execute(id);
+    return this.execute(id, actor.userId);
   }
 
-  async execute(id: string): Promise<void> {
+  async execute(id: string, actorId?: string | null): Promise<void> {
     this.logger.log(`Deleting shelter schedule ${id}`);
 
     const schedule = await this.scheduleRepo.findById(id);
@@ -42,7 +42,7 @@ export class DeleteShelterScheduleService {
     }
 
     await this.scheduleRepo.removeWithEvents(id, (manager) =>
-      this.deleteEventService.removeForSchedule(id, manager),
+      this.deleteEventService.removeForSchedule(id, manager, actorId),
     );
     this.logger.log(`Shelter schedule ${id} deleted successfully`);
   }

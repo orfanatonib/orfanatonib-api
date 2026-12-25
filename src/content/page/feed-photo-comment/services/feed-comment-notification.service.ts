@@ -1,4 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import { NotificationService } from "src/communication/notification/services/notification.service";
 import { toSectionAuthorDto } from "src/content/page/image-section/utils";
 import { GetImageSectionService } from "src/content/page/image-section/services/get-image-section.service";
@@ -22,11 +25,19 @@ export class FeedCommentNotificationService {
     private readonly notifications: NotificationService,
     private readonly users: GetUsersService,
     private readonly sections: GetImageSectionService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /** Comentário pendente: avisa a coordenação (sem o texto do comentário). */
   async notifyPending(comment: ImageSectionCommentEntity): Promise<void> {
     try {
+      await this.inbox?.notifyAdmins(
+        domainNotice(
+          NoticeType.FEED_COMMENT_PENDING,
+          comment.id,
+          comment.authorId,
+        ),
+      );
       const adminEmails = await this.users.findAdminEmails();
       if (adminEmails.length === 0) return;
       await this.notifications.sendFeedCommentPendingNotification(
@@ -45,6 +56,15 @@ export class FeedCommentNotificationService {
 
   /** Aprovado: avisa o autor. */
   async notifyApproved(comment: ImageSectionCommentEntity): Promise<void> {
+    await this.inbox?.notifyUser(
+      comment.authorId,
+      domainNotice(
+        NoticeType.FEED_COMMENT_APPROVED,
+        comment.sectionId,
+        comment.moderatedById,
+        comment.id,
+      ),
+    );
     try {
       const author = comment.author;
       if (!author?.email) return;
@@ -63,6 +83,15 @@ export class FeedCommentNotificationService {
 
   /** Reprovado: avisa o autor, com o motivo. */
   async notifyRejected(comment: ImageSectionCommentEntity): Promise<void> {
+    await this.inbox?.notifyUser(
+      comment.authorId,
+      domainNotice(
+        NoticeType.FEED_COMMENT_REJECTED,
+        comment.sectionId,
+        comment.moderatedById,
+        comment.id,
+      ),
+    );
     try {
       const author = comment.author;
       if (!author?.email || !comment.moderationReason) return;

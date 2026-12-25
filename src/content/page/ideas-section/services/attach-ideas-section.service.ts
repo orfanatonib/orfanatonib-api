@@ -1,4 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable } from "@nestjs/common";
 import {
   ResourceConflictException,
   ResourceNotFoundException,
@@ -21,6 +24,7 @@ export class AttachIdeasSectionService {
   constructor(
     private readonly repository: IdeasSectionRepository,
     private readonly mediaService: IdeasSectionMediaService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async execute(
@@ -28,6 +32,7 @@ export class AttachIdeasSectionService {
     pageId: string,
     dto: UpdateIdeasSectionDto,
     files: UploadedFilesDict,
+    actorId?: string | null,
   ): Promise<IdeasSectionResponseDto> {
     const section = await this.repository.findById(sectionId);
     if (!section) {
@@ -66,6 +71,10 @@ export class AttachIdeasSectionService {
         sectionId,
         dto.medias ?? [],
         files,
+      );
+      await this.inbox?.notifyUser(
+        section.user?.id,
+        domainNotice(NoticeType.IDEA_APPROVED, pageId, actorId, sectionId),
       );
       return toIdeasSectionDto(attached, medias);
     } catch (error: unknown) {

@@ -94,12 +94,12 @@ describe("DeleteShelterScheduleService.execute", () => {
   it("usa o gerenciador da transação da agenda para apagar os eventos", async () => {
     const { svc, scheduleRepo, removeForSchedule, manager, afterCommit } =
       setup();
-    await svc.execute("sch1");
+    await svc.execute("sch1", "actor");
     expect(scheduleRepo.removeWithEvents).toHaveBeenCalledWith(
       "sch1",
       expect.any(Function),
     );
-    expect(removeForSchedule).toHaveBeenCalledWith("sch1", manager);
+    expect(removeForSchedule).toHaveBeenCalledWith("sch1", manager, "actor");
     expect(afterCommit).toHaveBeenCalledTimes(1);
   });
   it("propaga falhas sem disparar efeitos externos", async () => {

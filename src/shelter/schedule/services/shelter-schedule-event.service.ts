@@ -35,12 +35,13 @@ export class ShelterScheduleEventService {
     schedule: ShelterScheduleEntity,
     dto: CreateShelterScheduleDto,
     team: TeamEntity,
+    actorId?: string | null,
   ): Promise<void> {
     if (this.isValidDate(dto.visitDate)) {
-      await this.createVisitEvent(schedule, dto, team);
+      await this.createVisitEvent(schedule, dto, team, actorId);
     }
     if (this.isValidDate(dto.meetingDate)) {
-      await this.createMeetingEvent(schedule, dto, team);
+      await this.createMeetingEvent(schedule, dto, team, actorId);
     }
   }
 
@@ -52,6 +53,7 @@ export class ShelterScheduleEventService {
     newObservation: string | undefined,
     newMeetingRoom: string | undefined,
     team: TeamEntity,
+    actorId?: string | null,
   ): Promise<void> {
     const existingEvents = await this.eventRepo.findByScheduleId(id);
     const visitEvent = existingEvents.find(
@@ -67,6 +69,7 @@ export class ShelterScheduleEventService {
       newLessonContent,
       team,
       id,
+      actorId,
     );
 
     await this.handleMeetingEvent(
@@ -76,6 +79,7 @@ export class ShelterScheduleEventService {
       newMeetingRoom,
       team,
       id,
+      actorId,
     );
   }
 
@@ -83,19 +87,21 @@ export class ShelterScheduleEventService {
     schedule: ShelterScheduleEntity,
     dto: CreateShelterScheduleDto,
     team: TeamEntity,
+    actorId?: string | null,
   ): Promise<void> {
     const eventData = {
       ...this.buildVisitEventData(dto.visitDate!, dto.lessonContent, team),
       eventType: EventType.VISIT,
       shelterSchedule: { id: schedule.id },
     };
-    await this.createEventService.create(eventData);
+    await this.createEventService.create(eventData, undefined, actorId);
   }
 
   private async createMeetingEvent(
     schedule: ShelterScheduleEntity,
     dto: CreateShelterScheduleDto,
     team: TeamEntity,
+    actorId?: string | null,
   ): Promise<void> {
     const eventData = {
       ...this.buildMeetingEventData(
@@ -107,7 +113,7 @@ export class ShelterScheduleEventService {
       eventType: EventType.MEETING,
       shelterSchedule: { id: schedule.id },
     };
-    await this.createEventService.create(eventData);
+    await this.createEventService.create(eventData, undefined, actorId);
   }
 
   private async handleVisitEvent(
@@ -116,6 +122,7 @@ export class ShelterScheduleEventService {
     lessonContent: string | undefined,
     team: TeamEntity,
     scheduleId: string,
+    actorId?: string | null,
   ): Promise<void> {
     const hasValidDate = this.isValidDate(newDate);
 
@@ -128,7 +135,12 @@ export class ShelterScheduleEventService {
         existingEvent.title !== eventData.title;
 
       if (hasChanges) {
-        await this.updateEventService.update(existingEvent.id, eventData);
+        await this.updateEventService.update(
+          existingEvent.id,
+          eventData,
+          undefined,
+          actorId,
+        );
       }
     } else if (!existingEvent && hasValidDate) {
       const eventData = {
@@ -136,9 +148,9 @@ export class ShelterScheduleEventService {
         eventType: EventType.VISIT,
         shelterSchedule: { id: scheduleId },
       };
-      await this.createEventService.create(eventData);
+      await this.createEventService.create(eventData, undefined, actorId);
     } else if (existingEvent && !hasValidDate) {
-      await this.deleteEventService.remove(existingEvent.id);
+      await this.deleteEventService.remove(existingEvent.id, actorId);
     }
   }
 
@@ -149,6 +161,7 @@ export class ShelterScheduleEventService {
     meetingRoom: string | undefined,
     team: TeamEntity,
     scheduleId: string,
+    actorId?: string | null,
   ): Promise<void> {
     const hasValidDate = this.isValidDate(newDate);
 
@@ -166,7 +179,12 @@ export class ShelterScheduleEventService {
         existingEvent.title !== eventData.title;
 
       if (hasChanges) {
-        await this.updateEventService.update(existingEvent.id, eventData);
+        await this.updateEventService.update(
+          existingEvent.id,
+          eventData,
+          undefined,
+          actorId,
+        );
       }
     } else if (!existingEvent && hasValidDate) {
       const eventData = {
@@ -174,9 +192,9 @@ export class ShelterScheduleEventService {
         eventType: EventType.MEETING,
         shelterSchedule: { id: scheduleId },
       };
-      await this.createEventService.create(eventData);
+      await this.createEventService.create(eventData, undefined, actorId);
     } else if (existingEvent && !hasValidDate) {
-      await this.deleteEventService.remove(existingEvent.id);
+      await this.deleteEventService.remove(existingEvent.id, actorId);
     }
   }
 

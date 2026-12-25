@@ -1,4 +1,12 @@
-import { Injectable, NotFoundException, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import {
+  Optional,
+  Injectable,
+  NotFoundException,
+  Logger,
+} from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 
 import { UserRepository } from "../user.repository";
@@ -25,6 +33,7 @@ export class UpdateUserService {
     private readonly createLeaderService: CreateLeaderProfileService,
     private readonly deleteLeaderService: DeleteLeaderProfileService,
     private readonly notificationService: NotificationService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async markEmailVerified(id: string, verifiedAt: Date): Promise<void> {
@@ -121,6 +130,10 @@ export class UpdateUserService {
 
   private async notifyAccountApproved(user: UserEntity): Promise<void> {
     try {
+      await this.inbox?.notifyUser(
+        user.id,
+        domainNotice(NoticeType.ACCOUNT_APPROVED, user.id),
+      );
       await this.notificationService.sendAccountApproved(user.email, user.name);
     } catch (error: unknown) {
       const reason = error instanceof Error ? error.message : String(error);

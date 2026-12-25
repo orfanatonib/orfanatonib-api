@@ -1,4 +1,6 @@
+import type { AuthenticatedRequest } from "src/core/auth/auth.types";
 import {
+  Req,
   Controller,
   Get,
   Post,
@@ -54,9 +56,13 @@ export class SiteFeedbackController {
   @UsePipes(new ValidationPipe({ whitelist: true }))
   async create(
     @Body() dto: CreateSiteFeedbackDto,
+    @Req() request?: AuthenticatedRequest,
   ): Promise<SiteFeedbackResponseDto> {
     this.logger.log("Creating new site feedback");
-    const created = await this.createFeedbackService.execute(dto);
+    const created = await this.createFeedbackService.execute(
+      dto,
+      request?.user?.userId,
+    );
     this.logger.log(`Site feedback created successfully: ${created.id}`);
     return plainToInstance(SiteFeedbackResponseDto, created);
   }

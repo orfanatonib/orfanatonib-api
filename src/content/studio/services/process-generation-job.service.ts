@@ -62,6 +62,10 @@ interface GenerationRun {
 
 /** Quem pediu e de qual pacote é o job que esta passada processou (preenchido assim que o job é carregado). */
 interface GenerationJobRef {
+  stageId?: string;
+  audience?: string;
+  stageType?: string;
+  enqueuedFollowUpImages?: boolean;
   packageId?: string;
   requestedById?: string;
 }
@@ -133,11 +137,15 @@ export class ProcessGenerationJobService {
   ): Promise<void> {
     if (!run.ran || !ref.packageId || run.outcome.status === "retry") return;
     try {
+      if (run.outcome.status === "done" && ref.enqueuedFollowUpImages) return;
       await this.notices.generationFinished(
         ref.packageId,
         jobId,
         run.outcome.status === "failed",
         ref.requestedById,
+        ref.stageId,
+        ref.audience,
+        ref.stageType,
       );
     } catch (error: unknown) {
       this.logger.warn(
@@ -157,6 +165,7 @@ export class ProcessGenerationJobService {
     );
     if (!job)
       return { outcome: { status: "done" }, ran: false, errorCode: null };
+    ref.stageId = job.stageId;
     ref.packageId = job.packageId;
     ref.requestedById = job.requestedById;
 
@@ -190,6 +199,8 @@ export class ProcessGenerationJobService {
           AiProviderErrorKind.SCHEMA,
           "context_not_found",
         );
+      ref.audience = context.audience;
+      ref.stageType = context.stageType;
       where = `${where} tipo=${context.stageType} publico=${context.audience}`;
 
       // Prompt e esquema por etapa E por público (bebê, criança, adolescente, adulto).
@@ -255,7 +266,11 @@ export class ProcessGenerationJobService {
           `tokens=${result.usage?.inputTokens ?? "?"}/${result.usage?.outputTokens ?? "?"}/${result.usage?.totalTokens ?? "?"} ` +
           `duracaoMs=${result.durationMs}`,
       );
-      await this.enqueueImages(job, context, where);
+      ref.enqueuedFollowUpImages = await this.enqueueImages(
+        job,
+        context,
+        where,
+      );
       return { outcome: { status: "done" }, ran: true, errorCode: null };
     } catch (error: unknown) {
       return this.onFailure(job.jobId, job.attempts, error, where);
@@ -284,7 +299,7 @@ export class ProcessGenerationJobService {
     job: StartedGenerationJob,
     context: StageGenerationContext,
     where: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     // Visuais da lição (com as escolhas do admin) e cartões do versículo geram imagens depois do plano.
     const lessonVisuals =
       context.stageType === ContentStageType.LESSON_VISUALS &&
@@ -293,10 +308,10 @@ export class ProcessGenerationJobService {
       context.stageType === ContentStageType.VERSE_VISUALS ||
       context.stageType === ContentStageType.VERSE_FIXATION ||
       context.stageType === ContentStageType.STANDARD_GAME;
-    if (!lessonVisuals && !imageStage) return;
+    if (!lessonVisuals && !imageStage) return false;
     try {
       const versionId = await this.generations.currentVersionIdOf(job.stageId);
-      if (!versionId) return;
+      if (!versionId) return false;
       await this.requestImages.execute({
         packageId: job.packageId,
         stageId: job.stageId,
@@ -305,10 +320,12 @@ export class ProcessGenerationJobService {
         idempotencyKey: `img-${job.jobId}`,
         skipCapacityCheck: true,
       });
+      return true;
     } catch (error: unknown) {
       this.logger.error(
         `Não foi possível enfileirar as imagens ${where}: ${error instanceof Error ? error.name : "erro"}`,
       );
+      return false;
     }
   }
 

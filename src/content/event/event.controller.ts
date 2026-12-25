@@ -1,3 +1,4 @@
+import type { AuthenticatedRequest } from "src/core/auth/auth.types";
 import {
   Controller,
   Get,
@@ -68,6 +69,7 @@ export class EventController {
   async create(
     @UploadedFile() file: Express.Multer.File,
     @Body("eventData") eventDataRaw: string,
+    @Req() request?: AuthenticatedRequest,
   ): Promise<EventResponseDto> {
     try {
       const parsed = parseEventData(eventDataRaw);
@@ -78,7 +80,11 @@ export class EventController {
       });
 
       this.logger.log("Creating new event");
-      const result = await this.createService.create(dto, file);
+      const result = await this.createService.create(
+        dto,
+        file,
+        request?.user?.userId,
+      );
       this.logger.log(`Event created successfully: ${result.id}`);
       return EventResponseDto.fromEntity(result);
     } catch (error) {
@@ -131,6 +137,7 @@ export class EventController {
     @Param("id") id: string,
     @UploadedFile() file: Express.Multer.File,
     @Body("eventData") eventDataRaw: string,
+    @Req() request?: AuthenticatedRequest,
   ): Promise<EventResponseDto> {
     try {
       const parsed = parseEventData(eventDataRaw);
@@ -141,7 +148,12 @@ export class EventController {
       });
 
       this.logger.log(`Updating event ID=${id}`);
-      const result = await this.updateService.update(id, dto, file);
+      const result = await this.updateService.update(
+        id,
+        dto,
+        file,
+        request?.user?.userId,
+      );
       this.logger.log(`Event updated successfully: ${result.id}`);
       return EventResponseDto.fromEntity(result);
     } catch (error) {
@@ -163,9 +175,12 @@ export class EventController {
   @UseGuards(JwtAuthGuard, AdminRoleGuard)
   @Delete(":id")
   @HttpCode(204)
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(
+    @Param("id") id: string,
+    @Req() request?: AuthenticatedRequest,
+  ): Promise<void> {
     this.logger.log(`Deleting event ID=${id}`);
-    await this.deleteService.remove(id);
+    await this.deleteService.remove(id, request?.user?.userId);
     this.logger.log(`Event deleted successfully: ID=${id}`);
   }
 }

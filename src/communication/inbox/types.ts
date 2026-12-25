@@ -45,6 +45,9 @@ export interface InboxSummaryData {
 export interface InboxPageQuery {
   readonly page: number;
   readonly limit: number;
+  readonly source?: InboxNotificationSource;
+  readonly search?: string;
+  readonly readOnly?: boolean;
   readonly unreadOnly: boolean;
   readonly type?: InboxNotificationType;
 }

@@ -120,13 +120,20 @@ describe("IdeasSectionController", () => {
   });
 
   it("attach repassa também a página", async () => {
-    await controller.attach("section-id", "page-id", [], payload);
+    await controller.attach(
+      "section-id",
+      "page-id",
+      [],
+      payload,
+      requestOf("actor"),
+    );
 
     expect(attachService.execute).toHaveBeenCalledWith(
       "section-id",
       "page-id",
       expect.objectContaining({ title: "Ideia" }),
       {},
+      "actor",
     );
   });
 

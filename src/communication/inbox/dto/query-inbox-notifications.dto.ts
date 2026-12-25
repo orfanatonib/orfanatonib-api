@@ -1,5 +1,14 @@
-import { Type } from "class-transformer";
-import { IsEnum, IsInt, IsOptional, Max, Min } from "class-validator";
+import { InboxNotificationSource } from "../enums/inbox-notification-source.enum";
+import { Transform, Type } from "class-transformer";
+import {
+  IsString,
+  MaxLength,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  Max,
+  Min,
+} from "class-validator";
 
 import {
   INBOX_DEFAULT_LIMIT,
@@ -24,10 +33,21 @@ export class QueryInboxNotificationsDto {
   limit: number = INBOX_DEFAULT_LIMIT;
 
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string"
+      ? value.toLowerCase() === "read"
+        ? InboxNotificationStatusFilter.READ
+        : value.toLowerCase()
+      : value,
+  )
   @IsEnum(InboxNotificationStatusFilter)
   status: InboxNotificationStatusFilter = InboxNotificationStatusFilter.ALL;
 
   @IsOptional()
   @IsEnum(InboxNotificationType)
   type?: InboxNotificationType;
+  @IsOptional()
+  @IsEnum(InboxNotificationSource)
+  source?: InboxNotificationSource;
+  @IsOptional() @IsString() @MaxLength(100) search?: string;
 }

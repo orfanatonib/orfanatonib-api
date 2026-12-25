@@ -41,10 +41,13 @@ export class CreateShelterScheduleService {
       team.shelter.id,
       this.getTeamsService,
     );
-    return this.execute(dto);
+    return this.execute(dto, actor.userId);
   }
 
-  async execute(dto: CreateShelterScheduleDto): Promise<ShelterScheduleEntity> {
+  async execute(
+    dto: CreateShelterScheduleDto,
+    actorId?: string | null,
+  ): Promise<ShelterScheduleEntity> {
     this.logger.log(`Creating shelter schedule for team ${dto.teamId}`);
 
     const team = await this.getTeamsService.findOneEntity(dto.teamId);
@@ -72,7 +75,12 @@ export class CreateShelterScheduleService {
       team: { id: dto.teamId },
     });
 
-    await this.scheduleEventService.syncEventsForCreate(schedule, dto, team);
+    await this.scheduleEventService.syncEventsForCreate(
+      schedule,
+      dto,
+      team,
+      actorId,
+    );
 
     this.logger.log(`Shelter schedule created with ID ${schedule.id}`);
 

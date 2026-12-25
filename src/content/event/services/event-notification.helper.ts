@@ -1,4 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { InboxNoticeInput } from "src/communication/inbox/types";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import { NotificationService } from "src/communication/notification/services/notification.service";
 import { UserRepository } from "../../../core/user/user.repository";
 import { UserRole } from "../../../core/auth/auth.types";
@@ -20,9 +24,13 @@ export class EventNotificationHelper {
   constructor(
     private readonly notificationService: NotificationService,
     private readonly userRepo: UserRepository,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
-  async notifyEventCreated(event: EventEntity): Promise<void> {
+  async notifyEventCreated(
+    event: EventEntity,
+    actorId?: string | null,
+  ): Promise<void> {
     this.logger.log(
       EventNotificationLogs.NOTIFICATION_STARTED(event.id, EventAction.CREATED),
     );
@@ -30,6 +38,13 @@ export class EventNotificationHelper {
     try {
       const recipientEmails = await this.getRecipientEmailsByAudience(
         event.audience,
+        domainNotice(
+          NoticeType.EVENT_CREATED,
+          event.id,
+          actorId,
+          event.id + ":" + (event.updatedAt?.toISOString() ?? ""),
+          event.title,
+        ),
       );
 
       if (recipientEmails.length === 0) {
@@ -52,7 +67,10 @@ export class EventNotificationHelper {
     }
   }
 
-  async notifyEventDeleted(event: EventEntity): Promise<void> {
+  async notifyEventDeleted(
+    event: EventEntity,
+    actorId?: string | null,
+  ): Promise<void> {
     this.logger.log(
       EventNotificationLogs.NOTIFICATION_STARTED(event.id, EventAction.DELETED),
     );
@@ -60,6 +78,13 @@ export class EventNotificationHelper {
     try {
       const recipientEmails = await this.getRecipientEmailsByAudience(
         event.audience,
+        domainNotice(
+          NoticeType.EVENT_DELETED,
+          event.id,
+          actorId,
+          event.id + ":" + (event.updatedAt?.toISOString() ?? ""),
+          event.title,
+        ),
       );
 
       if (recipientEmails.length === 0) {
@@ -85,6 +110,7 @@ export class EventNotificationHelper {
   async notifyEventUpdated(
     originalEvent: EventEntity,
     updatedEvent: EventEntity,
+    actorId?: string | null,
   ): Promise<void> {
     this.logger.log(
       EventNotificationLogs.NOTIFICATION_STARTED(
@@ -116,10 +142,19 @@ export class EventNotificationHelper {
       }
 
       if (audienceChanged) {
-        await this.handleAudienceChange(originalEvent, updatedEvent);
+        await this.handleAudienceChange(originalEvent, updatedEvent, actorId);
       } else {
         const recipientEmails = await this.getRecipientEmailsByAudience(
           updatedEvent.audience,
+          domainNotice(
+            NoticeType.EVENT_UPDATED,
+            updatedEvent.id,
+            actorId,
+            updatedEvent.id +
+              ":" +
+              (updatedEvent.updatedAt?.toISOString() ?? ""),
+            updatedEvent.title,
+          ),
         );
 
         if (recipientEmails.length > 0) {
@@ -149,7 +184,15 @@ export class EventNotificationHelper {
   private async handleAudienceChange(
     originalEvent: EventEntity,
     updatedEvent: EventEntity,
+    actorId?: string | null,
   ): Promise<void> {
+    const notice = domainNotice(
+      NoticeType.EVENT_UPDATED,
+      updatedEvent.id,
+      actorId,
+      updatedEvent.id + ":" + (updatedEvent.updatedAt?.toISOString() ?? ""),
+      updatedEvent.title,
+    );
     const oldAudience = originalEvent.audience;
     const newAudience = updatedEvent.audience;
 
@@ -162,7 +205,10 @@ export class EventNotificationHelper {
       (newAudience === EventAudience.MEMBERS ||
         newAudience === EventAudience.ALL)
     ) {
-      const memberEmails = await this.getEmailsByRoles([UserRole.MEMBER]);
+      const memberEmails = await this.getEmailsByRoles(
+        [UserRole.MEMBER],
+        notice,
+      );
       if (memberEmails.length > 0) {
         await this.sendNotification(
           updatedEvent,
@@ -174,10 +220,10 @@ export class EventNotificationHelper {
         );
       }
 
-      const leaderAdminEmails = await this.getEmailsByRoles([
-        UserRole.LEADER,
-        UserRole.ADMIN,
-      ]);
+      const leaderAdminEmails = await this.getEmailsByRoles(
+        [UserRole.LEADER, UserRole.ADMIN],
+        notice,
+      );
       if (leaderAdminEmails.length > 0) {
         await this.sendNotification(
           updatedEvent,
@@ -196,7 +242,10 @@ export class EventNotificationHelper {
         oldAudience === EventAudience.ALL) &&
       newAudience === EventAudience.LEADERS
     ) {
-      const memberEmails = await this.getEmailsByRoles([UserRole.MEMBER]);
+      const memberEmails = await this.getEmailsByRoles([UserRole.MEMBER], {
+        ...notice,
+        label: "",
+      });
       if (memberEmails.length > 0) {
         await this.sendNotification(
           updatedEvent,
@@ -208,10 +257,10 @@ export class EventNotificationHelper {
         );
       }
 
-      const leaderAdminEmails = await this.getEmailsByRoles([
-        UserRole.LEADER,
-        UserRole.ADMIN,
-      ]);
+      const leaderAdminEmails = await this.getEmailsByRoles(
+        [UserRole.LEADER, UserRole.ADMIN],
+        notice,
+      );
       if (leaderAdminEmails.length > 0) {
         await this.sendNotification(
           updatedEvent,
@@ -231,11 +280,10 @@ export class EventNotificationHelper {
       (oldAudience === EventAudience.ALL &&
         newAudience === EventAudience.MEMBERS)
     ) {
-      const allRegisteredEmails = await this.getEmailsByRoles([
-        UserRole.MEMBER,
-        UserRole.LEADER,
-        UserRole.ADMIN,
-      ]);
+      const allRegisteredEmails = await this.getEmailsByRoles(
+        [UserRole.MEMBER, UserRole.LEADER, UserRole.ADMIN],
+        notice,
+      );
       if (allRegisteredEmails.length > 0) {
         await this.sendNotification(
           updatedEvent,
@@ -250,8 +298,15 @@ export class EventNotificationHelper {
     }
   }
 
-  private async getEmailsByRoles(roles: UserRole[]): Promise<string[]> {
+  private async getEmailsByRoles(
+    roles: UserRole[],
+    notice: InboxNoticeInput,
+  ): Promise<string[]> {
     const users = await this.userRepo.findByRoles(roles);
+    await this.inbox?.notifyUsers(
+      users.filter((u) => u.active).map((u) => u.id),
+      notice,
+    );
     return users.filter((u) => u.active && u.email).map((u) => u.email);
   }
 
@@ -278,18 +333,18 @@ export class EventNotificationHelper {
 
   private async getRecipientEmailsByAudience(
     audience: EventAudience,
+    notice: InboxNoticeInput,
   ): Promise<string[]> {
     switch (audience) {
       case EventAudience.ALL:
       case EventAudience.MEMBERS:
-        return this.getEmailsByRoles([
-          UserRole.MEMBER,
-          UserRole.LEADER,
-          UserRole.ADMIN,
-        ]);
+        return this.getEmailsByRoles(
+          [UserRole.MEMBER, UserRole.LEADER, UserRole.ADMIN],
+          notice,
+        );
 
       case EventAudience.LEADERS:
-        return this.getEmailsByRoles([UserRole.LEADER, UserRole.ADMIN]);
+        return this.getEmailsByRoles([UserRole.LEADER, UserRole.ADMIN], notice);
 
       default:
         return [];

@@ -1,4 +1,8 @@
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
 import {
+  Optional,
   Injectable,
   Logger,
   BadRequestException,
@@ -28,11 +32,13 @@ export class CreateAtendenteService {
     private readonly mediaProcessor: MediaItemProcessor,
     private readonly pdfs: AtendentePdfService,
     private readonly privateUrls: PrivateMediaUrlService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async execute(
     dto: CreateAtendenteDto,
     files?: AtendenteFiles,
+    actorId?: string | null,
   ): Promise<AtendenteResponseDto> {
     const hasNoLink = !dto.attendableType && !dto.attendableId;
     if (hasNoLink && !dto.name?.trim()) {
@@ -109,6 +115,9 @@ export class CreateAtendenteService {
     }
     batch.commit();
 
+    await this.inbox?.notifyAdmins(
+      domainNotice(NoticeType.CRIMINAL_RECORD_SUBMITTED, atendente.id, actorId),
+    );
     const [pdfEstadual, pdfFederal] = await Promise.all([
       this.mediaProcessor.findMediaItemByTarget(
         atendente.id,

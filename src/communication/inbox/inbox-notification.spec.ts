@@ -151,7 +151,7 @@ describe("GetInboxNotificationService", () => {
   it("lista só os não lidos quando pedido e devolve a contagem", async () => {
     const repo = {
       findPage: jest.fn().mockResolvedValue({ items: [entity], total: 1 }),
-      summarize: jest.fn().mockResolvedValue({ unreadCount: 3 }),
+      countUnread: jest.fn().mockResolvedValue(3),
     };
     const svc = new GetInboxNotificationService(repo as never);
     const page = await svc.list("u1", {

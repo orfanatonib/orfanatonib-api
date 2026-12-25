@@ -22,6 +22,10 @@
     {
       "key": "template_key",
       "value": "password-reset"
+    },
+    {
+      "key": "notice_id",
+      "value": ""
     }
   ],
   "item": [
@@ -78,6 +82,101 @@
         },
         "description": "200 texto; 404 chave inexistente"
       }
+    },
+    {
+      "name": "Central de notificações",
+      "item": [
+        {
+          "name": "GET /summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/notifications/me/summary"
+          }
+        },
+        {
+          "name": "GET ?status=UNREAD&page=1&limit=4",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/notifications/me?status=UNREAD&page=1&limit=4"
+          }
+        },
+        {
+          "name": "GET /{{notice_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/notifications/me/{{notice_id}}"
+          }
+        },
+        {
+          "name": "PATCH /{{notice_id}}/read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/notifications/me/{{notice_id}}/read"
+          }
+        },
+        {
+          "name": "PATCH /{{notice_id}}/unread",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/notifications/me/{{notice_id}}/unread"
+          }
+        },
+        {
+          "name": "PATCH /read-all",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/notifications/me/read-all"
+          }
+        },
+        {
+          "name": "POST /bulk-status",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/notifications/me/bulk-status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ids\": [\"{{notice_id}}\"], \"read\": true}"
+            }
+          }
+        },
+        {
+          "name": "POST /bulk-delete",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/notifications/me/bulk-delete",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ids\": [\"{{notice_id}}\"]}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /{{notice_id}}",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/notifications/me/{{notice_id}}"
+          }
+        },
+        {
+          "name": "DELETE /read",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/notifications/me/read"
+          }
+        }
+      ]
     }
   ]
 }

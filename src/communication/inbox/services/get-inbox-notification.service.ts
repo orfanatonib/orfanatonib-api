@@ -26,14 +26,17 @@ export class GetInboxNotificationService {
     recipientId: string,
     query: QueryInboxNotificationsDto,
   ): Promise<InboxNotificationsPageDto> {
-    const [page, summary] = await Promise.all([
+    const [page, unreadCount] = await Promise.all([
       this.notifications.findPage(recipientId, {
         page: query.page,
         limit: query.limit,
         unreadOnly: query.status === InboxNotificationStatusFilter.UNREAD,
         type: query.type,
+        source: query.source,
+        search: query.search,
+        readOnly: query.status === InboxNotificationStatusFilter.READ,
       }),
-      this.notifications.summarize(recipientId),
+      this.notifications.countUnread(recipientId),
     ]);
     return {
       items: page.items.map((item) =>
@@ -42,7 +45,7 @@ export class GetInboxNotificationService {
       total: page.total,
       page: query.page,
       limit: query.limit,
-      unreadCount: summary.unreadCount,
+      unreadCount,
     };
   }
 

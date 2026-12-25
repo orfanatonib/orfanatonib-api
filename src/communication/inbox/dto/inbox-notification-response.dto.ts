@@ -62,7 +62,7 @@ export class InboxSummaryResponseDto {
   total: number;
   /** Chave opaca derivada do estado persistido; muda em criação, leitura e exclusão. */
   revision: string;
-  /** Até dez não lidos mais recentes, só com identidade e data. */
+  /** Compatibilidade com clientes antigos. O resumo agregado retorna uma lista vazia. */
   recentUnread: InboxRecentDto[];
 
   static fromData(data: InboxSummaryData): InboxSummaryResponseDto {

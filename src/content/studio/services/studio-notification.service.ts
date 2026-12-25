@@ -227,12 +227,23 @@ export class StudioNotificationService {
     jobId: string,
     failed: boolean,
     actorId: string | undefined,
+    stageId?: string,
+    targetAudience?: string,
+    targetStage?: string,
   ): Promise<void> {
     const type = failed
       ? InboxNotificationType.GENERATION_FAILED
       : InboxNotificationType.GENERATION_COMPLETED;
     const label = await this.packages.findThemeById(packageId);
-    await this.inbox.notifyAdmins({
+    if (stageId && (!targetAudience || !targetStage)) {
+      const graph = await this.packages.findByIdWithGraph(packageId);
+      const found = graph && findStage(graph, stageId);
+      targetAudience = found?.track.audience;
+      targetStage = found?.stage.stageType;
+    }
+    const notice = {
+      targetAudience,
+      targetStage,
       source: InboxNotificationSource.ORFANATO_STUDIO,
       type,
       targetKind: InboxNotificationTargetKind.STUDIO_PACKAGE,
@@ -240,6 +251,9 @@ export class StudioNotificationService {
       label: label ?? "",
       actorId,
       dedupeKey: `studio:${type}:${jobId}`,
-    });
+    };
+    if (failed) await this.inbox.notifyAdmins(notice, { includeActor: true });
+    else if (actorId)
+      await this.inbox.notifyUser(actorId, notice, { includeActor: true });
   }
 }

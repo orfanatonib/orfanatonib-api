@@ -9,6 +9,7 @@ import { InboxNotificationTargetKind } from "../enums/inbox-notification-target-
 import { InboxNotificationType } from "../enums/inbox-notification-type.enum";
 
 /** Aviso persistido do sininho: um por destinatário e por evento (`recipientId` + `dedupeKey` é único). */
+@Index("IDX_inbox_notification_recipient_updated", ["recipientId", "updatedAt"])
 @Entity("inbox_notifications")
 @Index("UQ_inbox_notification_recipient_dedupe", ["recipientId", "dedupeKey"], {
   unique: true,
@@ -56,6 +57,6 @@ export class InboxNotificationEntity extends BaseEntity {
   @Column({ type: "varchar", length: INBOX_DEDUPE_KEY_MAX_LENGTH })
   dedupeKey: string;
 
-  @Column({ type: "datetime", nullable: true })
+  @Column({ type: "datetime", precision: 6, nullable: true })
   readAt: Date | null;
 }

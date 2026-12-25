@@ -16,20 +16,45 @@ export class CreateInboxNotificationService {
   ) {}
 
   /**
-   * Avisa TODOS os administradores ativos. Nunca lança: o aviso é auxiliar, e uma falha aqui (banco, lista de
+   * Avisa os administradores ativos, exceto o autor por padrão. Nunca lança: o aviso é auxiliar, e uma falha aqui (banco, lista de
    * admins) não pode desfazer nem travar a operação que o originou. Devolve quantos avisos novos nasceram.
    */
-  async notifyAdmins(input: InboxNoticeInput): Promise<number> {
+  async notifyAdmins(
+    input: InboxNoticeInput,
+    options?: { includeActor?: boolean },
+  ): Promise<number> {
     try {
       const adminIds = await this.users.findAdminIds();
+      return await this.notifyUsers(adminIds, input, options);
+    } catch {
+      this.logger.error("Falha ao buscar administradores");
+      return 0;
+    }
+  }
+  notifyUser(
+    id: string | null | undefined,
+    input: InboxNoticeInput,
+    options?: { includeActor?: boolean },
+  ) {
+    return this.notifyUsers(id ? [id] : [], input, options);
+  }
+  async notifyUsers(
+    ids: readonly string[],
+    input: InboxNoticeInput,
+    options?: { includeActor?: boolean },
+  ): Promise<number> {
+    try {
       return await this.notifications.createMany(
-        buildNoticeRows(input, adminIds),
+        buildNoticeRows(
+          input,
+          ids.filter(
+            (id) =>
+              id?.trim() && (options?.includeActor || id !== input.actorId),
+          ),
+        ),
       );
-    } catch (error) {
-      this.logger.error(
-        `Falha ao criar aviso ${input.type} (${input.dedupeKey})`,
-        error instanceof Error ? error.stack : String(error),
-      );
+    } catch {
+      this.logger.error(`Falha ao criar aviso ${input.type}`);
       return 0;
     }
   }

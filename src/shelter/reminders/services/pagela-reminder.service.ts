@@ -1,4 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import { NotificationService } from "src/communication/notification/services/notification.service";
 import { PendingWorkRepository } from "../repositories/pending-work.repository";
 import {
@@ -16,6 +19,7 @@ export class PagelaReminderService {
   constructor(
     private readonly pendingWork: PendingWorkRepository,
     private readonly notificationService: NotificationService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /** Cobra o lançamento das pagelas da visita mais recente já realizada. */
@@ -50,6 +54,15 @@ export class PagelaReminderService {
       const leaders = await this.pendingWork.findTeamLeaders(group.teamId);
       for (const leader of leaders) {
         try {
+          await this.inbox?.notifyUser(
+            leader.userId,
+            domainNotice(
+              NoticeType.PAGELA_REMINDER,
+              group.shelterId,
+              null,
+              [group.shelterId, group.year, group.visit].join(":"),
+            ),
+          );
           await this.notificationService.sendPagelaReminder(
             leader.email,
             {

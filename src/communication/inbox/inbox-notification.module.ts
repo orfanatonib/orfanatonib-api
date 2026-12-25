@@ -1,4 +1,6 @@
-import { Module } from "@nestjs/common";
+import { DeleteInboxNotificationService } from "./services/delete-inbox-notification.service";
+import { InboxCleanupScheduler } from "./inbox-cleanup.scheduler";
+import { Global, Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { AuthModule } from "src/core/auth/auth.module";
@@ -13,6 +15,7 @@ import { GetInboxNotificationService } from "./services/get-inbox-notification.s
 import { UpdateInboxNotificationService } from "./services/update-inbox-notification.service";
 
 /** Sininho: caixa de entrada persistida por usuário. Quem produz eventos usa `CreateInboxNotificationService`. */
+@Global()
 @Module({
   imports: [
     TypeOrmModule.forFeature([InboxNotificationEntity]),
@@ -22,6 +25,8 @@ import { UpdateInboxNotificationService } from "./services/update-inbox-notifica
   ],
   controllers: [InboxNotificationController],
   providers: [
+    InboxCleanupScheduler,
+    DeleteInboxNotificationService,
     InboxNotificationRepository,
     CreateInboxNotificationService,
     GetInboxNotificationService,

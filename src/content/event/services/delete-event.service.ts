@@ -21,6 +21,7 @@ export class DeleteEventService {
   async removeForSchedule(
     scheduleId: string,
     manager: EntityManager,
+    actorId?: string | null,
   ): Promise<() => Promise<void>> {
     const events = await this.eventRepo.findByScheduleId(scheduleId, manager);
     const urls: string[] = [];
@@ -42,7 +43,7 @@ export class DeleteEventService {
       if (urls.length) await this.mediaStorage.deleteAfterCommit(urls);
       for (const event of events) {
         this.eventNotificationHelper
-          .notifyEventDeleted(event)
+          .notifyEventDeleted(event, actorId)
           .catch((error: unknown) => {
             this.logger.error(
               "Failed to send event deletion notification",
@@ -58,7 +59,7 @@ export class DeleteEventService {
    * foi apagado (sem referência quebrada); se o bucket falha, o objeto vai para
    * a fila de limpeza (sem órfão silencioso).
    */
-  async remove(id: string): Promise<void> {
+  async remove(id: string, actorId?: string | null): Promise<void> {
     try {
       const event = await this.eventRepo.findById(id);
       if (!event) {
@@ -77,7 +78,7 @@ export class DeleteEventService {
       this.logger.log(`Event ${id} deleted successfully`);
 
       this.eventNotificationHelper
-        .notifyEventDeleted(event)
+        .notifyEventDeleted(event, actorId)
         .catch((error: unknown) => {
           this.logger.error(
             `Failed to send event deletion notification: ${error instanceof Error ? error.message : String(error)}`,

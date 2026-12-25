@@ -1,4 +1,12 @@
-import { Injectable, Logger, BadRequestException } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import {
+  Optional,
+  Injectable,
+  Logger,
+  BadRequestException,
+} from "@nestjs/common";
 import { AwsS3Service } from "src/infrastructure/aws/services/aws-s3.service";
 import { MediaItemProcessor } from "src/shared/media/media-item-processor";
 import { UploadType } from "src/shared/media/media-item/media-item.entity";
@@ -33,6 +41,7 @@ export class CreateImageSectionService {
     private readonly notificationService: NotificationService,
     private readonly getUsersService: GetUsersService,
     private readonly mediaStorage: MediaStorageService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async createSection(
@@ -88,6 +97,9 @@ export class CreateImageSectionService {
 
     // Quando o próprio admin publica não há o que avisar (e ninguém "aguarda aprovação").
     if (options.notifyAdmins !== false) {
+      await this.inbox?.notifyAdmins(
+        domainNotice(NoticeType.FEED_PHOTO_PENDING, savedSection.id, authorId),
+      );
       void this.notifyAdmins(
         savedSection.caption,
         mediaItems,

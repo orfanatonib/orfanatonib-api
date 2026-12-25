@@ -14,22 +14,23 @@ entity "inbox_notifications" as notices {
   * id : uuid
   --
   recipientId : uuid
-  source : enum(ORFANATO_STUDIO, CLUBINHO_LESSONS)
+  source : enum
   type : enum
   title : varchar(160)
   preview : varchar(400)
-  targetKind : enum(STUDIO_PACKAGE, CLUBINHO_LESSON)
+  targetKind : enum
   targetId : uuid
   targetAudience : varchar(20)?
   targetStage : varchar(40)?
   actorId : uuid?
   dedupeKey : varchar(190)
-  readAt : datetime?
+  readAt : datetime(6)?
   createdAt : datetime
   updatedAt : datetime
   ..
   UQ (recipientId, dedupeKey)
   IDX (recipientId, readAt, createdAt)
+  IDX (recipientId, updatedAt)
 }
 
 users ||--o{ notices : "recipientId (CASCADE)"

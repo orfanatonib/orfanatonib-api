@@ -109,6 +109,7 @@ describe("UpdateShelterScheduleService", () => {
       "obs",
       "sala 1",
       TEAM,
+      undefined,
     );
   });
 
@@ -133,6 +134,7 @@ describe("UpdateShelterScheduleService", () => {
         "obs",
         "sala 1",
         TEAM,
+        undefined,
       );
     },
   );

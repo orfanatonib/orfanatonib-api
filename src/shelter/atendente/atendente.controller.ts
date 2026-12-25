@@ -1,4 +1,6 @@
+import type { AuthenticatedRequest } from "src/core/auth/auth.types";
 import {
+  Req,
   Controller,
   Get,
   Post,
@@ -80,6 +82,7 @@ export class AtendenteController {
       federal?: Express.Multer.File[];
     },
     @Body("atendenteData") atendenteDataRaw?: string,
+    @Req() request?: AuthenticatedRequest,
   ): Promise<AtendenteResponseDto> {
     try {
       if (!atendenteDataRaw) {
@@ -97,7 +100,11 @@ export class AtendenteController {
       }
       const files = toAtendenteFiles(uploadedFiles ?? {});
       this.logger.log("Creating new antecedente criminal");
-      const result = await this.createService.execute(dto, files);
+      const result = await this.createService.execute(
+        dto,
+        files,
+        request?.user?.userId,
+      );
       this.logger.log(
         `Antecedente criminal created successfully: ${result.id}`,
       );

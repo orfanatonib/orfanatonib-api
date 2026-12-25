@@ -1,4 +1,6 @@
+import type { AuthenticatedRequest } from "src/core/auth/auth.types";
 import {
+  Req,
   Controller,
   Get,
   Post,
@@ -59,6 +61,7 @@ export class IntegrationController {
   async create(
     @UploadedFiles() uploadedFiles: Express.Multer.File[],
     @Body("integrationData") integrationDataRaw?: string,
+    @Req() request?: AuthenticatedRequest,
   ): Promise<IntegrationResponseDto> {
     try {
       if (!integrationDataRaw) {
@@ -95,7 +98,11 @@ export class IntegrationController {
       }
 
       this.logger.log(`Creating new integration: ${dto.name}`);
-      const result = await this.createService.execute(dto, files);
+      const result = await this.createService.execute(
+        dto,
+        files,
+        request?.user?.userId,
+      );
       this.logger.log(`Integration created successfully: ${result.id}`);
       return result;
     } catch (error) {

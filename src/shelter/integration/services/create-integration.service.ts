@@ -1,4 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
+import { Optional, Injectable, Logger } from "@nestjs/common";
 import { IntegrationRepository } from "../integration.repository";
 import { CreateIntegrationDto } from "../dto/create-integration.dto";
 import { IntegrationResponseDto } from "../dto/integration-response.dto";
@@ -20,11 +23,13 @@ export class CreateIntegrationService {
     private readonly repository: IntegrationRepository,
     private readonly mediaProcessor: MediaItemProcessor,
     private readonly mediaStorage: MediaStorageService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   async execute(
     dto: CreateIntegrationDto,
     files?: Express.Multer.File[],
+    actorId?: string | null,
   ): Promise<IntegrationResponseDto> {
     const integration = await this.repository.create({
       name: dto.name,
@@ -124,6 +129,9 @@ export class CreateIntegrationService {
     }
     batch.commit();
 
+    await this.inbox?.notifyAdmins(
+      domainNotice(NoticeType.INTEGRATION_CREATED, integration.id, actorId),
+    );
     return IntegrationResponseDto.fromEntity(integration, media);
   }
 

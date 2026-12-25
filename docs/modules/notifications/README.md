@@ -222,3 +222,24 @@ npx playwright test --config=playwright.live.config.ts e2e/live/notifications/em
 - Não há tela de administração do outbox; a consulta é por SQL.
 - `POST /auth/forgot-password` ainda revela quais e-mails existem (ver o README
   do módulo auth).
+
+## Central de notificações
+
+A caixa persistida é independente da entrega de e-mails. A flag `notification_center` libera a leitura e a gestão para administradores, líderes e membros autenticados. O servidor usa o destinatário da sessão. Um ID alheio recebe 404 nas operações individuais e é ignorado em lotes.
+
+| Método | Caminho sob `/notifications/me` | Resultado |
+| --- | --- | --- |
+| GET | `/summary` | Total, não lidas e revisão para polling. O campo legado `recentUnread` é uma lista vazia. |
+| GET | raiz | Página de avisos, do mais recente ao mais antigo. |
+| GET | `/:id` | Detalhe de um aviso próprio. |
+| PATCH | `/:id/read`, `/:id/unread` | Aviso atualizado. Repetir a leitura preserva a primeira data. |
+| PATCH | `/read-all` | Marca toda a caixa como lida. |
+| POST | `/bulk-status` | Recebe `ids` e o booleano `read`. |
+| POST | `/bulk-delete` | Exclui os avisos indicados em `ids`. |
+| DELETE | `/:id`, `/read` | Exclui um aviso ou todas as lidas. |
+
+A lista aceita `page` a partir de 1, `limit` de 1 a 50, `status` (ALL, READ ou UNREAD, sem diferenciar maiúsculas), `source`, `type` e `search` de até 100 caracteres. A busca trata % e _ literalmente. Lotes aceitam 1 a 100 UUIDs v4. Um corpo inválido recebe 400. Ações coletivas retornam `summary` e `updatedCount` ou `deletedCount`.
+
+O serviço de criação exclui o autor por padrão. A geração do Estúdio avisa o solicitante ao concluir e todos os administradores ativos se falhar. Ações manuais, moderação, cadastros, agenda e lembretes usam uma chave de evento por destinatário. O agendador diário das 03h30 remove lidas há mais de 90 dias e não lidas criadas há mais de 180 dias.
+
+Aplique a migration ExpandInbox antes de iniciar produtores novos. Antes de reverter, verifique a presença de valores novos nos três enums, pois o esquema anterior não os aceita.

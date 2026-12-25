@@ -1,4 +1,8 @@
+import { CreateInboxNotificationService } from "src/communication/inbox/services/create-inbox-notification.service";
+import { InboxNotificationType as NoticeType } from "src/communication/inbox/enums/inbox-notification-type.enum";
+import { domainNotice } from "src/communication/inbox/utils/domain-notice";
 import {
+  Optional,
   Injectable,
   Logger,
   BadRequestException,
@@ -39,6 +43,7 @@ export class UpdateImageSectionService {
     private readonly mediaItemProcessor: MediaItemProcessor,
     private readonly pageRepo: ImagePageRepository,
     private readonly mediaStorage: MediaStorageService,
+    @Optional() private readonly inbox?: CreateInboxNotificationService,
   ) {}
 
   /**
@@ -60,7 +65,7 @@ export class UpdateImageSectionService {
     validateShelterPostMedia(dto.mediaItems, filesDict, existingForValidation);
 
     const log = new MediaChangeLog();
-    let result: ImageSectionResponseDto;
+    let result: Awaited<ReturnType<UpdateImageSectionService["applyUpdate"]>>;
     try {
       result = await this.transactions.run((tx) =>
         this.applyUpdate(tx, id, dto, filesDict, reviewerId, log),
@@ -73,7 +78,12 @@ export class UpdateImageSectionService {
     }
 
     await this.mediaStorage.deleteAfterCommit(log.obsoleteUrls);
-    return result;
+    if (result.approvedAuthorId)
+      await this.inbox?.notifyUser(
+        result.approvedAuthorId,
+        domainNotice(NoticeType.FEED_PHOTO_APPROVED, id, reviewerId),
+      );
+    return result.response;
   }
 
   private async applyUpdate(
@@ -83,7 +93,7 @@ export class UpdateImageSectionService {
     filesDict: FilesDict,
     reviewerId: string | null,
     log: MediaChangeLog,
-  ): Promise<ImageSectionResponseDto> {
+  ) {
     // Trava: duas edições simultâneas da mesma publicação se enfileiram.
     await tx.lockSection(id);
     const section = await tx.findSection(id);
@@ -117,12 +127,19 @@ export class UpdateImageSectionService {
     section.public = dto.public || false;
     section.page = page;
     // Anexar à galeria é aprovar: registra quem revisou e limpa um motivo anterior.
+    const approvedAuthorId =
+      section.reviewStatus !== ImageSectionReviewStatus.APPROVED
+        ? section.author?.id
+        : undefined;
     section.reviewStatus = ImageSectionReviewStatus.APPROVED;
     section.rejectionReason = null;
     section.reviewedBy = reviewerId ? ({ id: reviewerId } as never) : null;
     section.reviewedAt = new Date();
     const saved = await tx.saveSection(section);
-    return ImageSectionResponseDto.fromEntity(saved, processed);
+    return {
+      response: ImageSectionResponseDto.fromEntity(saved, processed),
+      approvedAuthorId,
+    };
   }
 
   private async removeUnrequested(

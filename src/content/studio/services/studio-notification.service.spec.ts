@@ -1,3 +1,4 @@
+import type { InboxNoticeInput } from "src/communication/inbox/types";
 import { InboxNotificationType } from "src/communication/inbox/enums/inbox-notification-type.enum";
 
 import { ContentStageStatus } from "../enums/content-stage-status.enum";
@@ -32,7 +33,12 @@ const pkg = (stageStatus: ContentStageStatus, decisions: unknown[]) =>
   }) as never;
 
 function setup() {
-  const inbox = { notifyAdmins: jest.fn().mockResolvedValue(1) };
+  const inbox = {
+    notifyUser: jest.fn(),
+    notifyAdmins: jest
+      .fn<Promise<number>, [InboxNoticeInput]>()
+      .mockResolvedValue(1),
+  };
   const packages = { findThemeById: jest.fn().mockResolvedValue("Zaqueu") };
   return {
     inbox,
@@ -55,10 +61,10 @@ describe("StudioNotificationService", () => {
       "u1",
     );
     expect(inbox.notifyAdmins).toHaveBeenCalledTimes(1);
+    expect(inbox.notifyAdmins.mock.calls[0][0].dedupeKey).toContain(":d1");
     expect(inbox.notifyAdmins.mock.calls[0][0]).toMatchObject({
       type: InboxNotificationType.SUBMITTED_FOR_REVIEW,
       targetAudience: "CHILD",
-      dedupeKey: expect.stringContaining(":d1"),
     });
   });
 
@@ -174,4 +180,23 @@ describe("StudioNotificationService", () => {
       dedupeKey: "studio:GENERATION_FAILED:job1",
     });
   });
+});
+
+it("entrega geração concluída só ao solicitante e inclui etapa e público", async () => {
+  const { svc, inbox } = setup();
+  await svc.generationFinished(
+    "p",
+    "job",
+    false,
+    "actor",
+    "s",
+    "CHILD",
+    "LESSON",
+  );
+  expect(inbox.notifyUser).toHaveBeenCalledWith(
+    "actor",
+    expect.objectContaining({ targetAudience: "CHILD", targetStage: "LESSON" }),
+    { includeActor: true },
+  );
+  expect(inbox.notifyAdmins).not.toHaveBeenCalled();
 });

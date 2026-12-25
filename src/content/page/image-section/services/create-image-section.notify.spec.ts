@@ -50,6 +50,7 @@ const setup = () => {
       author: { name: "Maria Souza Lima", email: "maria@x.com" },
     })),
   };
+  const inbox = { notifyAdmins: jest.fn() };
   const service = new CreateImageSectionService(
     transactions as never,
     { upload: jest.fn(), delete: jest.fn() } as never,
@@ -58,8 +59,9 @@ const setup = () => {
     notifications as never,
     users as never,
     mediaStorage as never,
+    inbox as never,
   );
-  return { service, transactions, mediaStorage, notifications, users };
+  return { inbox, service, transactions, mediaStorage, notifications, users };
 };
 
 const dto = {
@@ -131,4 +133,15 @@ describe("CreateImageSectionService — aviso aos admins", () => {
     expect(transactions.run).not.toHaveBeenCalled();
     expect(notifications.sendPhotoUploadedNotification).not.toHaveBeenCalled();
   });
+});
+it("avisa sobre a publicação sem incluir a legenda", async () => {
+  const { service, inbox } = setup();
+  await service.createSection(dto as never, { a: png("a"), b: png("b") }, "u1");
+  expect(inbox.notifyAdmins).toHaveBeenCalledWith(
+    expect.objectContaining({
+      type: "FEED_PHOTO_PENDING",
+      actorId: "u1",
+      label: "",
+    }),
+  );
 });

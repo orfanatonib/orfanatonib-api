@@ -2,6 +2,10 @@
 
 Registro completo de todas as mudanças, atualizações e melhorias do projeto.
 
+## 2026-12-25 — Central de notificações
+
+A caixa dos três perfis ganhou busca, filtros, gestão individual e em lote e retenção automática. O Estúdio envia o resultado da geração ao solicitante. Veja os [contratos de notificações](modules/notifications/README.md).
+
 ## 2026-12-25 — Agendas e pendências
 
 A exclusão da agenda, de seus eventos e dos vínculos de mídia é transacional. A limpeza de arquivos e os avisos ocorrem após a confirmação. Pendências de frequência e de relatório usam o dia civil de Manaus.

@@ -86,6 +86,7 @@ function setup(
   const pageRepo = {
     findOneBy: jest.fn(async () => ({ id: "page1" }) as object | null),
   };
+  const inbox = { notifyUser: jest.fn(() => events.push("inbox")) };
   const svc = new UpdateImageSectionService(
     { get: (key: string) => config[key] } as never,
     transactions as never,
@@ -93,8 +94,9 @@ function setup(
     processor as never,
     pageRepo as never,
     mediaStorage as never,
+    inbox as never,
   );
-  return { events, tx, s3, mediaStorage, pageRepo, processor, svc };
+  return { inbox, events, tx, s3, mediaStorage, pageRepo, processor, svc };
 }
 
 const dto = (extra: object = {}) =>
@@ -266,4 +268,16 @@ describe("UpdateImageSectionService", () => {
       tx.findSection.mock.invocationCallOrder[0],
     );
   });
+});
+it("avisa o autor só na transição para aprovada e após commit", async () => {
+  const { svc, inbox, events, tx } = setup();
+  tx.findSection.mockResolvedValue({
+    id: "s1",
+    author: { id: "author" },
+    reviewStatus: ImageSectionReviewStatus.PENDING,
+  });
+  await svc.updateSection("s1", dto(), { f: png }, "adm");
+  expect(events.indexOf("inbox")).toBeGreaterThan(events.indexOf("commit"));
+  await svc.updateSection("s1", dto(), { f: png }, "adm");
+  expect(inbox.notifyUser).toHaveBeenCalledTimes(1);
 });
