@@ -1,0 +1,40 @@
+# Lint isolado, sem --fix (CI não altera código): usa o script lint:check
+# já existente, o mesmo do build-prod.yml. Cobertura atual é parcial
+# (src/app*.ts, src/main.ts, src/config/**, src/common/controllers/**);
+# ampliar o escopo é decisão separada, pois o lint completo pode acusar
+# problemas pré-existentes em massa.
+name: Lint
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (lint:check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint:check
