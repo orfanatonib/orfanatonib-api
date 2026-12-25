@@ -1,5 +1,5 @@
-import { AiModelCatalogSource } from '../constants/ai-provider-settings.constants';
-import { LessonLlmProvider } from '../providers/lesson-llm.types';
+import { AiModelCatalogSource } from "../constants/ai-provider-settings.constants";
+import { LessonLlmProvider } from "../providers/lesson-llm.types";
 
 export class OpenAiSettingsResponseDto {
   generalModel: string;

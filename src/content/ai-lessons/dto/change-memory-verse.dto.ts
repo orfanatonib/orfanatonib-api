@@ -1,4 +1,4 @@
-import { Transform } from 'class-transformer';
+import { Transform } from "class-transformer";
 import {
   IsBoolean,
   IsInt,
@@ -7,11 +7,11 @@ import {
   IsString,
   MaxLength,
   MinLength,
-} from 'class-validator';
-import { LESSON_VERSE_CHANGE } from '../constants/lesson-verse-change.constants';
+} from "class-validator";
+import { LESSON_VERSE_CHANGE } from "../constants/lesson-verse-change.constants";
 
 const trimString = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim() : value;
+  typeof value === "string" ? value.trim() : value;
 
 /** Body of `PATCH /lessons/:id/memory-verse`: only the verse changes; the version is always NVI. */
 export class ChangeMemoryVerseRequestDto {

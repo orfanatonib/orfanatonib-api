@@ -1,5 +1,5 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { AiProviderSettingRepository } from '../repositories/ai-provider-setting.repository';
+import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import { AiProviderSettingRepository } from "../repositories/ai-provider-setting.repository";
 import {
   AI_PROVIDER_MAX_RETRIES,
   AI_PROVIDER_MAX_RETRY_DELAY_MS,
@@ -9,12 +9,12 @@ import {
   DEFAULT_OPENAI_IMAGE_MODEL,
   DEFAULT_OPENAI_IMAGE_QUALITY,
   DEFAULT_OPENAI_REASONING_EFFORT,
-} from '../constants/ai-provider-settings.constants';
+} from "../constants/ai-provider-settings.constants";
 import {
   AiProviderSettingsResponseDto,
   GeminiSettingsResponseDto,
   OpenAiSettingsResponseDto,
-} from '../dto/ai-provider-settings-response.dto';
+} from "../dto/ai-provider-settings-response.dto";
 import {
   decryptProviderSecret,
   parseLessonProvider,
@@ -22,8 +22,8 @@ import {
   providerSecretKeysFromEnv,
   providerSettingInteger,
   providerSettingString,
-} from '../aiProviderSettings.utils';
-import { LessonLlmProvider } from '../providers/lesson-llm.types';
+} from "../aiProviderSettings.utils";
+import { LessonLlmProvider } from "../providers/lesson-llm.types";
 import {
   DEFAULT_GEMINI_MAX_RETRIES,
   DEFAULT_GEMINI_RETRY_BASE_DELAY_MS,
@@ -31,13 +31,13 @@ import {
   DEFAULT_GEMINI_TEXT_FALLBACK_MODEL,
   DEFAULT_GEMINI_IMAGE_MODEL,
   DEFAULT_GEMINI_IMAGE_SIZE,
-} from '../providers/lesson-llm.constants';
+} from "../providers/lesson-llm.constants";
 
 import {
   InternalAiProviderSettings,
   InternalGeminiSettings,
   InternalOpenAiSettings,
-} from '../types/ai-provider-settings.types';
+} from "../types/ai-provider-settings.types";
 
 @Injectable()
 export class GetAiProviderSettingsService implements OnModuleInit {
@@ -59,10 +59,10 @@ export class GetAiProviderSettingsService implements OnModuleInit {
     const read = (key: string, fallback: string): string =>
       providerSettingString(saved?.[key], fallback);
     return {
-      generalModel: read('generalModel', DEFAULT_OPENAI_TEXT_MODEL),
-      imageModel: read('imageModel', DEFAULT_OPENAI_IMAGE_MODEL),
-      imageQuality: read('imageQuality', DEFAULT_OPENAI_IMAGE_QUALITY),
-      reasoningEffort: read('reasoningEffort', DEFAULT_OPENAI_REASONING_EFFORT),
+      generalModel: read("generalModel", DEFAULT_OPENAI_TEXT_MODEL),
+      imageModel: read("imageModel", DEFAULT_OPENAI_IMAGE_MODEL),
+      imageQuality: read("imageQuality", DEFAULT_OPENAI_IMAGE_QUALITY),
+      reasoningEffort: read("reasoningEffort", DEFAULT_OPENAI_REASONING_EFFORT),
       ...this.readApiKey(AiProviderSettingsKey.OPENAI, saved?.apiKey),
     };
   }
@@ -73,10 +73,10 @@ export class GetAiProviderSettingsService implements OnModuleInit {
     const read = (key: string, fallback: string): string =>
       providerSettingString(saved?.[key], fallback);
     return {
-      generalModel: read('generalModel', DEFAULT_GEMINI_TEXT_MODEL),
-      fallbackModel: read('fallbackModel', DEFAULT_GEMINI_TEXT_FALLBACK_MODEL),
-      imageModel: read('imageModel', DEFAULT_GEMINI_IMAGE_MODEL),
-      imageSize: read('imageSize', DEFAULT_GEMINI_IMAGE_SIZE),
+      generalModel: read("generalModel", DEFAULT_GEMINI_TEXT_MODEL),
+      fallbackModel: read("fallbackModel", DEFAULT_GEMINI_TEXT_FALLBACK_MODEL),
+      imageModel: read("imageModel", DEFAULT_GEMINI_IMAGE_MODEL),
+      imageSize: read("imageSize", DEFAULT_GEMINI_IMAGE_SIZE),
       // Values saved under an older, higher ceiling are clamped on read.
       maxRetries: Math.min(
         providerSettingInteger(saved?.maxRetries, DEFAULT_GEMINI_MAX_RETRIES),
@@ -114,11 +114,11 @@ export class GetAiProviderSettingsService implements OnModuleInit {
       return { apiKey: decryptProviderSecret(stored, provider) };
     } catch (error: unknown) {
       const reason =
-        error instanceof ProviderSecretError ? error.reason : 'UNKNOWN';
+        error instanceof ProviderSecretError ? error.reason : "UNKNOWN";
       this.logger.error(
         `Chave de API do provedor ${provider} armazenada, mas ilegível (${reason}). Verifique ${AI_PROVIDER_SECRET.currentKeyEnv}/${AI_PROVIDER_SECRET.previousKeyEnv}; o valor salvo foi preservado.`,
       );
-      return { apiKey: '', apiKeyUnreadable: true };
+      return { apiKey: "", apiKeyUnreadable: true };
     }
   }
 

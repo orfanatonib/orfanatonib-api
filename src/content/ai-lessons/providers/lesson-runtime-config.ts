@@ -1,4 +1,4 @@
-import { LessonProviderConfig } from './lesson-llm.types';
+import { LessonProviderConfig } from "./lesson-llm.types";
 
 /** A snapshot of database settings. Never reads process.env or ConfigService. */
 export class LessonRuntimeConfig implements LessonProviderConfig {

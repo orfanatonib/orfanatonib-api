@@ -1,4 +1,4 @@
-import { Transform } from 'class-transformer';
+import { Transform } from "class-transformer";
 import {
   IsEnum,
   IsInt,
@@ -7,8 +7,8 @@ import {
   MaxLength,
   Min,
   MinLength,
-} from 'class-validator';
-import { LessonCategory, LessonStageType } from '../enums/lesson.enums';
+} from "class-validator";
+import { LessonCategory, LessonStageType } from "../enums/lesson.enums";
 
 export class SaveAdminLessonPromptDto {
   @IsEnum(LessonStageType)
@@ -19,7 +19,7 @@ export class SaveAdminLessonPromptDto {
   category?: LessonCategory;
 
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
+    typeof value === "string" ? value.trim() : value,
   )
   @IsString()
   @MinLength(10)

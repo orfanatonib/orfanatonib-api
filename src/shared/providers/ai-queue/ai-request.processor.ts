@@ -1,16 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Job } from 'bullmq';
-import Redis from 'ioredis';
-import { AiProviderTransportProvider } from './ai-provider-transport.provider';
+import { Injectable, Logger } from "@nestjs/common";
+import { Job } from "bullmq";
+import Redis from "ioredis";
+import { AiProviderTransportProvider } from "./ai-provider-transport.provider";
 import {
   AiQueueCompletion,
   AiQueueJobLog,
   AiQueueRequest,
   AiQueueResult,
-} from './types';
-import { AiQueueBodyKind, AiQueueFailure } from './enums';
-import { AI_QUEUE } from './constants';
-import { aiQueueErrorSummary, aiQueuePath, serializeAiError } from './utils';
+} from "./types";
+import { AiQueueBodyKind, AiQueueFailure } from "./enums";
+import { AI_QUEUE } from "./constants";
+import { aiQueueErrorSummary, aiQueuePath, serializeAiError } from "./utils";
 
 @Injectable()
 export class AiRequestProcessor {
@@ -64,7 +64,7 @@ export class AiRequestProcessor {
   ): Promise<void> {
     for (let attempt = 1; ; attempt += 1) {
       try {
-        await redis.set(resultKey, serialized, 'PX', AI_QUEUE.resultTtlMs);
+        await redis.set(resultKey, serialized, "PX", AI_QUEUE.resultTtlMs);
         return;
       } catch (error: unknown) {
         this.logger.warn(
@@ -104,8 +104,8 @@ export class AiRequestProcessor {
       provider: job.data.provider,
       path: aiQueuePath(job.data.url),
       outcome: result.success
-        ? 'ok'
-        : (result.error.queueFailure ?? 'provider_error'),
+        ? "ok"
+        : (result.error.queueFailure ?? "provider_error"),
       status: result.success ? result.response.status : result.error.status,
       providerCode: result.success
         ? undefined
@@ -115,13 +115,13 @@ export class AiRequestProcessor {
           result.error.code),
       requestId: (result.success
         ? result.response.headers
-        : result.error.headers)['x-request-id'],
+        : result.error.headers)["x-request-id"],
       ms,
     };
     const line = `[ai-queue] ${Object.entries(entry)
       .filter(([, value]) => value !== undefined)
       .map(([key, value]) => `${key}=${value}`)
-      .join(' ')}`;
+      .join(" ")}`;
     if (result.success) this.logger.log(line);
     else this.logger.warn(line);
   }

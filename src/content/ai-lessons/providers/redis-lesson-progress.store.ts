@@ -1,11 +1,11 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import Redis from 'ioredis';
-import { AI_QUEUE } from 'src/shared/providers/ai-queue/constants';
-import { redisConnection } from 'src/shared/providers/ai-queue/utils';
-import { redisNamespace } from 'src/shared/providers/ai-queue/namespace.utils';
-import { LESSON_GENERATION_PROGRESS } from '../constants/lesson-generation-progress.constants';
-import type { LessonProgressStore } from '../types/lesson-generation-progress.types';
+import { Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import Redis from "ioredis";
+import { AI_QUEUE } from "src/shared/providers/ai-queue/constants";
+import { redisConnection } from "src/shared/providers/ai-queue/utils";
+import { redisNamespace } from "src/shared/providers/ai-queue/namespace.utils";
+import { LESSON_GENERATION_PROGRESS } from "../constants/lesson-generation-progress.constants";
+import type { LessonProgressStore } from "../types/lesson-generation-progress.types";
 
 /**
  * Generation progress in the Redis the AI queue already uses. Connects on the
@@ -22,7 +22,7 @@ export class RedisLessonProgressStore
   private failing = false;
 
   constructor(config: ConfigService) {
-    this.url = config.get<string>('REDIS_URL') || AI_QUEUE.redisUrl;
+    this.url = config.get<string>("REDIS_URL") || AI_QUEUE.redisUrl;
     const prefix = redisNamespace((key) => config.get<string>(key));
     this.root = `${prefix}:${LESSON_GENERATION_PROGRESS.namespace}`;
   }
@@ -43,7 +43,7 @@ export class RedisLessonProgressStore
   ): Promise<void> {
     await this.redis()
       .multi()
-      .set(this.key(lessonId), value, 'EX', ttlSeconds)
+      .set(this.key(lessonId), value, "EX", ttlSeconds)
       .zadd(this.index(), Date.now(), lessonId)
       .exec();
   }
@@ -87,14 +87,14 @@ export class RedisLessonProgressStore
       commandTimeout: LESSON_GENERATION_PROGRESS.commandMs,
     });
     // One line per outage: the reconnection loop would repeat it forever.
-    client.on('error', (error: unknown) => {
+    client.on("error", (error: unknown) => {
       if (this.failing) return;
       this.failing = true;
       this.logger.warn(
         `Redis do progresso de geração indisponível: ${error instanceof Error ? error.message : String(error)}`,
       );
     });
-    client.on('ready', () => {
+    client.on("ready", () => {
       this.failing = false;
     });
     this.client = client;

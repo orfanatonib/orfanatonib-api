@@ -1,10 +1,10 @@
-import { LessonStageType } from '../enums/lesson.enums';
-import { PROVIDER_REQUEST } from '../providers/lesson-llm.constants';
-import { AI_QUEUE } from 'src/shared/providers/ai-queue/constants';
-import { providerTextTimeoutMs } from './provider-timeout.utils';
+import { LessonStageType } from "../enums/lesson.enums";
+import { PROVIDER_REQUEST } from "../providers/lesson-llm.constants";
+import { AI_QUEUE } from "src/shared/providers/ai-queue/constants";
+import { providerTextTimeoutMs } from "./provider-timeout.utils";
 
-describe('providerTextTimeoutMs', () => {
-  it('dá mais tempo à lição e aos visuais da história, dentro do limite da fila', () => {
+describe("providerTextTimeoutMs", () => {
+  it("dá mais tempo à lição e aos visuais da história, dentro do limite da fila", () => {
     expect(providerTextTimeoutMs(LessonStageType.LESSON)).toBe(
       PROVIDER_REQUEST.longTextTimeoutMs,
     );

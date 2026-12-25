@@ -1,4 +1,4 @@
-import type { CanonicalSectionKind } from '../enums/lesson-canonical-content.enums';
+import type { CanonicalSectionKind } from "../enums/lesson-canonical-content.enums";
 
 export interface CanonicalSectionField {
   /** Key inside `structuredDataJson`. */

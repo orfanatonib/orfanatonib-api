@@ -1,12 +1,12 @@
 import {
   BadRequestException,
   UnprocessableEntityException,
-} from '@nestjs/common';
-import { lookup as dnsLookup } from 'node:dns/promises';
-import * as http from 'node:http';
-import * as https from 'node:https';
-import { isIP, type LookupFunction } from 'node:net';
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
+} from "@nestjs/common";
+import { lookup as dnsLookup } from "node:dns/promises";
+import * as http from "node:http";
+import * as https from "node:https";
+import { isIP, type LookupFunction } from "node:net";
+import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 import {
   ASSET_ALLOWED_PORTS,
   ASSET_FORBIDDEN_HOSTNAMES,
@@ -14,30 +14,30 @@ import {
   DEFAULT_IMAGE_DOWNLOAD_TIMEOUT_MS,
   DEFAULT_IMAGE_DOWNLOAD_TOTAL_TIMEOUT_MS,
   DEFAULT_MAX_IMAGE_ASSET_BYTES,
-} from '../constants/asset-download.constants';
+} from "../constants/asset-download.constants";
 import type {
   DnsResolverFn,
   HttpGetBufferFn,
   ImageSignature,
   ResolvedDnsRecord,
   SafeImageDownloadOptions,
-} from '../types/asset-download.types';
+} from "../types/asset-download.types";
 
 export {
   DEFAULT_IMAGE_DOWNLOAD_TIMEOUT_MS,
   DEFAULT_IMAGE_DOWNLOAD_TOTAL_TIMEOUT_MS,
   DEFAULT_MAX_IMAGE_ASSET_BYTES,
-} from '../constants/asset-download.constants';
+} from "../constants/asset-download.constants";
 export type {
   DnsResolverFn,
   HttpGetBufferFn,
   ImageSignature,
   ResolvedDnsRecord,
   SafeImageDownloadOptions,
-} from '../types/asset-download.types';
+} from "../types/asset-download.types";
 
 export function isPrivateIpv4(ip: string): boolean {
-  const parts = ip.split('.');
+  const parts = ip.split(".");
   if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) {
     return false;
   }
@@ -74,14 +74,14 @@ export function isPrivateIpv4(ip: string): boolean {
 }
 
 export function parseIpv6Groups(rawIpv6: string): number[] | null {
-  const withoutZone = rawIpv6.split('%')[0].toLowerCase();
+  const withoutZone = rawIpv6.split("%")[0].toLowerCase();
   if (!withoutZone) return null;
 
   let working = withoutZone;
-  const lastColon = working.lastIndexOf(':');
-  if (lastColon !== -1 && working.slice(lastColon + 1).includes('.')) {
+  const lastColon = working.lastIndexOf(":");
+  if (lastColon !== -1 && working.slice(lastColon + 1).includes(".")) {
     const ipv4Part = working.slice(lastColon + 1);
-    const parts = ipv4Part.split('.');
+    const parts = ipv4Part.split(".");
     if (parts.length !== 4 || parts.some((p) => !/^\d{1,3}$/.test(p))) {
       return null;
     }
@@ -92,12 +92,12 @@ export function parseIpv6Groups(rawIpv6: string): number[] | null {
     working = `${working.slice(0, lastColon)}:${high}:${low}`;
   }
 
-  const doubleColonParts = working.split('::');
+  const doubleColonParts = working.split("::");
   if (doubleColonParts.length > 2) return null;
 
   const parseSegmentList = (segment: string): number[] | null => {
     if (!segment) return [];
-    const tokens = segment.split(':');
+    const tokens = segment.split(":");
     const result: number[] = [];
     for (const token of tokens) {
       if (!/^[0-9a-f]{1,4}$/.test(token)) return null;
@@ -215,7 +215,7 @@ export function isPrivateOrReservedIpv6(ip: string): boolean {
 
 export function normalizeUrlHostname(rawHostname: string): string {
   const lower = rawHostname.trim().toLowerCase();
-  if (lower.startsWith('[') && lower.endsWith(']')) {
+  if (lower.startsWith("[") && lower.endsWith("]")) {
     return lower.slice(1, -1);
   }
   return lower;
@@ -223,28 +223,28 @@ export function normalizeUrlHostname(rawHostname: string): string {
 
 export function assertSafeIpAddress(ipAddress: string): void {
   const normalized = normalizeUrlHostname(ipAddress);
-  const withoutZone = normalized.split('%')[0];
+  const withoutZone = normalized.split("%")[0];
   const family = isIP(withoutZone);
 
   if (family === 4) {
     if (isPrivateIpv4(withoutZone)) {
       throw new BadRequestException(
-        'Acesso a endereço IP privado ou de metadados não é permitido.',
+        "Acesso a endereço IP privado ou de metadados não é permitido.",
       );
     }
     return;
   }
 
-  if (family === 6 || normalized.includes(':')) {
+  if (family === 6 || normalized.includes(":")) {
     if (isPrivateOrReservedIpv6(normalized)) {
       throw new BadRequestException(
-        'Acesso a endereço IPv6 local ou privado não é permitido.',
+        "Acesso a endereço IPv6 local ou privado não é permitido.",
       );
     }
     return;
   }
 
-  throw new BadRequestException('Endereço IP do asset é inválido.');
+  throw new BadRequestException("Endereço IP do asset é inválido.");
 }
 
 export function assertSafeImageUrl(urlString: string): URL {
@@ -252,21 +252,21 @@ export function assertSafeImageUrl(urlString: string): URL {
   try {
     parsed = new URL(urlString);
   } catch {
-    throw new BadRequestException('URL do asset é inválida.');
+    throw new BadRequestException("URL do asset é inválida.");
   }
 
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new BadRequestException('Protocolo do asset deve ser HTTP ou HTTPS.');
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new BadRequestException("Protocolo do asset deve ser HTTP ou HTTPS.");
   }
 
   if (parsed.username || parsed.password) {
     throw new BadRequestException(
-      'Credenciais na URL do asset não são permitidas.',
+      "Credenciais na URL do asset não são permitidas.",
     );
   }
 
   if (!ASSET_ALLOWED_PORTS.has(parsed.port)) {
-    throw new BadRequestException('Porta na URL do asset não é permitida.');
+    throw new BadRequestException("Porta na URL do asset não é permitida.");
   }
 
   const rawHostname = parsed.hostname.toLowerCase();
@@ -280,14 +280,14 @@ export function assertSafeImageUrl(urlString: string): URL {
     )
   ) {
     throw new BadRequestException(
-      'Acesso a host interno ou local não é permitido.',
+      "Acesso a host interno ou local não é permitido.",
     );
   }
 
-  if (rawHostname.startsWith('[') || hostname.includes(':')) {
+  if (rawHostname.startsWith("[") || hostname.includes(":")) {
     if (isPrivateOrReservedIpv6(hostname)) {
       throw new BadRequestException(
-        'Acesso a endereço IPv6 local ou privado não é permitido.',
+        "Acesso a endereço IPv6 local ou privado não é permitido.",
       );
     }
     return parsed;
@@ -295,7 +295,7 @@ export function assertSafeImageUrl(urlString: string): URL {
 
   if (isPrivateIpv4(hostname)) {
     throw new BadRequestException(
-      'Acesso a endereço IP privado ou de metadados não é permitido.',
+      "Acesso a endereço IP privado ou de metadados não é permitido.",
     );
   }
 
@@ -303,7 +303,7 @@ export function assertSafeImageUrl(urlString: string): URL {
 }
 
 function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** `bucket.s3.amazonaws.com` or `bucket.s3[.-]region.amazonaws.com` only. */
@@ -334,11 +334,11 @@ export function extractAuthorizedStudioBucketKey(
   }
 
   const hostname = parsed.hostname.toLowerCase();
-  if (!hostname.endsWith('.amazonaws.com')) return null;
+  if (!hostname.endsWith(".amazonaws.com")) return null;
 
-  let key = '';
-  const decodedPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, '');
-  if (!decodedPath || decodedPath.includes('..')) return null;
+  let key = "";
+  const decodedPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, "");
+  if (!decodedPath || decodedPath.includes("..")) return null;
 
   const pathPrefix = `${bucketName}/`;
   if (isVirtualHostedBucketHost(hostname, bucketName)) {
@@ -372,12 +372,12 @@ export function detectImageSignature(buffer: Buffer): ImageSignature | null {
     buffer[6] === 0x1a &&
     buffer[7] === 0x0a
   ) {
-    return 'png';
+    return "png";
   }
 
   // JPEG: FF D8 FF
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return 'jpeg';
+    return "jpeg";
   }
 
   // WebP: "RIFF" .... "WEBP"
@@ -391,7 +391,7 @@ export function detectImageSignature(buffer: Buffer): ImageSignature | null {
     buffer[10] === 0x42 &&
     buffer[11] === 0x50
   ) {
-    return 'webp';
+    return "webp";
   }
 
   return null;
@@ -403,18 +403,18 @@ export function assertValidImageBuffer(
 ): ImageSignature {
   if (!Buffer.isBuffer(buffer) || buffer.byteLength === 0) {
     throw new UnprocessableEntityException(
-      'O arquivo de imagem do asset está vazio ou inacessível.',
+      "O arquivo de imagem do asset está vazio ou inacessível.",
     );
   }
   if (buffer.byteLength > maxBytes) {
     throw new UnprocessableEntityException(
-      'A imagem do asset excede o tamanho máximo permitido para exportação.',
+      "A imagem do asset excede o tamanho máximo permitido para exportação.",
     );
   }
   const format = detectImageSignature(buffer);
   if (!format) {
     throw new UnprocessableEntityException(
-      'O conteúdo retornado para o asset não é uma imagem válida (PNG, JPEG ou WebP).',
+      "O conteúdo retornado para o asset não é uma imagem válida (PNG, JPEG ou WebP).",
     );
   }
   return format;
@@ -479,12 +479,12 @@ export async function downloadSafeImageBuffer(
   if (ownedObject) return ownedObject;
 
   const hostname = normalizeUrlHostname(parsed.hostname);
-  const literalFamily = isIP(hostname.split('%')[0]);
+  const literalFamily = isIP(hostname.split("%")[0]);
   let pinnedRecord: ResolvedDnsRecord | null = null;
 
   if (literalFamily === 4 || literalFamily === 6) {
     assertSafeIpAddress(hostname);
-    pinnedRecord = { address: hostname.split('%')[0], family: literalFamily };
+    pinnedRecord = { address: hostname.split("%")[0], family: literalFamily };
   } else if (options.dnsResolver || !options.httpGet) {
     const resolver = options.dnsResolver ?? defaultDnsResolver;
     let records: ResolvedDnsRecord[];
@@ -492,12 +492,12 @@ export async function downloadSafeImageBuffer(
       records = await resolver(hostname);
     } catch {
       throw new BadRequestException(
-        'Não foi possível resolver o host da imagem com segurança.',
+        "Não foi possível resolver o host da imagem com segurança.",
       );
     }
     if (!records.length) {
       throw new BadRequestException(
-        'O host da imagem não retornou endereços IP válidos.',
+        "O host da imagem não retornou endereços IP válidos.",
       );
     }
     for (const record of records) {
@@ -517,7 +517,7 @@ export async function downloadSafeImageBuffer(
     : undefined;
 
   const requestConfig: AxiosRequestConfig = {
-    responseType: 'arraybuffer',
+    responseType: "arraybuffer",
     // `timeout` only bounds inactivity; the signal bounds the whole transfer.
     timeout: timeoutMs,
     signal: AbortSignal.timeout(totalTimeoutMs),
@@ -537,7 +537,7 @@ export async function downloadSafeImageBuffer(
 
   let response: Pick<
     AxiosResponse<ArrayBuffer | Buffer>,
-    'status' | 'headers' | 'data'
+    "status" | "headers" | "data"
   >;
   try {
     response = await httpGet(parsed.toString(), requestConfig);
@@ -551,11 +551,11 @@ export async function downloadSafeImageBuffer(
     const message = error instanceof Error ? error.message : String(error);
     if (/maxContentLength|maxBodyLength/i.test(message)) {
       throw new UnprocessableEntityException(
-        'A imagem do asset excede o tamanho máximo permitido para exportação.',
+        "A imagem do asset excede o tamanho máximo permitido para exportação.",
       );
     }
     throw new UnprocessableEntityException(
-      'Não foi possível baixar uma imagem necessária para gerar o documento.',
+      "Não foi possível baixar uma imagem necessária para gerar o documento.",
     );
   } finally {
     httpAgent?.destroy();
@@ -564,14 +564,14 @@ export async function downloadSafeImageBuffer(
 
   if (response.status >= 300 && response.status < 400) {
     const location =
-      typeof response.headers?.location === 'string'
+      typeof response.headers?.location === "string"
         ? response.headers.location
-        : '';
+        : "";
     if (location) {
       assertSafeImageUrl(new URL(location, parsed).toString());
     }
     throw new BadRequestException(
-      'Redirecionamentos externos não são permitidos na leitura de assets.',
+      "Redirecionamentos externos não são permitidos na leitura de assets.",
     );
   }
 

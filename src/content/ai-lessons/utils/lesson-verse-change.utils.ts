@@ -1,14 +1,14 @@
-import { LESSON_VERSE_CHANGE } from '../constants/lesson-verse-change.constants';
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonStageEntity } from '../entities/lesson-stage.entity';
+import { LESSON_VERSE_CHANGE } from "../constants/lesson-verse-change.constants";
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonStageEntity } from "../entities/lesson-stage.entity";
 import {
   getLessonStageOrder,
   LessonStageStatus,
   LessonStageType,
-} from '../enums/lesson.enums';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
-import { lessonString } from '../utils';
-import { lessonAsObject } from './lesson-workflow.utils';
+} from "../enums/lesson.enums";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
+import { lessonString } from "../utils";
+import { lessonAsObject } from "./lesson-workflow.utils";
 
 export interface LessonVerseValue {
   text: string;
@@ -17,21 +17,21 @@ export interface LessonVerseValue {
 }
 
 const nodeText = (node: LessonJsonObject): string => {
-  if (typeof node.text === 'string') return node.text;
+  if (typeof node.text === "string") return node.text;
   const children = Array.isArray(node.content)
     ? (node.content as LessonJsonObject[])
     : [];
-  return children.map(nodeText).join('');
+  return children.map(nodeText).join("");
 };
 
-const isHeading = (node: LessonJsonObject): boolean => node.type === 'heading';
+const isHeading = (node: LessonJsonObject): boolean => node.type === "heading";
 
 const headingLevel = (node: LessonJsonObject): number =>
   Number(lessonAsObject(node.attrs).level) || 1;
 
 const paragraph = (text: string): LessonJsonObject => ({
-  type: 'paragraph',
-  content: [{ type: 'text', text }],
+  type: "paragraph",
+  content: [{ type: "text", text }],
 });
 
 /**
@@ -51,7 +51,7 @@ export function replaceMemoryVerseInDocument(
     (node) =>
       isHeading(node) &&
       (LESSON_VERSE_CHANGE.SECTION_HEADINGS as readonly string[]).includes(
-        nodeText(node).trim().toLocaleUpperCase('pt-BR'),
+        nodeText(node).trim().toLocaleUpperCase("pt-BR"),
       ),
   );
   if (start < 0) return null;
@@ -89,9 +89,9 @@ export function currentMemoryVerse(
 
 const normalizeForCompare = (value: string): string =>
   value
-    .replace(/[“”"\s]+/g, ' ')
+    .replace(/[“”"\s]+/g, " ")
     .trim()
-    .toLocaleLowerCase('pt-BR');
+    .toLocaleLowerCase("pt-BR");
 
 export function isSameVerse(
   a: LessonVerseValue | null,
@@ -118,7 +118,7 @@ export function lessonVerseChangeSummary(
 
 /** Items after item 1 that already have content and will become outdated. */
 export function stagesOutdatedByVerseChange(
-  lesson: Pick<LessonEntity, 'category' | 'stages'>,
+  lesson: Pick<LessonEntity, "category" | "stages">,
 ): LessonStageEntity[] {
   const order = getLessonStageOrder(lesson.category);
   return lesson.stages.filter(

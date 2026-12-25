@@ -1,22 +1,22 @@
-import { olderMeditationSequenceKeyMatches } from './older-meditation-sequence.utils';
-import { OlderMeditationMechanic } from '../enums/older-meditation.enums';
+import { olderMeditationSequenceKeyMatches } from "./older-meditation-sequence.utils";
+import { OlderMeditationMechanic } from "../enums/older-meditation.enums";
 import {
   OlderMeditationReviewCode as ReviewCode,
   OlderMeditationReviewSeverity as ReviewSeverity,
-} from '../enums/older-meditation.enums';
-import { ConflictException, Logger } from '@nestjs/common';
+} from "../enums/older-meditation.enums";
+import { ConflictException, Logger } from "@nestjs/common";
 import {
   OLDER_MEDITATION_AGE_GROUP,
   OLDER_MEDITATION_LIMITS as L,
-} from '../constants/older-meditation-contract.constants';
+} from "../constants/older-meditation-contract.constants";
 import {
   LessonImagePurpose,
   type LessonLlmGenerationInput,
   type LessonLlmGenerationResult,
   type LessonLlmProviderContract,
   type LessonImageReference,
-} from '../providers/lesson-llm.types';
-import type { OlderMeditationReviewIssue } from '../types/older-meditation.types';
+} from "../providers/lesson-llm.types";
+import type { OlderMeditationReviewIssue } from "../types/older-meditation.types";
 import {
   normalizeOlderMeditation,
   olderMeditationContentIssue,
@@ -27,22 +27,22 @@ import {
   olderMeditationExpansionRequest,
   olderMeditationHasPastime,
   olderMeditationStories,
-} from './older-meditation-quality.utils';
-import { buildOlderMeditationImagePrompt } from './older-meditation-image.utils';
-import { fitOlderMeditationSheet } from './older-meditation-fit.utils';
-import { editedOlderMeditation } from './older-meditation-content.utils';
-import { lessonContentToTiptap } from './lesson-tiptap.utils';
-import { normalizeLessonVerseReference, unquoteLessonVerse } from '../utils';
-import { LessonStageType } from '../enums/lesson.enums';
+} from "./older-meditation-quality.utils";
+import { buildOlderMeditationImagePrompt } from "./older-meditation-image.utils";
+import { fitOlderMeditationSheet } from "./older-meditation-fit.utils";
+import { editedOlderMeditation } from "./older-meditation-content.utils";
+import { lessonContentToTiptap } from "./lesson-tiptap.utils";
+import { normalizeLessonVerseReference, unquoteLessonVerse } from "../utils";
+import { LessonStageType } from "../enums/lesson.enums";
 
 function object(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
 }
 
 function text(value: unknown): string {
-  return typeof value === 'string' ? value : '';
+  return typeof value === "string" ? value : "";
 }
 
 /** The sheet fit computed the same way the PDF export does. */
@@ -77,9 +77,9 @@ export async function reviewOlderMeditation(
   content: Record<string, unknown>,
   images: Array<{ activityNumber: number; image: LessonImageReference }> = [],
 ): Promise<OlderMeditationReviewIssue[]> {
-  const logger = new Logger('OlderMeditationGeneration');
+  const logger = new Logger("OlderMeditationGeneration");
   logger.log(
-    `[meditation-older] phase=${images.length ? 'image-review' : 'text-review'} status=start images=${images.length}`,
+    `[meditation-older] phase=${images.length ? "image-review" : "text-review"} status=start images=${images.length}`,
   );
   const result = await llm.generateStage({
     ...input,
@@ -87,7 +87,7 @@ export async function reviewOlderMeditation(
   });
   if (!Array.isArray(result.content.issues))
     throw new ConflictException(
-      'A revisão da meditação não retornou um resultado verificável. Gere novamente.',
+      "A revisão da meditação não retornou um resultado verificável. Gere novamente.",
     );
   logger.log(
     `[meditation-older] phase=review status=completed responseId=${result.responseId} reportedIssues=${result.content.issues.length}`,
@@ -98,7 +98,7 @@ export async function reviewOlderMeditation(
       !Number.isInteger(issue.activityNumber) ||
       Number(issue.activityNumber) < 0 ||
       Number(issue.activityNumber) > L.maximumActivities ||
-      typeof issue.reason !== 'string' ||
+      typeof issue.reason !== "string" ||
       !issue.reason.trim() ||
       !Object.values(ReviewSeverity).includes(
         issue.severity as ReviewSeverity,
@@ -106,7 +106,7 @@ export async function reviewOlderMeditation(
       !Object.values(ReviewCode).includes(issue.code as ReviewCode)
     )
       throw new ConflictException(
-        'A revisão da meditação retornou um problema sem identificação ou explicação.',
+        "A revisão da meditação retornou um problema sem identificação ou explicação.",
       );
     // A reviewer that disproves its own issue while explaining it retracts it.
     const retracted = issue.confirmed === false;
@@ -129,7 +129,7 @@ export async function reviewOlderMeditation(
       olderMeditationSequenceKeyMatches(activity);
     if (advisory || outsidePhase || computedSequenceKey) {
       logger.log(
-        `[meditation-older] phase=review status=non-blocking responseId=${result.responseId} activity=${Number(issue.activityNumber)} severity=${String(issue.severity)} code=${String(issue.code)} disposition=${retracted ? 'retracted' : advisory ? 'advisory' : computedSequenceKey ? 'computed-sequence-key' : 'outside-phase'}`,
+        `[meditation-older] phase=review status=non-blocking responseId=${result.responseId} activity=${Number(issue.activityNumber)} severity=${String(issue.severity)} code=${String(issue.code)} disposition=${retracted ? "retracted" : advisory ? "advisory" : computedSequenceKey ? "computed-sequence-key" : "outside-phase"}`,
       );
       return [];
     }
@@ -152,7 +152,7 @@ export async function createOlderMeditation(
   input: LessonLlmGenerationInput,
   generated: LessonLlmGenerationResult,
 ): Promise<LessonLlmGenerationResult> {
-  const logger = new Logger('OlderMeditationGeneration');
+  const logger = new Logger("OlderMeditationGeneration");
   let current = generated;
   let previousLocalFailure: string | undefined;
   let shortenRequested = false;
@@ -227,7 +227,7 @@ export async function createOlderMeditation(
         (lacksPastime ||
           (freeShare > L.minimumFreeShareToExpand &&
             questionCount < L.maximumActivities));
-      const layoutLog = `[meditation-older] phase=layout status=${fit.fits ? 'fits' : 'needs-editing'} responseId=${current.responseId} fontPoints=${fit.fontSize / 2} availableHeight=${fit.activitySpace} requiredHeight=${required} blockHeights=${JSON.stringify(fit.weights)} next=${canExpand ? 'expand' : fit.fits ? 'save' : canShorten ? 'shorten' : 'save-for-editing'}`;
+      const layoutLog = `[meditation-older] phase=layout status=${fit.fits ? "fits" : "needs-editing"} responseId=${current.responseId} fontPoints=${fit.fontSize / 2} availableHeight=${fit.activitySpace} requiredHeight=${required} blockHeights=${JSON.stringify(fit.weights)} next=${canExpand ? "expand" : fit.fits ? "save" : canShorten ? "shorten" : "save-for-editing"}`;
       if (fit.fits) logger.log(layoutLog);
       else logger.warn(layoutLog);
       if (canExpand) {
@@ -260,17 +260,17 @@ export async function createOlderMeditation(
       localFailure && localFailure === previousLocalFailure,
     );
     logger.warn(
-      `[meditation-older] phase=${localIssue ? 'local-validation' : 'text-review'} status=rejected attempt=${attempt + 1} responseId=${current.responseId} issues=${JSON.stringify(issues)} next=${attempt >= L.correctionAttempts || repeatedLocalFailure ? 'stop' : 'correction'}`,
+      `[meditation-older] phase=${localIssue ? "local-validation" : "text-review"} status=rejected attempt=${attempt + 1} responseId=${current.responseId} issues=${JSON.stringify(issues)} next=${attempt >= L.correctionAttempts || repeatedLocalFailure ? "stop" : "correction"}`,
     );
     if (repeatedLocalFailure) {
       throw new ConflictException(
-        `A correção repetiu o mesmo problema sem progresso: ${issues.join(' ')} Novas chamadas automáticas foram interrompidas para evitar consumo desnecessário.`,
+        `A correção repetiu o mesmo problema sem progresso: ${issues.join(" ")} Novas chamadas automáticas foram interrompidas para evitar consumo desnecessário.`,
       );
     }
     previousLocalFailure = localFailure;
     if (attempt >= L.correctionAttempts)
       throw new ConflictException(
-        `A meditação dos maiores ficou incompleta ou inconsistente: ${issues.join(' ')} Gere novamente.`,
+        `A meditação dos maiores ficou incompleta ou inconsistente: ${issues.join(" ")} Gere novamente.`,
       );
     logger.log(
       `[meditation-older] phase=correction status=start attempt=${attempt + 2}/${L.correctionAttempts + 1}`,
@@ -279,11 +279,11 @@ export async function createOlderMeditation(
       ...input,
       revisionInstructions: [
         input.revisionInstructions,
-        `Corrija especificamente estes problemas: ${issues.join(' ')}`,
+        `Corrija especificamente estes problemas: ${issues.join(" ")}`,
         olderMeditationExpansionContext(content),
       ]
         .filter(Boolean)
-        .join('\n'),
+        .join("\n"),
     });
   }
 }
@@ -330,7 +330,7 @@ export async function createOlderMeditationImages(
                 issue.activityNumber === Number(id),
             )
             .map((issue) => `CORRIJA NA ARTE: ${issue.reason}`),
-        ].join('\n'),
+        ].join("\n"),
       );
       const buffer = await llm.generateImage(
         prompt,
@@ -351,7 +351,7 @@ export async function createOlderMeditationImages(
         buffer[2] === 255;
       if (!png && !jpeg)
         throw new ConflictException(
-          'A arte da meditação não é uma imagem PNG ou JPEG válida.',
+          "A arte da meditação não é uma imagem PNG ou JPEG válida.",
         );
       buffers.set(id, buffer);
     }

@@ -1,5 +1,5 @@
-import { AiRequestQueueService } from '../ai-request-queue.service';
-import { AiQueueRequestOptions } from '../types';
+import { AiRequestQueueService } from "../ai-request-queue.service";
+import { AiQueueRequestOptions } from "../types";
 
 export function createAiQueueMock() {
   const post = jest.fn<

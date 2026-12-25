@@ -9,5 +9,5 @@ export interface LessonCoverBrief {
   scene: string;
   palette: string[];
   /** `AI` when the text model wrote it, `FALLBACK` when it came from the lesson alone. */
-  origin: 'AI' | 'FALLBACK';
+  origin: "AI" | "FALLBACK";
 }

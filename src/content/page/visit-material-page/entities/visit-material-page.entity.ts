@@ -5,8 +5,8 @@ import { TestamentType } from "../enums/testament-type.enum";
 
 @Entity("visit_material_pages")
 export class VisitMaterialsPageEntity extends BaseEntity {
-  @Index('uq_visit_material_source_lesson', { unique: true })
-  @Column({ type: 'varchar', length: 36, nullable: true })
+  @Index("uq_visit_material_source_lesson", { unique: true })
+  @Column({ type: "varchar", length: 36, nullable: true })
   sourceLessonId: string | null;
 
   @Column()

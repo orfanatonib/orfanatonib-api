@@ -1,17 +1,17 @@
 export const DOCX_HALF_POINTS_PER_POINT = 2;
 export const CSS_PIXELS_PER_POINT = 4 / 3;
 export const DOCX_LINE_UNITS_PER_LINE = 240;
-export const DOCUMENT_LINK_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:'];
+export const DOCUMENT_LINK_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
 export const DOCUMENT_MAX_FONT_SIZE_PT = 96;
 export const DOCUMENT_MAX_LINE_HEIGHT = 4;
 export const DOCUMENT_MAX_TABLE_SPAN = 100;
 /** Default body run size, in half-points (12 pt). */
 export const DOCUMENT_DEFAULT_FONT_SIZE = 24;
-export const DOCUMENT_DEFAULT_COLOR = '000000';
-export const DOCUMENT_LINK_COLOR = '0563C1';
-export const DOCUMENT_DEFAULT_HIGHLIGHT = 'FFFF00';
-export const DOCUMENT_CODE_FONT = 'Courier New';
-export const DOCUMENT_BASE_FONT = 'Calibri';
+export const DOCUMENT_DEFAULT_COLOR = "000000";
+export const DOCUMENT_LINK_COLOR = "0563C1";
+export const DOCUMENT_DEFAULT_HIGHLIGHT = "FFFF00";
+export const DOCUMENT_CODE_FONT = "Courier New";
+export const DOCUMENT_BASE_FONT = "Calibri";
 /** Twips of indentation added per list nesting level. */
 export const DOCUMENT_LIST_INDENT = 360;
 
@@ -26,35 +26,35 @@ export const XML_NONCHARACTER_CODES: ReadonlySet<number> = new Set([
 
 /** CSS colour keywords the editor or pasted content may carry. */
 export const CSS_NAMED_COLORS: Readonly<Record<string, string>> = {
-  black: '000000',
-  white: 'FFFFFF',
-  red: 'FF0000',
-  green: '008000',
-  blue: '0000FF',
-  yellow: 'FFFF00',
-  orange: 'FFA500',
-  purple: '800080',
-  pink: 'FFC0CB',
-  brown: 'A52A2A',
-  gray: '808080',
-  grey: '808080',
-  silver: 'C0C0C0',
-  navy: '000080',
-  teal: '008080',
-  maroon: '800000',
-  olive: '808000',
-  lime: '00FF00',
-  aqua: '00FFFF',
-  cyan: '00FFFF',
-  fuchsia: 'FF00FF',
-  magenta: 'FF00FF',
+  black: "000000",
+  white: "FFFFFF",
+  red: "FF0000",
+  green: "008000",
+  blue: "0000FF",
+  yellow: "FFFF00",
+  orange: "FFA500",
+  purple: "800080",
+  pink: "FFC0CB",
+  brown: "A52A2A",
+  gray: "808080",
+  grey: "808080",
+  silver: "C0C0C0",
+  navy: "000080",
+  teal: "008080",
+  maroon: "800000",
+  olive: "808000",
+  lime: "00FF00",
+  aqua: "00FFFF",
+  cyan: "00FFFF",
+  fuchsia: "FF00FF",
+  magenta: "FF00FF",
 };
 
 /** Labels left in English by early generations, shown translated in the PDF. */
 export const LEGACY_DOCUMENT_LABELS: Readonly<Record<string, string>> = {
-  'FUN MECHANICS': 'MECÂNICAS DIVERTIDAS',
-  AGES5TO7: 'CRIANÇAS DE 5 A 7 ANOS',
-  AGES8TO11: 'CRIANÇAS DE 8 A 11 ANOS',
+  "FUN MECHANICS": "MECÂNICAS DIVERTIDAS",
+  AGES5TO7: "CRIANÇAS DE 5 A 7 ANOS",
+  AGES8TO11: "CRIANÇAS DE 8 A 11 ANOS",
 };
 
 /** Pixel boxes (96 dpi) of the artwork pages built by the exporter. */

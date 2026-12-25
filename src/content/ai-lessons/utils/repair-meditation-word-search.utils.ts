@@ -2,11 +2,11 @@ import {
   MEDITATION_GRID_MINIMUM_ROWS,
   MEDITATION_WORD_SEARCH_MAX_WORD_LENGTH,
   MEDITATION_WORD_SEARCH_MAX_WORDS,
-} from '../constants/meditation-word-search.constants';
-import type { MeditationJson } from '../types/younger-meditation.types';
-import { isWordSearchGridRow } from './meditation-grid.utils';
-import { meditationWordSearchIssue } from './meditation-word-search.utils';
-import { buildMeditationWordSearchGrid } from './meditation-word-search-grid.utils';
+} from "../constants/meditation-word-search.constants";
+import type { MeditationJson } from "../types/younger-meditation.types";
+import { isWordSearchGridRow } from "./meditation-grid.utils";
+import { meditationWordSearchIssue } from "./meditation-word-search.utils";
+import { buildMeditationWordSearchGrid } from "./meditation-word-search-grid.utils";
 
 /**
  * Rebuild only recognizable broken text puzzles; ambiguous output still needs
@@ -20,12 +20,12 @@ export function repairMeditationWordSearch(
 ): MeditationJson {
   if (!Array.isArray(content.activities)) return content;
   const activities = content.activities.map((value: unknown) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value))
+    if (!value || typeof value !== "object" || Array.isArray(value))
       return value;
     const activity = value as MeditationJson;
     const instruction = activity.instruction;
     if (
-      typeof instruction !== 'string' ||
+      typeof instruction !== "string" ||
       (!force && !meditationWordSearchIssue(instruction))
     )
       return activity;
@@ -34,9 +34,9 @@ export function repairMeditationWordSearch(
     const words = list.split(/[,;]|\s+e\s+/i).map((word) =>
       word
         .trim()
-        .replace(/[.!?]+$/, '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[.!?]+$/, "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .toUpperCase(),
     );
     if (
@@ -73,12 +73,12 @@ export function repairMeditationWordSearch(
       ...lines.slice(0, start),
       ...grid,
       ...lines.slice(end),
-    ].join('\n');
+    ].join("\n");
     if (meditationWordSearchIssue(correctedInstruction)) return activity;
     return {
       ...activity,
       instruction: correctedInstruction,
-      answer: positions.join('\n'),
+      answer: positions.join("\n"),
     };
   });
   return { ...content, activities };

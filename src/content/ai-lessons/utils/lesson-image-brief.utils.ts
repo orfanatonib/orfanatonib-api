@@ -1,5 +1,5 @@
-import { lessonVisualStylePrompt } from './story-visual-mode.utils';
-import { createHash } from 'node:crypto';
+import { lessonVisualStylePrompt } from "./story-visual-mode.utils";
+import { createHash } from "node:crypto";
 import {
   IMAGE_BRIEF_BASE_PROMPT,
   IMAGE_BRIEF_FIELD,
@@ -8,26 +8,26 @@ import {
   LESSON_IMAGE_BRIEF,
   LESSON_IMAGE_BRIEF_SCHEMA,
   LESSON_IMAGE_BRIEF_SKIPPED_STAGES,
-} from '../constants/lesson-image-brief.constants';
-import { OWNED_ASSET_URLS_FIELD } from '../constants/lesson-asset.constants';
-import { LessonImageBriefOrigin } from '../enums/lesson-image-brief.enum';
-import { LessonStageType } from '../enums/lesson.enums';
-import type { LessonJsonObject } from '../types/lesson-generation.types';
+} from "../constants/lesson-image-brief.constants";
+import { OWNED_ASSET_URLS_FIELD } from "../constants/lesson-asset.constants";
+import { LessonImageBriefOrigin } from "../enums/lesson-image-brief.enum";
+import { LessonStageType } from "../enums/lesson.enums";
+import type { LessonJsonObject } from "../types/lesson-generation.types";
 import type {
   LessonImageBrief,
   LessonImageBriefPart,
   LessonImageBriefSource,
   LessonImageBriefSubject,
   LessonStructuredRequest,
-} from '../types/lesson-image-brief.types';
-import { lessonAssetListKey } from './lesson-studio-errors.utils';
-import { lessonAsObject } from './lesson-workflow.utils';
+} from "../types/lesson-image-brief.types";
+import { lessonAssetListKey } from "./lesson-studio-errors.utils";
+import { lessonAsObject } from "./lesson-workflow.utils";
 
 const text = (value: unknown, max: number): string =>
-  (typeof value === 'string' ? value.trim() : '').slice(0, max);
+  (typeof value === "string" ? value.trim() : "").slice(0, max);
 
 const sameName = (a: string, b: string): boolean =>
-  a.trim().toLocaleLowerCase('pt-BR') === b.trim().toLocaleLowerCase('pt-BR');
+  a.trim().toLocaleLowerCase("pt-BR") === b.trim().toLocaleLowerCase("pt-BR");
 
 export function imageBriefApplies(type: LessonStageType): boolean {
   return !LESSON_IMAGE_BRIEF_SKIPPED_STAGES.includes(type);
@@ -51,7 +51,7 @@ export function plannedImagesOf(
 
 /** Same plan, same fingerprint: an edit to the planned images invalidates the brief. */
 export function imagePlanFingerprint(planned: LessonJsonObject[]): string {
-  return createHash('sha256').update(JSON.stringify(planned)).digest('hex');
+  return createHash("sha256").update(JSON.stringify(planned)).digest("hex");
 }
 
 function subjects(value: unknown): LessonImageBriefSubject[] {
@@ -74,7 +74,7 @@ const namesIn = (
 ): string[] => [
   ...new Set(
     (Array.isArray(value) ? value : [])
-      .map((name) => (typeof name === 'string' ? name : ''))
+      .map((name) => (typeof name === "string" ? name : ""))
       .map((name) => known.find((item) => sameName(item.name, name))?.name)
       .filter((name): name is string => Boolean(name)),
   ),
@@ -94,7 +94,7 @@ export function parseImageBrief(
     raw.artDirection,
     LESSON_IMAGE_BRIEF.MAX_ART_DIRECTION_LENGTH,
   );
-  if (!artDirection) return { problem: 'direção de arte vazia' };
+  if (!artDirection) return { problem: "direção de arte vazia" };
   const cast = subjects(raw.cast);
   const settings = subjects(raw.settings);
   const answered = (Array.isArray(raw.parts) ? raw.parts : []).map((item) =>
@@ -144,11 +144,11 @@ export function readImageBrief(
   );
   if (!origin) return null;
   const parsed = parseImageBrief(stored, planned, origin);
-  if ('problem' in parsed) return null;
+  if ("problem" in parsed) return null;
   return {
     ...parsed.brief,
     createdAt:
-      typeof stored.createdAt === 'string'
+      typeof stored.createdAt === "string"
         ? stored.createdAt
         : parsed.brief.createdAt,
   };
@@ -231,7 +231,7 @@ const sheet = (
     .map((name) => known.find((item) => item.name === name))
     .filter((item): item is LessonImageBriefSubject => Boolean(item))
     .map((item) => `- ${item.name}: ${item.appearance}`);
-  return lines.length ? [heading, lines.join('\n')] : [];
+  return lines.length ? [heading, lines.join("\n")] : [];
 };
 
 /**
@@ -257,5 +257,5 @@ export function withImageBriefPart(
     ),
     IMAGE_BRIEF_PROMPT_HEADINGS.part,
     part.prompt,
-  ].join('\n\n');
+  ].join("\n\n");
 }

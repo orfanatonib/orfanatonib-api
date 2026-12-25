@@ -1,32 +1,32 @@
 import {
   OLDER_MEDITATION_CROSSWORD as C,
   OLDER_MEDITATION_PUZZLE_KEYWORD,
-} from '../constants/older-meditation-puzzle.constants';
+} from "../constants/older-meditation-puzzle.constants";
 import {
   MEDITATION_WORD_SEARCH_MAX_WORD_LENGTH,
   MEDITATION_WORD_SEARCH_MAX_WORDS,
-} from '../constants/meditation-word-search.constants';
-import { OlderMeditationMechanic as Mechanic } from '../enums/older-meditation.enums';
+} from "../constants/meditation-word-search.constants";
+import { OlderMeditationMechanic as Mechanic } from "../enums/older-meditation.enums";
 import type {
   OlderMeditationCrossword,
   OlderMeditationCrosswordPlacement as Placement,
   OlderMeditationPuzzle,
-} from '../types/older-meditation.types';
-import type { MeditationJson } from '../types/younger-meditation.types';
-import { isPuzzleGridRow } from './meditation-grid.utils';
-import { buildMeditationWordSearchGrid } from './meditation-word-search-grid.utils';
+} from "../types/older-meditation.types";
+import type { MeditationJson } from "../types/younger-meditation.types";
+import { isPuzzleGridRow } from "./meditation-grid.utils";
+import { buildMeditationWordSearchGrid } from "./meditation-word-search-grid.utils";
 
 const text = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : '';
+  typeof value === "string" ? value.trim() : "";
 
 /** A word as it is hidden in a grid: capitals, no accents, spaces or hyphens. */
 export function puzzleWord(value: string): string {
   return value
-    .replace(/[.!?:]+$/, '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[.!?:]+$/, "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
     .toUpperCase()
-    .replace(/[\s-]+/g, '');
+    .replace(/[\s-]+/g, "");
 }
 
 function wordList(value: string): string[] {
@@ -53,9 +53,9 @@ export function olderMeditationWordSearchWords(
   const fromList = listed ? wordList(listed) : [];
   if (fromList.length >= 2) return fromList;
   const plain = answers
-    .map((answer) => answer.split(':')[0])
+    .map((answer) => answer.split(":")[0])
     .filter((answer) => !/linha|coluna/i.test(answer));
-  return wordList(plain.join(','));
+  return wordList(plain.join(","));
 }
 
 /**
@@ -71,8 +71,8 @@ export function buildOlderMeditationWordSearch(
   const built = buildMeditationWordSearchGrid(words);
   if (!built) return null;
   return {
-    supportText: [`Palavras: ${words.join(', ')}`, ...built.rows].join('\n'),
-    answer: built.positions.join('\n'),
+    supportText: [`Palavras: ${words.join(", ")}`, ...built.rows].join("\n"),
+    answer: built.positions.join("\n"),
   };
 }
 
@@ -183,8 +183,8 @@ export function buildOlderMeditationCrossword(
   }
   // No shared letter: the word goes below the grid, on its own row.
   for (const item of pending) {
-    const rows = [...cells.keys()].map((cell) => Number(cell.split(':')[0]));
-    const columns = [...cells.keys()].map((cell) => Number(cell.split(':')[1]));
+    const rows = [...cells.keys()].map((cell) => Number(cell.split(":")[0]));
+    const columns = [...cells.keys()].map((cell) => Number(cell.split(":")[1]));
     put({
       ...item,
       across: true,
@@ -192,8 +192,8 @@ export function buildOlderMeditationCrossword(
       column: Math.min(...columns),
     });
   }
-  const rows = [...cells.keys()].map((cell) => Number(cell.split(':')[0]));
-  const columns = [...cells.keys()].map((cell) => Number(cell.split(':')[1]));
+  const rows = [...cells.keys()].map((cell) => Number(cell.split(":")[0]));
+  const columns = [...cells.keys()].map((cell) => Number(cell.split(":")[1]));
   const top = Math.min(...rows);
   const left = Math.min(...columns);
   const width = Math.max(Math.max(...columns) - left + 1, C.minimumSide);
@@ -205,19 +205,19 @@ export function buildOlderMeditationCrossword(
   const grid = Array.from({ length: height }, (_, row) =>
     Array.from({ length: width }, (_, column) => {
       const cell = key(row + top, column + left);
-      return numbers.get(cell) ?? (cells.has(cell) ? '.' : '#');
-    }).join(' '),
+      return numbers.get(cell) ?? (cells.has(cell) ? "." : "#");
+    }).join(" "),
   );
   const ordered = [...placed].sort((a, b) => a.number - b.number);
   return {
-    supportText: grid.join('\n'),
+    supportText: grid.join("\n"),
     answer: ordered
       .map(
         (p) =>
-          `${p.number}) ${p.word} (${p.across ? 'horizontal' : 'vertical'})`,
+          `${p.number}) ${p.word} (${p.across ? "horizontal" : "vertical"})`,
       )
-      .join('\n'),
-    directions: ordered.map((p) => (p.across ? 'horizontal' : 'vertical')),
+      .join("\n"),
+    directions: ordered.map((p) => (p.across ? "horizontal" : "vertical")),
   };
 }
 
@@ -240,7 +240,7 @@ export function olderMeditationPuzzleCommand(
 ): string {
   const keyword = OLDER_MEDITATION_PUZZLE_KEYWORD[mechanic as Mechanic];
   if (!keyword || keyword.pattern.test(`${context} ${command}`)) return command;
-  return [command, keyword.sentence].filter(Boolean).join(' ');
+  return [command, keyword.sentence].filter(Boolean).join(" ");
 }
 
 /** Crossword clues are the subitems: one clue and a one-word answer each. */
@@ -249,7 +249,7 @@ export function olderMeditationCrosswordAnswers(
 ): string[] | null {
   // "Muito amor" is two words: it cannot be one row of the grid.
   const answers = items.map((item) =>
-    /\s/.test(text(item.answer)) ? '' : puzzleWord(text(item.answer)),
+    /\s/.test(text(item.answer)) ? "" : puzzleWord(text(item.answer)),
   );
   return items.length >= C.minimumWords &&
     answers.every((answer) => /^[A-Z]+$/.test(answer))

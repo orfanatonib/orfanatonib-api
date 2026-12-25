@@ -7,15 +7,15 @@ import {
   AI_FAKE_TEXT,
   AI_SOURCE_DATA_END,
   AI_SOURCE_DATA_START,
-} from './constants';
-import { AiProviderMode, AiQueueMethod, AiQueueProviderName } from './enums';
-import { AiQueueRequest, AiQueueResponse } from './types';
-import { restoreAiBody } from './utils';
+} from "./constants";
+import { AiProviderMode, AiQueueMethod, AiQueueProviderName } from "./enums";
+import { AiQueueRequest, AiQueueResponse } from "./types";
+import { restoreAiBody } from "./utils";
 
 type JsonRecord = Record<string, unknown>;
 
 function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** `fake` só vale fora de produção: lá, o modo simulado quebraria a IA em silêncio. */
@@ -23,7 +23,7 @@ export function resolveAiProviderMode(
   value: string | undefined,
   nodeEnv: string | undefined,
 ): AiProviderMode {
-  return value === String(AiProviderMode.FAKE) && nodeEnv !== 'production'
+  return value === String(AiProviderMode.FAKE) && nodeEnv !== "production"
     ? AiProviderMode.FAKE
     : AiProviderMode.LIVE;
 }
@@ -34,7 +34,7 @@ export function extractSourceData(body: unknown): JsonRecord {
   const decoded: unknown = JSON.parse(text);
   const strings: string[] = [];
   const walk = (value: unknown) => {
-    if (typeof value === 'string') strings.push(value);
+    if (typeof value === "string") strings.push(value);
     else if (Array.isArray(value)) value.forEach(walk);
     else if (isRecord(value)) Object.values(value).forEach(walk);
   };
@@ -61,16 +61,16 @@ export function extractSourceData(body: unknown): JsonRecord {
 function hasEchoedVerse(value: unknown): boolean {
   return (
     isRecord(value) &&
-    typeof value.text === 'string' &&
+    typeof value.text === "string" &&
     value.text.trim().length > 0
   );
 }
 
 function schemaType(schema: JsonRecord): string | undefined {
   const type = schema.type;
-  if (typeof type === 'string') return type;
+  if (typeof type === "string") return type;
   if (Array.isArray(type))
-    return type.find((t): t is string => typeof t === 'string' && t !== 'null');
+    return type.find((t): t is string => typeof t === "string" && t !== "null");
   return undefined;
 }
 
@@ -88,7 +88,7 @@ export function fakeFromSchema(
   const variants = schema.anyOf ?? schema.oneOf;
   if (Array.isArray(variants) && variants.length)
     return fakeFromSchema(
-      variants.find((v) => isRecord(v) && schemaType(v) !== 'null') ??
+      variants.find((v) => isRecord(v) && schemaType(v) !== "null") ??
         variants[0],
       source,
       key,
@@ -96,40 +96,40 @@ export function fakeFromSchema(
   if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
   const echoed = key === undefined ? undefined : source[key];
   switch (schemaType(schema)) {
-    case 'object': {
+    case "object": {
       const properties = isRecord(schema.properties) ? schema.properties : {};
       const nested = isRecord(echoed) ? echoed : source;
       return Object.fromEntries(
         Object.entries(properties).map(([name, child]) => [
           name,
-          name === 'memoryVerse' && !hasEchoedVerse(nested[name])
+          name === "memoryVerse" && !hasEchoedVerse(nested[name])
             ? { ...AI_FAKE_MEMORY_VERSE }
             : fakeFromSchema(child, nested, name),
         ]),
       );
     }
-    case 'array': {
+    case "array": {
       if (Array.isArray(echoed)) return echoed;
-      const min = typeof schema.minItems === 'number' ? schema.minItems : 0;
+      const min = typeof schema.minItems === "number" ? schema.minItems : 0;
       return Array.from({ length: min }, () =>
         fakeFromSchema(schema.items, {}, undefined),
       );
     }
-    case 'boolean':
+    case "boolean":
       return key !== undefined && key in AI_FAKE_BOOLEANS
         ? AI_FAKE_BOOLEANS[key]
-        : typeof echoed === 'boolean'
+        : typeof echoed === "boolean"
           ? echoed
           : false;
-    case 'integer':
-    case 'number':
-      return typeof echoed === 'number'
+    case "integer":
+    case "number":
+      return typeof echoed === "number"
         ? echoed
-        : typeof schema.minimum === 'number'
+        : typeof schema.minimum === "number"
           ? schema.minimum
           : 0;
-    case 'string':
-      return typeof echoed === 'string' ? echoed : AI_FAKE_TEXT;
+    case "string":
+      return typeof echoed === "string" ? echoed : AI_FAKE_TEXT;
     default:
       return echoed ?? null;
   }
@@ -150,12 +150,12 @@ function wantsGeminiImage(body: JsonRecord): boolean {
   const config = isRecord(body.generationConfig) ? body.generationConfig : {};
   return (
     Array.isArray(config.responseModalities) &&
-    config.responseModalities.some((m) => String(m).toUpperCase() === 'IMAGE')
+    config.responseModalities.some((m) => String(m).toUpperCase() === "IMAGE")
   );
 }
 
 function ok(data: unknown): AiQueueResponse {
-  return { data, status: 200, headers: { 'x-ai-provider-mode': 'fake' } };
+  return { data, status: 200, headers: { "x-ai-provider-mode": "fake" } };
 }
 
 /**
@@ -173,25 +173,25 @@ export function fakeAiResponse(request: AiQueueRequest): AiQueueResponse {
     return request.provider === AiQueueProviderName.OPENAI
       ? ok({
           data: [
-            { id: AI_FAKE_MODELS.text, object: 'model' },
-            { id: AI_FAKE_MODELS.image, object: 'model' },
+            { id: AI_FAKE_MODELS.text, object: "model" },
+            { id: AI_FAKE_MODELS.image, object: "model" },
           ],
         })
       : ok({
           models: [
             {
               name: `models/${AI_FAKE_MODELS.text}`,
-              supportedGenerationMethods: ['generateContent'],
+              supportedGenerationMethods: ["generateContent"],
             },
             {
               name: `models/${AI_FAKE_MODELS.image}`,
-              supportedGenerationMethods: ['generateContent'],
+              supportedGenerationMethods: ["generateContent"],
             },
           ],
         });
 
   if (request.provider === AiQueueProviderName.OPENAI) {
-    if (path.startsWith('/v1/images/'))
+    if (path.startsWith("/v1/images/"))
       return ok({ data: [{ b64_json: AI_FAKE_PNG_BASE64 }] });
     const schema = openAiSchema(json);
     const text = schema
@@ -199,22 +199,22 @@ export function fakeAiResponse(request: AiQueueRequest): AiQueueResponse {
       : AI_FAKE_TEXT;
     return ok({
       id: AI_FAKE_RESPONSE_ID,
-      status: 'completed',
+      status: "completed",
       output: [
         {
-          type: 'message',
-          role: 'assistant',
-          content: [{ type: 'output_text', text }],
+          type: "message",
+          role: "assistant",
+          content: [{ type: "output_text", text }],
         },
       ],
       usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
     });
   }
 
-  if (path.endsWith('/interactions'))
+  if (path.endsWith("/interactions"))
     return ok({
-      status: 'completed',
-      outputs: [{ type: 'text', text: AI_FAKE_TEXT }],
+      status: "completed",
+      outputs: [{ type: "text", text: AI_FAKE_TEXT }],
     });
   if (wantsGeminiImage(json))
     return ok({
@@ -223,11 +223,11 @@ export function fakeAiResponse(request: AiQueueRequest): AiQueueResponse {
           content: {
             parts: [
               {
-                inlineData: { mimeType: 'image/png', data: AI_FAKE_PNG_BASE64 },
+                inlineData: { mimeType: "image/png", data: AI_FAKE_PNG_BASE64 },
               },
             ],
           },
-          finishReason: 'STOP',
+          finishReason: "STOP",
         },
       ],
     });
@@ -244,7 +244,7 @@ export function fakeAiResponse(request: AiQueueRequest): AiQueueResponse {
             },
           ],
         },
-        finishReason: 'STOP',
+        finishReason: "STOP",
       },
     ],
     usageMetadata: { totalTokenCount: 0 },

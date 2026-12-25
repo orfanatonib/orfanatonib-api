@@ -1,26 +1,26 @@
-import { waitForAiJob } from './wait-for-ai-job.utils';
-import { ConfigService } from '@nestjs/config';
-import { Queue, QueueEvents, Worker } from 'bullmq';
-import Redis from 'ioredis';
-import { AxiosError } from 'axios';
-import { AiRequestQueueService } from './ai-request-queue.service';
-import { AiRequestProcessor } from './ai-request.processor';
-import { AiQueueFeature, AiQueueFailure } from './enums';
-import { AI_QUEUE } from './constants';
+import { waitForAiJob } from "./wait-for-ai-job.utils";
+import { ConfigService } from "@nestjs/config";
+import { Queue, QueueEvents, Worker } from "bullmq";
+import Redis from "ioredis";
+import { AxiosError } from "axios";
+import { AiRequestQueueService } from "./ai-request-queue.service";
+import { AiRequestProcessor } from "./ai-request.processor";
+import { AiQueueFeature, AiQueueFailure } from "./enums";
+import { AI_QUEUE } from "./constants";
 
-jest.mock('./wait-for-ai-job.utils');
+jest.mock("./wait-for-ai-job.utils");
 const completion = jest.mocked(waitForAiJob);
 
-jest.mock('bullmq', () => ({
+jest.mock("bullmq", () => ({
   Queue: jest.fn(),
   QueueEvents: jest.fn(),
   Worker: jest.fn(),
 }));
-jest.mock('ioredis', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock("ioredis", () => ({ __esModule: true, default: jest.fn() }));
 
-describe('central AI queue', () => {
+describe("central AI queue", () => {
   const redis = {
-    status: 'ready',
+    status: "ready",
     on: jest.fn(),
     connect: jest.fn(),
     disconnect: jest.fn(),
@@ -48,20 +48,20 @@ describe('central AI queue', () => {
   const processor = { process: jest.fn() };
   let service: AiRequestQueueService;
   const options = { feature: AiQueueFeature.LESSONS, timeout: 120000 };
-  const url = 'https://api.openai.com/v1/responses';
+  const url = "https://api.openai.com/v1/responses";
 
   beforeEach(() => {
     jest.resetAllMocks();
-    redis.status = 'ready';
+    redis.status = "ready";
     redis.connect.mockResolvedValue(undefined);
-    redis.set.mockResolvedValue('OK');
+    redis.set.mockResolvedValue("OK");
     redis.del.mockResolvedValue(1);
     // Outage tests must not sleep through the real reconnection budget.
-    jest.replaceProperty(AI_QUEUE, 'reconnectWaitMs', 0 as never);
+    jest.replaceProperty(AI_QUEUE, "reconnectWaitMs", 0 as never);
     redis.getdel.mockResolvedValue(
       JSON.stringify({
         success: true,
-        response: { data: { output: 'answer' }, status: 200, headers: {} },
+        response: { data: { output: "answer" }, status: 200, headers: {} },
       }),
     );
     queue.add.mockResolvedValue(job);
@@ -72,14 +72,17 @@ describe('central AI queue', () => {
     worker.run.mockResolvedValue(undefined);
     job.remove.mockResolvedValue(undefined);
     completion.mockResolvedValue({
-      resultKey: 'orfanato:local:test:llm-result:request',
+      resultKey: "orfanato:local:test:llm-result:request",
     });
     jest.mocked(Redis).mockImplementation(() => redis as unknown as Redis);
     jest.mocked(Queue).mockImplementation(() => queue as never);
     jest.mocked(QueueEvents).mockImplementation(() => events as never);
     jest.mocked(Worker).mockImplementation(() => worker as never);
     service = new AiRequestQueueService(
-      new ConfigService({ AI_QUEUE_PREFIX: 'orfanato:local:test', AI_QUEUE_CONCURRENCY: 2 }),
+      new ConfigService({
+        AI_QUEUE_PREFIX: "orfanato:local:test",
+        AI_QUEUE_CONCURRENCY: 2,
+      }),
       processor as unknown as AiRequestProcessor,
     );
   });
@@ -92,7 +95,7 @@ describe('central AI queue', () => {
       .map(([key]) => key)
       .filter((key) => /^orfanato:local:test:llm-cancel:/.test(key));
 
-  it('sets Redis global concurrency before consuming and disables extra provider retries in BullMQ', async () => {
+  it("sets Redis global concurrency before consuming and disables extra provider retries in BullMQ", async () => {
     await service.onModuleInit();
     expect(queue.setGlobalConcurrency).toHaveBeenCalledWith(2);
     expect(queue.setGlobalConcurrency.mock.invocationCallOrder[0]).toBeLessThan(
@@ -101,7 +104,7 @@ describe('central AI queue', () => {
     expect(Queue).toHaveBeenCalledWith(
       AI_QUEUE.name,
       expect.objectContaining({
-        prefix: 'orfanato:local:test',
+        prefix: "orfanato:local:test",
         defaultJobOptions: expect.objectContaining({ attempts: 1 }) as unknown,
       }),
     );
@@ -116,65 +119,67 @@ describe('central AI queue', () => {
     );
   });
 
-  it('enqueues the request and consumes/removes its expiring response', async () => {
+  it("enqueues the request and consumes/removes its expiring response", async () => {
     await service.onModuleInit();
     await expect(
-      service.post(url, { model: 'pinned-model', input: 'prompt' }, options),
-    ).resolves.toMatchObject({ data: { output: 'answer' } });
+      service.post(url, { model: "pinned-model", input: "prompt" }, options),
+    ).resolves.toMatchObject({ data: { output: "answer" } });
     const request: unknown = queue.add.mock.calls[0][1];
     expect(request).toMatchObject({
-      provider: 'openai',
-      feature: 'lessons',
-      method: 'POST',
-      body: { json: { model: 'pinned-model' } },
+      provider: "openai",
+      feature: "lessons",
+      method: "POST",
+      body: { json: { model: "pinned-model" } },
     });
-    expect(request).not.toHaveProperty('headers');
-    expect(request).not.toHaveProperty('apiKey');
+    expect(request).not.toHaveProperty("headers");
+    expect(request).not.toHaveProperty("apiKey");
     expect(completion).toHaveBeenCalledWith(
       job,
       queue,
       events,
       AI_QUEUE.waitMs + options.timeout + AI_QUEUE.terminalGraceMs,
     );
-    expect(redis.getdel).toHaveBeenCalledWith('orfanato:local:test:llm-result:request');
+    expect(redis.getdel).toHaveBeenCalledWith(
+      "orfanato:local:test:llm-result:request",
+    );
     expect(job.remove).toHaveBeenCalled();
   });
 
-  it('also enqueues model catalog GET requests', async () => {
+  it("also enqueues model catalog GET requests", async () => {
     await service.onModuleInit();
-    await service.get('https://api.openai.com/v1/models', {
+    await service.get("https://api.openai.com/v1/models", {
       feature: AiQueueFeature.PROVIDER_SETTINGS,
       timeout: 5000,
     });
     expect(queue.add).toHaveBeenCalledWith(
       AI_QUEUE.jobName,
-      expect.objectContaining({ method: 'GET', feature: 'provider_settings' }),
+      expect.objectContaining({ method: "GET", feature: "provider_settings" }),
       expect.any(Object),
     );
   });
 
-  it('fails closed before initialization and during Redis outages', async () => {
+  it("fails closed before initialization and during Redis outages", async () => {
     await expect(service.post(url, {}, options)).rejects.toThrow(
-      'indisponível',
+      "indisponível",
     );
     await service.onModuleInit();
-    redis.status = 'reconnecting';
+    redis.status = "reconnecting";
     await expect(service.post(url, {}, options)).rejects.toThrow(
-      'indisponível',
+      "indisponível",
     );
     expect(processor.process).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
 
-  it('keeps the API booting without Redis, degrades AI routes and retries the startup', async () => {
+  it("keeps the API booting without Redis, degrades AI routes and retries the startup", async () => {
     jest.useFakeTimers();
     try {
-      redis.connect.mockRejectedValue(new Error('connect ECONNREFUSED'));
+      redis.connect.mockRejectedValue(new Error("connect ECONNREFUSED"));
       await expect(service.onModuleInit()).resolves.toBeUndefined();
       expect(redis.disconnect).toHaveBeenCalled();
       expect(worker.run).not.toHaveBeenCalled();
       await expect(service.post(url, {}, options)).rejects.toThrow(
-        'indisponível',
+        "indisponível",
       );
       redis.connect.mockResolvedValue(undefined);
       await jest.advanceTimersByTimeAsync(AI_QUEUE.startRetryMs);
@@ -187,26 +192,26 @@ describe('central AI queue', () => {
     }
   });
 
-  it('waits briefly for Redis to come back instead of failing the request', async () => {
-    jest.replaceProperty(AI_QUEUE, 'reconnectWaitMs', 2000 as never);
+  it("waits briefly for Redis to come back instead of failing the request", async () => {
+    jest.replaceProperty(AI_QUEUE, "reconnectWaitMs", 2000 as never);
     await service.onModuleInit();
-    redis.status = 'reconnecting';
-    setTimeout(() => (redis.status = 'ready'), 300);
+    redis.status = "reconnecting";
+    setTimeout(() => (redis.status = "ready"), 300);
     await expect(service.post(url, {}, options)).resolves.toMatchObject({
       status: 200,
     });
   });
 
-  it('identifies the producer, keeps it alive and prioritizes interactive lookups', async () => {
+  it("identifies the producer, keeps it alive and prioritizes interactive lookups", async () => {
     await service.onModuleInit();
     expect(redis.set).toHaveBeenCalledWith(
       expect.stringMatching(/^orfanato:local:test:llm-producer:/),
-      '1',
-      'PX',
+      "1",
+      "PX",
       AI_QUEUE.producerTtlMs,
     );
     await service.post(url, {}, options);
-    await service.get('https://api.openai.com/v1/models', {
+    await service.get("https://api.openai.com/v1/models", {
       feature: AiQueueFeature.PROVIDER_SETTINGS,
       timeout: 5000,
       waitMs: 10_000,
@@ -231,7 +236,7 @@ describe('central AI queue', () => {
     );
   });
 
-  it('surfaces transport failures such as a missing credential as queue failures', async () => {
+  it("surfaces transport failures such as a missing credential as queue failures", async () => {
     await service.onModuleInit();
     redis.getdel.mockResolvedValue(
       JSON.stringify({
@@ -245,25 +250,25 @@ describe('central AI queue', () => {
     );
     await expect(service.post(url, {}, options)).rejects.toMatchObject({
       reason: AiQueueFailure.CREDENTIAL_MISSING,
-      message: expect.stringContaining('API_KEY não configurada') as unknown,
+      message: expect.stringContaining("API_KEY não configurada") as unknown,
     });
   });
 
-  it.each(['add', 'wait'])(
-    'cancels ambiguous %s failures without direct fallback',
+  it.each(["add", "wait"])(
+    "cancels ambiguous %s failures without direct fallback",
     async (phase) => {
       await service.onModuleInit();
-      if (phase === 'add') queue.add.mockRejectedValue(new Error('timeout'));
-      else completion.mockRejectedValue(new Error('timeout'));
+      if (phase === "add") queue.add.mockRejectedValue(new Error("timeout"));
+      else completion.mockRejectedValue(new Error("timeout"));
       await expect(service.post(url, {}, options)).rejects.toThrow(
-        'indisponível',
+        "indisponível",
       );
       expect(cancelKeys()).toHaveLength(1);
       expect(processor.process).not.toHaveBeenCalled();
     },
   );
 
-  it('preserves sanitized provider HTTP errors for feature retry policies', async () => {
+  it("preserves sanitized provider HTTP errors for feature retry policies", async () => {
     await service.onModuleInit();
     redis.getdel.mockResolvedValue(
       JSON.stringify({
@@ -272,7 +277,7 @@ describe('central AI queue', () => {
           status: 429,
           headers: {},
           freeTierQuota: false,
-          providerCode: 'rate_limit_exceeded',
+          providerCode: "rate_limit_exceeded",
         },
       }),
     );
@@ -284,22 +289,22 @@ describe('central AI queue', () => {
   });
 
   it.each([AiQueueFailure.EXPIRED, AiQueueFailure.RESULT_EXPIRED])(
-    'reports expired work/result %s',
+    "reports expired work/result %s",
     async (reason) => {
       await service.onModuleInit();
       if (reason === AiQueueFailure.EXPIRED)
         completion.mockRejectedValue(new Error(reason));
       else redis.getdel.mockResolvedValue(null);
       await expect(service.post(url, {}, options)).rejects.toThrow(
-        'tempo de espera',
+        "tempo de espera",
       );
     },
   );
 
-  it('rejects arbitrary destinations and invalid timeouts before enqueueing', async () => {
+  it("rejects arbitrary destinations and invalid timeouts before enqueueing", async () => {
     await service.onModuleInit();
     await expect(
-      service.post('http://localhost', {}, options),
+      service.post("http://localhost", {}, options),
     ).rejects.toThrow();
     await expect(
       service.post(url, {}, { ...options, timeout: -1 }),
@@ -307,11 +312,11 @@ describe('central AI queue', () => {
     expect(queue.add).not.toHaveBeenCalled();
   });
 
-  it('stops accepting requests after shutdown', async () => {
+  it("stops accepting requests after shutdown", async () => {
     await service.onModuleInit();
     await service.onModuleDestroy();
     await expect(service.post(url, {}, options)).rejects.toThrow(
-      'indisponível',
+      "indisponível",
     );
     expect(worker.close).toHaveBeenCalledWith(true);
   });

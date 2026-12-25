@@ -1,11 +1,11 @@
-import { spawn } from 'node:child_process';
-import type { SofficeExecOptions } from '../types/pdf-conversion.types';
+import { spawn } from "node:child_process";
+import type { SofficeExecOptions } from "../types/pdf-conversion.types";
 
 function killProcessGroup(pid: number | undefined): void {
   if (!pid) return;
   try {
     // Negative pid: the whole group, i.e. `soffice` and its `soffice.bin` child.
-    process.kill(-pid, 'SIGKILL');
+    process.kill(-pid, "SIGKILL");
   } catch {
     // Group already gone.
   }
@@ -24,9 +24,9 @@ export function runSofficeProcess(
   return new Promise<void>((resolve, reject) => {
     const child = spawn(file, [...args], {
       detached: true,
-      stdio: ['ignore', 'ignore', 'pipe'],
+      stdio: ["ignore", "ignore", "pipe"],
     });
-    let stderr = '';
+    let stderr = "";
     let settled = false;
     const finish = (error?: Error): void => {
       if (settled) return;
@@ -44,11 +44,11 @@ export function runSofficeProcess(
         ),
       options.timeout,
     );
-    child.stderr?.on('data', (chunk: Buffer) => {
-      if (stderr.length < options.maxBuffer) stderr += chunk.toString('utf8');
+    child.stderr?.on("data", (chunk: Buffer) => {
+      if (stderr.length < options.maxBuffer) stderr += chunk.toString("utf8");
     });
-    child.on('error', (error) => finish(error));
-    child.on('close', (code, signal) =>
+    child.on("error", (error) => finish(error));
+    child.on("close", (code, signal) =>
       finish(
         code === 0
           ? undefined

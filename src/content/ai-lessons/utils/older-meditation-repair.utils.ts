@@ -1,8 +1,8 @@
 import {
   OlderMeditationGoal as Goal,
   OlderMeditationMechanic as Mechanic,
-} from '../enums/older-meditation.enums';
-import type { MeditationJson } from '../types/younger-meditation.types';
+} from "../enums/older-meditation.enums";
+import type { MeditationJson } from "../types/younger-meditation.types";
 
 const CHOICE_MARKER = /^\s*(?:\(\s*[a-e1-9]?\s*\)|[a-e1-9][.)\-:])\s*/i;
 
@@ -12,31 +12,31 @@ const OPTION_MARKER = /^\s*(?:\(\s*[a-e1-9]\s*\)|[a-e1-9][.)])\s+/i;
 const PROMPT_MARKER = /^\s*(?:\(\s*[a-f1-9]\s*\)|[a-f1-9][.)])\s+/i;
 
 const TRUE_FALSE_SYNONYMS: Record<string, string> = {
-  v: 'verdadeiro',
-  certo: 'verdadeiro',
-  correto: 'verdadeiro',
-  sim: 'verdadeiro',
-  f: 'falso',
-  errado: 'falso',
-  incorreto: 'falso',
-  nao: 'falso',
+  v: "verdadeiro",
+  certo: "verdadeiro",
+  correto: "verdadeiro",
+  sim: "verdadeiro",
+  f: "falso",
+  errado: "falso",
+  incorreto: "falso",
+  nao: "falso",
 };
 
 const plain = (value: string): string =>
   value
-    .replace(CHOICE_MARKER, '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(CHOICE_MARKER, "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
 const text = (value: unknown): string =>
-  typeof value === 'string' ? value.trim() : '';
+  typeof value === "string" ? value.trim() : "";
 
 const withoutMarkdown = (value: unknown): unknown =>
-  typeof value === 'string'
-    ? value.replace(/\*\*/g, '').replace(/^\s*#{1,6}\s+/gm, '')
+  typeof value === "string"
+    ? value.replace(/\*\*/g, "").replace(/^\s*#{1,6}\s+/gm, "")
     : value;
 
 /**
@@ -82,11 +82,11 @@ export function repairOlderMeditationActivity(
   const subitems = Array.isArray(activity.subitems)
     ? activity.subitems.map((raw) => {
         const item =
-          raw && typeof raw === 'object' ? (raw as MeditationJson) : {};
+          raw && typeof raw === "object" ? (raw as MeditationJson) : {};
         // "( ) (A) Ele foi" would print two markers: the sheet adds its own.
         const options = Array.isArray(item.options)
           ? item.options.map((option) =>
-              text(withoutMarkdown(option)).replace(OPTION_MARKER, ''),
+              text(withoutMarkdown(option)).replace(OPTION_MARKER, ""),
             )
           : item.options;
         const answer = text(item.answer);
@@ -97,7 +97,7 @@ export function repairOlderMeditationActivity(
         return {
           ...item,
           // The sheet letters the subitems: "a) 1. É importante" loses the "1.".
-          prompt: text(withoutMarkdown(item.prompt)).replace(PROMPT_MARKER, ''),
+          prompt: text(withoutMarkdown(item.prompt)).replace(PROMPT_MARKER, ""),
           options,
           answer: matched ?? item.answer,
         };

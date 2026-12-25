@@ -2,7 +2,7 @@ import {
   MEDITATION_GRID_MINIMUM_ROWS,
   MEDITATION_GRID_MINIMUM_SPACED_CELLS,
   MEDITATION_GRID_MINIMUM_WIDTH,
-} from '../constants/meditation-word-search.constants';
+} from "../constants/meditation-word-search.constants";
 
 const LETTER_CELL = /^\p{Lu}$/u;
 const LETTER_ROW = /^\p{Lu}+$/u;
@@ -44,5 +44,5 @@ export function isPuzzleGridBlock(rows: readonly string[]): boolean {
 
 /** Grid letters without accents or spacing, as compared and printed. */
 export function gridRowCells(line: string): string {
-  return line.normalize('NFD').replace(/[̀-ͯ\s]/g, '').toUpperCase();
+  return line.normalize("NFD").replace(/[̀-ͯ\s]/g, "").toUpperCase();
 }

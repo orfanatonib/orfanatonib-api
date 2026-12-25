@@ -1,22 +1,25 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { AppConflictException, ErrorCode } from 'src/content/ai-lessons/compat/exceptions';
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonStageType, LessonStatus } from '../enums/lesson.enums';
-import { LessonWorkflowAction } from '../enums/lesson-failure-code.enum';
-import { LESSON_LLM_PROVIDER } from '../providers/lesson-llm.constants';
-import { LessonLlmProviderContract } from '../providers/lesson-llm.types';
-import { AiLessonsRepository } from '../repositories/ai-lessons.repository';
+import { Inject, Injectable } from "@nestjs/common";
+import {
+  AppConflictException,
+  ErrorCode,
+} from "src/content/ai-lessons/compat/exceptions";
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonStageType, LessonStatus } from "../enums/lesson.enums";
+import { LessonWorkflowAction } from "../enums/lesson-failure-code.enum";
+import { LESSON_LLM_PROVIDER } from "../providers/lesson-llm.constants";
+import { LessonLlmProviderContract } from "../providers/lesson-llm.types";
+import { AiLessonsRepository } from "../repositories/ai-lessons.repository";
 import {
   assertLessonMutable,
   lessonCurrentContent,
-} from '../utils/lesson-workflow.utils';
+} from "../utils/lesson-workflow.utils";
 import {
   lessonNotFound,
   stageNotFound,
-} from '../utils/lesson-studio-errors.utils';
-import { GenerateLessonCoverService } from './generate-lesson-cover.service';
-import { GetLessonService } from './get-lesson.service';
-import { LessonStudioSupportService } from './lesson-studio-support.service';
+} from "../utils/lesson-studio-errors.utils";
+import { GenerateLessonCoverService } from "./generate-lesson-cover.service";
+import { GetLessonService } from "./get-lesson.service";
+import { LessonStudioSupportService } from "./lesson-studio-support.service";
 
 const COVER_LOCKED_STATUSES: readonly LessonStatus[] = [
   LessonStatus.PUBLISHED,
@@ -46,7 +49,7 @@ export class UpdateLessonCoverService {
     if (!content)
       throw new AppConflictException(
         ErrorCode.LESSON_INVALID_STATE,
-        'Gere a lição completa (item 1) antes de criar a imagem de apresentação.',
+        "Gere a lição completa (item 1) antes de criar a imagem de apresentação.",
       );
 
     const provider = this.llm.createAttemptProvider
@@ -72,7 +75,7 @@ export class UpdateLessonCoverService {
         if (lockedStage?.currentVersionId !== stage.currentVersionId)
           throw new AppConflictException(
             ErrorCode.LESSON_INVALID_STATE,
-            'A lição completa mudou enquanto a imagem era gerada. Tente novamente.',
+            "A lição completa mudou enquanto a imagem era gerada. Tente novamente.",
           );
         replaced = locked.coverImageUrl;
         await this.repo.updateLesson(id, { coverImageUrl: url }, manager);
@@ -90,16 +93,16 @@ export class UpdateLessonCoverService {
 
   /** The route of a published material already shows its image: only a draft can change it. */
   private assertCanChange(
-    lesson: Pick<LessonEntity, 'status' | 'stages'>,
+    lesson: Pick<LessonEntity, "status" | "stages">,
   ): void {
     assertLessonMutable(
       lesson,
-      'Aguarde a geração ou a publicação em andamento antes de gerar a imagem de apresentação.',
+      "Aguarde a geração ou a publicação em andamento antes de gerar a imagem de apresentação.",
     );
     if (COVER_LOCKED_STATUSES.includes(lesson.status))
       throw new AppConflictException(
         ErrorCode.LESSON_INVALID_STATE,
-        'A imagem de apresentação de uma lição publicada ou arquivada não pode ser alterada.',
+        "A imagem de apresentação de uma lição publicada ou arquivada não pode ser alterada.",
       );
   }
 }

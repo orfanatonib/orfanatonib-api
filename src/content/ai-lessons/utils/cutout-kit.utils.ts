@@ -1,5 +1,5 @@
-import { ConflictException } from '@nestjs/common';
-import { CutoutCategory } from '../enums/lesson.enums';
+import { ConflictException } from "@nestjs/common";
+import { CutoutCategory } from "../enums/lesson.enums";
 import {
   CUTOUT_COVERAGE_COVERED,
   CUTOUT_COVERAGE_NOT_APPLICABLE,
@@ -10,8 +10,8 @@ import {
   CUTOUT_LABEL_MIN_TERM,
   CUTOUT_ITEM_SIZES,
   CUTOUT_SKY_KEYWORDS,
-} from '../constants/story-visual-quality.constants';
-import { lessonString } from '../utils';
+} from "../constants/story-visual-quality.constants";
+import { lessonString } from "../utils";
 
 type JsonObject = Record<string, unknown>;
 
@@ -19,7 +19,7 @@ const CATEGORIES: string[] = Object.values(CutoutCategory);
 const SKY_AND_NATURE: string = CutoutCategory.SKY_AND_NATURE;
 
 function asObject(value: unknown): JsonObject {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as JsonObject)
     : {};
 }
@@ -28,9 +28,9 @@ function normalize(value: string): string {
   return value
     .replace(/[“”«»]/g, '"')
     .replace(/[‘’]/g, "'")
-    .replace(/\s+/g, ' ')
+    .replace(/\s+/g, " ")
     .trim()
-    .toLocaleLowerCase('pt-BR');
+    .toLocaleLowerCase("pt-BR");
 }
 
 /**
@@ -42,9 +42,9 @@ function normalize(value: string): string {
  */
 function comparable(value: string): string {
   return normalize(value)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
@@ -86,7 +86,7 @@ function sentenceMentioning(label: string, story: string): string | null {
   // e, se não achar, as palavras com tamanho para identificar alguém.
   const terms = [
     whole,
-    ...whole.split(' ').filter((word) => word.length >= CUTOUT_LABEL_MIN_TERM),
+    ...whole.split(" ").filter((word) => word.length >= CUTOUT_LABEL_MIN_TERM),
   ];
   const sentences = storySentences(story);
   for (const term of terms) {
@@ -137,7 +137,7 @@ export function repairCutoutStoryEvidence(
         item.storyEvidence = sentence;
         requoted.push(label);
       } else {
-        item.storyEvidence = '';
+        item.storyEvidence = "";
         item.extra = true;
         demoted.push(label);
       }
@@ -178,7 +178,7 @@ export function normalizeCutoutKitStructure(generated: JsonObject): void {
   const present = new Set<string>();
 
   assets.forEach((asset, index) => {
-    asset.id = `kit-${String(index + 1).padStart(2, '0')}`;
+    asset.id = `kit-${String(index + 1).padStart(2, "0")}`;
     const items = Array.isArray(asset.items) ? asset.items.map(asObject) : [];
     for (const item of items) {
       if (!CUTOUT_ITEM_SIZES.includes(lessonString(item.size))) {
@@ -265,7 +265,7 @@ export function validateCutoutKit(
     : [];
   if (!completeStory.trim())
     throw new ConflictException(
-      'A lição aprovada precisa conter a narrativa completa antes de gerar os visuais.',
+      "A lição aprovada precisa conter a narrativa completa antes de gerar os visuais.",
     );
   if (quantity !== undefined && assets.length !== quantity)
     throw new ConflictException(
@@ -274,12 +274,12 @@ export function validateCutoutKit(
   const ids = assets.map((asset) => lessonString(asset.id).trim());
   if (
     ids.some(
-      (id, index) => id !== `kit-${String(index + 1).padStart(2, '0')}`,
+      (id, index) => id !== `kit-${String(index + 1).padStart(2, "0")}`,
     ) ||
     new Set(ids).size !== ids.length
   )
     throw new ConflictException(
-      'Os visuais do kit precisam usar IDs sequenciais no formato kit-01, kit-02 e assim por diante.',
+      "Os visuais do kit precisam usar IDs sequenciais no formato kit-01, kit-02 e assim por diante.",
     );
 
   const presentCategories = new Set<string>();
@@ -356,20 +356,20 @@ export function validateCutoutKit(
 
   if (!presentCategories.has(CutoutCategory.CHARACTERS))
     throw new ConflictException(
-      'O kit precisa conter ao menos uma prancha de personagens.',
+      "O kit precisa conter ao menos uma prancha de personagens.",
     );
   if (
     !presentCategories.has(CutoutCategory.SCENERY) &&
     !presentCategories.has(CutoutCategory.BUILDINGS)
   )
     throw new ConflictException(
-      'O kit precisa conter ao menos uma prancha de cenário ou construções.',
+      "O kit precisa conter ao menos uma prancha de cenário ou construções.",
     );
   if (!presentCategories.has(CutoutCategory.SKY_AND_NATURE))
     throw new ConflictException(
       CUTOUT_SKY_KEYWORDS.test(completeStory)
-        ? 'A lição menciona período do dia, clima ou corpos celestes: o kit precisa de itens SKY_AND_NATURE correspondentes.'
-        : 'O kit precisa de uma prancha SKY_AND_NATURE com o conjunto mínimo (nuvens, sol, pássaros).',
+        ? "A lição menciona período do dia, clima ou corpos celestes: o kit precisa de itens SKY_AND_NATURE correspondentes."
+        : "O kit precisa de uma prancha SKY_AND_NATURE com o conjunto mínimo (nuvens, sol, pássaros).",
     );
   const sheets = quantity ?? assets.length;
   if (sheets > 4 && extraCount < sheets - 4)

@@ -1,9 +1,9 @@
-import { OpenAiReasoningEffort } from '../constants/ai-provider-settings.constants';
+import { OpenAiReasoningEffort } from "../constants/ai-provider-settings.constants";
 
 export function supportsOpenAiReasoning(model: string): boolean {
   return (
     /^(?:gpt-[56](?:[.-]|$)|o[134](?:-|$))/.test(model) &&
-    !model.includes('-chat')
+    !model.includes("-chat")
   );
 }
 
@@ -17,7 +17,7 @@ export function openAiReasoningEffort(
   model: string,
   configured: string | undefined,
 ): string | undefined {
-  const effort = (configured ?? '').trim();
+  const effort = (configured ?? "").trim();
   if (!effort || !supportsOpenAiReasoning(model)) return undefined;
   if (effort === String(OpenAiReasoningEffort.NONE) && isOpenAiOSeries(model))
     return undefined;

@@ -1,4 +1,4 @@
-import { OlderMeditationMechanic } from '../enums/older-meditation.enums';
+import { OlderMeditationMechanic } from "../enums/older-meditation.enums";
 
 /** Limits of the crossword the server lays out from the clue answers. */
 export const OLDER_MEDITATION_CROSSWORD = {
@@ -18,11 +18,11 @@ export const OLDER_MEDITATION_PUZZLE_KEYWORD: Partial<
 > = {
   [OlderMeditationMechanic.WORD_SEARCH]: {
     pattern: /caça[ -]palavras/i,
-    sentence: 'Resolva o caça-palavras.',
+    sentence: "Resolva o caça-palavras.",
   },
   [OlderMeditationMechanic.CROSSWORD]: {
     pattern: /cruzadinha/i,
-    sentence: 'Resolva a cruzadinha.',
+    sentence: "Resolva a cruzadinha.",
   },
 };
 
@@ -34,7 +34,7 @@ export const OLDER_MEDITATION_SILENT_SUBITEM_MECHANICS: readonly OlderMeditation
  * Right/wrong statements with exactly these options print as "(   ) frase":
  * the child writes C or E, or marks the right ones, as in the printed sheets.
  */
-export const OLDER_MEDITATION_MARK_OPTIONS = ['certo', 'errado'] as const;
+export const OLDER_MEDITATION_MARK_OPTIONS = ["certo", "errado"] as const;
 
 /** Mechanics whose artwork is the exercise itself, not a scene of the story. */
 export const OLDER_MEDITATION_EXECUTABLE_ART_MECHANICS: readonly OlderMeditationMechanic[] =

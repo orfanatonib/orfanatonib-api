@@ -1,57 +1,57 @@
-import axios from 'axios';
-import { ConfigService } from '@nestjs/config';
-import { GetAiProviderSettingsService } from 'src/content/ai-lessons/services/get-ai-provider-settings.service';
-import { AiProviderTransportProvider } from './ai-provider-transport.provider';
+import axios from "axios";
+import { ConfigService } from "@nestjs/config";
+import { GetAiProviderSettingsService } from "src/content/ai-lessons/services/get-ai-provider-settings.service";
+import { AiProviderTransportProvider } from "./ai-provider-transport.provider";
 import {
   extractSourceData,
   fakeAiResponse,
   fakeFromSchema,
   resolveAiProviderMode,
-} from './fake-ai-response.utils';
+} from "./fake-ai-response.utils";
 import {
   AiProviderMode,
   AiQueueBodyKind,
   AiQueueFeature,
   AiQueueMethod,
   AiQueueProviderName,
-} from './enums';
+} from "./enums";
 import {
   AI_FAKE_MEMORY_VERSE,
   AI_FAKE_PNG_BASE64,
   AI_FAKE_RESPONSE_ID,
   AI_FAKE_TEXT,
-} from './constants';
-import { AiQueueRequest } from './types';
+} from "./constants";
+import { AiQueueRequest } from "./types";
 
 /** Schemas de exemplo (saída estruturada estrita, como os provedores exigem). */
-const strings = { type: 'array', items: { type: 'string' } };
+const strings = { type: "array", items: { type: "string" } };
 const strictObject = (properties: Record<string, unknown>) => ({
-  type: 'object',
+  type: "object",
   additionalProperties: false,
   properties,
   required: Object.keys(properties),
 });
 const IDEA_TEXT_SCHEMA = strictObject({
-  title: { type: 'string' },
-  description: { type: 'string' },
+  title: { type: "string" },
+  description: { type: "string" },
   changes: strings,
 });
 const IDEA_JUDGE_SCHEMA = strictObject({
-  preservesEssence: { type: 'boolean' },
+  preservesEssence: { type: "boolean" },
   violations: strings,
 });
 
-jest.mock('axios');
-const httpRequest = jest.spyOn(axios, 'request');
+jest.mock("axios");
+const httpRequest = jest.spyOn(axios, "request");
 
-const source = { title: 'Gincana', description: 'Separe 3 bolas.' };
+const source = { title: "Gincana", description: "Separe 3 bolas." };
 const sourceText = `SOURCE_DATA\n${JSON.stringify(source)}\nEND_SOURCE_DATA`;
 
 const request = (overrides: Partial<AiQueueRequest>): AiQueueRequest => ({
   provider: AiQueueProviderName.OPENAI,
   feature: AiQueueFeature.SHARED_IDEAS,
   method: AiQueueMethod.POST,
-  url: 'https://api.openai.com/v1/responses',
+  url: "https://api.openai.com/v1/responses",
   body: { kind: AiQueueBodyKind.JSON, json: {} },
   expiresAt: Date.now() + 5000,
   timeoutMs: 1000,
@@ -59,22 +59,22 @@ const request = (overrides: Partial<AiQueueRequest>): AiQueueRequest => ({
   ...overrides,
 });
 
-describe('AI provider mode', () => {
-  it('fake only outside production', () => {
-    expect(resolveAiProviderMode('fake', 'development')).toBe(
+describe("AI provider mode", () => {
+  it("fake only outside production", () => {
+    expect(resolveAiProviderMode("fake", "development")).toBe(
       AiProviderMode.FAKE,
     );
-    expect(resolveAiProviderMode('fake', undefined)).toBe(AiProviderMode.FAKE);
-    expect(resolveAiProviderMode('fake', 'production')).toBe(
+    expect(resolveAiProviderMode("fake", undefined)).toBe(AiProviderMode.FAKE);
+    expect(resolveAiProviderMode("fake", "production")).toBe(
       AiProviderMode.LIVE,
     );
-    expect(resolveAiProviderMode(undefined, 'development')).toBe(
+    expect(resolveAiProviderMode(undefined, "development")).toBe(
       AiProviderMode.LIVE,
     );
-    expect(resolveAiProviderMode('qualquer', 'test')).toBe(AiProviderMode.LIVE);
+    expect(resolveAiProviderMode("qualquer", "test")).toBe(AiProviderMode.LIVE);
   });
 
-  it('the fake transport never reaches the network nor reads the key', async () => {
+  it("the fake transport never reaches the network nor reads the key", async () => {
     const settings = {
       getInternalOpenAiSettings: jest.fn(),
       getInternalGeminiSettings: jest.fn(),
@@ -83,29 +83,29 @@ describe('AI provider mode', () => {
       settings as unknown as GetAiProviderSettingsService,
       {
         get: (key: string) =>
-          key === 'AI_PROVIDER_MODE' ? 'fake' : 'development',
+          key === "AI_PROVIDER_MODE" ? "fake" : "development",
       } as unknown as ConfigService,
     );
     expect(transport.mode).toBe(AiProviderMode.FAKE);
     const response = await transport.execute(request({}));
     expect(response.status).toBe(200);
-    expect(response.headers['x-ai-provider-mode']).toBe('fake');
+    expect(response.headers["x-ai-provider-mode"]).toBe("fake");
     expect(httpRequest).not.toHaveBeenCalled();
     expect(settings.getInternalOpenAiSettings).not.toHaveBeenCalled();
   });
 
-  it('keeps refusing endpoints outside the allow-list', async () => {
+  it("keeps refusing endpoints outside the allow-list", async () => {
     const transport = new AiProviderTransportProvider(
       {} as GetAiProviderSettingsService,
-      { get: () => 'fake' } as unknown as ConfigService,
+      { get: () => "fake" } as unknown as ConfigService,
     );
     await expect(
-      transport.execute(request({ url: 'https://evil.example/v1/responses' })),
+      transport.execute(request({ url: "https://evil.example/v1/responses" })),
     ).rejects.toBeDefined();
   });
 });
 
-describe('fake AI responses', () => {
+describe("fake AI responses", () => {
   it('echoes source fields so an "enhancement" equals the original', () => {
     const response = fakeAiResponse(
       request({
@@ -114,11 +114,11 @@ describe('fake AI responses', () => {
           json: {
             input: [
               {
-                role: 'user',
-                content: [{ type: 'input_text', text: sourceText }],
+                role: "user",
+                content: [{ type: "input_text", text: sourceText }],
               },
             ],
-            text: { format: { type: 'json_schema', schema: IDEA_TEXT_SCHEMA } },
+            text: { format: { type: "json_schema", schema: IDEA_TEXT_SCHEMA } },
           },
         },
       }),
@@ -129,18 +129,18 @@ describe('fake AI responses', () => {
     expect(JSON.parse(data.output[0].content[0].text)).toMatchObject(source);
   });
 
-  it('the judge approves; booleans follow the conservative overrides', () => {
+  it("the judge approves; booleans follow the conservative overrides", () => {
     expect(fakeFromSchema(IDEA_JUDGE_SCHEMA, {})).toMatchObject({
       preservesEssence: true,
       violations: [],
     });
     expect(
       fakeFromSchema({
-        type: 'object',
+        type: "object",
         properties: {
-          containsPeople: { type: 'boolean' },
-          hasEssentialVisuals: { type: 'boolean' },
-          other: { type: 'boolean' },
+          containsPeople: { type: "boolean" },
+          hasEssentialVisuals: { type: "boolean" },
+          other: { type: "boolean" },
         },
       }),
     ).toEqual({
@@ -150,20 +150,20 @@ describe('fake AI responses', () => {
     });
   });
 
-  it('fills every schema kind deterministically', () => {
+  it("fills every schema kind deterministically", () => {
     expect(
       fakeFromSchema({
-        type: 'object',
+        type: "object",
         properties: {
-          kind: { type: 'string', enum: ['photo', 'drawing'] },
-          count: { type: 'integer', minimum: 2 },
-          tags: { type: 'array', items: { type: 'string' }, minItems: 2 },
-          note: { type: ['string', 'null'] },
-          choice: { anyOf: [{ type: 'null' }, { type: 'number' }] },
+          kind: { type: "string", enum: ["photo", "drawing"] },
+          count: { type: "integer", minimum: 2 },
+          tags: { type: "array", items: { type: "string" }, minItems: 2 },
+          note: { type: ["string", "null"] },
+          choice: { anyOf: [{ type: "null" }, { type: "number" }] },
         },
       }),
     ).toEqual({
-      kind: 'photo',
+      kind: "photo",
       count: 2,
       tags: [AI_FAKE_TEXT, AI_FAKE_TEXT],
       note: AI_FAKE_TEXT,
@@ -172,32 +172,32 @@ describe('fake AI responses', () => {
     expect(fakeFromSchema(undefined)).toBe(AI_FAKE_TEXT);
   });
 
-  it('extracts SOURCE_DATA from any string of the body, ignoring non-JSON', () => {
+  it("extracts SOURCE_DATA from any string of the body, ignoring non-JSON", () => {
     expect(extractSourceData({ parts: [{ text: sourceText }] })).toEqual(
       source,
     );
-    expect(extractSourceData({ text: 'SOURCE_DATA\nnão é json' })).toEqual({});
+    expect(extractSourceData({ text: "SOURCE_DATA\nnão é json" })).toEqual({});
     expect(extractSourceData(null)).toEqual({});
   });
 
-  it('answers images, model lists and Gemini in the provider format', () => {
+  it("answers images, model lists and Gemini in the provider format", () => {
     expect(
-      fakeAiResponse(request({ url: 'https://api.openai.com/v1/images/edits' }))
+      fakeAiResponse(request({ url: "https://api.openai.com/v1/images/edits" }))
         .data,
     ).toEqual({ data: [{ b64_json: AI_FAKE_PNG_BASE64 }] });
     expect(
       fakeAiResponse(
         request({
           method: AiQueueMethod.GET,
-          url: 'https://api.openai.com/v1/models',
+          url: "https://api.openai.com/v1/models",
         }),
       ).data,
     ).toMatchObject({
-      data: [{ id: 'fake-text-model' }, { id: 'fake-image-model' }],
+      data: [{ id: "fake-text-model" }, { id: "fake-image-model" }],
     });
     const gemini = request({
       provider: AiQueueProviderName.GEMINI,
-      url: 'https://generativelanguage.googleapis.com/v1beta/models/x:generateContent',
+      url: "https://generativelanguage.googleapis.com/v1beta/models/x:generateContent",
       body: {
         kind: AiQueueBodyKind.JSON,
         json: {
@@ -216,7 +216,7 @@ describe('fake AI responses', () => {
       ...gemini,
       body: {
         kind: AiQueueBodyKind.JSON,
-        json: { generationConfig: { responseModalities: ['IMAGE'] } },
+        json: { generationConfig: { responseModalities: ["IMAGE"] } },
       },
     }).data as {
       candidates: Array<{
@@ -231,22 +231,22 @@ describe('fake AI responses', () => {
         request({
           provider: AiQueueProviderName.GEMINI,
           method: AiQueueMethod.GET,
-          url: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
+          url: "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",
         }),
       ).data,
-    ).toMatchObject({ models: [{ name: 'models/fake-text-model' }, {}] });
+    ).toMatchObject({ models: [{ name: "models/fake-text-model" }, {}] });
   });
 
-  it('devolve um versículo principal NVI válido para a lição simulada', () => {
+  it("devolve um versículo principal NVI válido para a lição simulada", () => {
     const schema = {
-      type: 'object',
+      type: "object",
       properties: {
         memoryVerse: {
-          type: 'object',
+          type: "object",
           properties: {
-            text: { type: 'string' },
-            reference: { type: 'string' },
-            version: { type: 'string' },
+            text: { type: "string" },
+            reference: { type: "string" },
+            version: { type: "string" },
           },
         },
       },
@@ -257,28 +257,28 @@ describe('fake AI responses', () => {
     });
   });
 
-  it('mantém o versículo que já existe nos dados de origem', () => {
+  it("mantém o versículo que já existe nos dados de origem", () => {
     const schema = {
-      type: 'object',
+      type: "object",
       properties: {
         memoryVerse: {
-          type: 'object',
-          properties: { text: { type: 'string' } },
+          type: "object",
+          properties: { text: { type: "string" } },
         },
       },
     };
     const echoed = {
-      memoryVerse: { text: 'Salmo 23:1 — o Senhor é meu pastor.' },
+      memoryVerse: { text: "Salmo 23:1 — o Senhor é meu pastor." },
     };
 
     expect(fakeFromSchema(schema, echoed)).toEqual(echoed);
   });
 
-  it('inclui um identificador na resposta simulada da OpenAI, exigido pelo Estúdio', () => {
+  it("inclui um identificador na resposta simulada da OpenAI, exigido pelo Estúdio", () => {
     const response = fakeAiResponse({
       provider: AiQueueProviderName.OPENAI,
       method: AiQueueMethod.POST,
-      url: 'https://api.openai.com/v1/responses',
+      url: "https://api.openai.com/v1/responses",
       body: { kind: AiQueueBodyKind.JSON, json: {} },
     } as AiQueueRequest);
 

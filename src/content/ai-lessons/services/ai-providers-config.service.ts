@@ -1,8 +1,8 @@
-import { AiRequestQueueService } from 'src/shared/providers/ai-queue/ai-request-queue.service';
-import { AiQueueFeature } from 'src/shared/providers/ai-queue/enums';
-import { Injectable, Logger } from '@nestjs/common';
-import { GetAiProviderSettingsService } from './get-ai-provider-settings.service';
-import { UpdateAiProviderSettingsService } from './update-ai-provider-settings.service';
+import { AiRequestQueueService } from "src/shared/providers/ai-queue/ai-request-queue.service";
+import { AiQueueFeature } from "src/shared/providers/ai-queue/enums";
+import { Injectable, Logger } from "@nestjs/common";
+import { GetAiProviderSettingsService } from "./get-ai-provider-settings.service";
+import { UpdateAiProviderSettingsService } from "./update-ai-provider-settings.service";
 import {
   AiModelCatalogLists,
   AiProviderModelsResponseDto,
@@ -10,11 +10,11 @@ import {
   OpenAiModelListResponse,
   OpenAiSettingsResponseDto,
   GeminiSettingsResponseDto,
-} from '../dto/ai-provider-settings-response.dto';
+} from "../dto/ai-provider-settings-response.dto";
 import {
   GEMINI_MODELS_URL,
   OPENAI_API,
-} from '../providers/lesson-llm.constants';
+} from "../providers/lesson-llm.constants";
 import {
   AI_MODEL_CATALOG,
   AI_MODEL_CATALOG_WARNING,
@@ -23,18 +23,18 @@ import {
   DEFAULT_OPENAI_IMAGE_MODELS,
   DEFAULT_GEMINI_GENERAL_MODELS,
   DEFAULT_GEMINI_IMAGE_MODELS,
-} from '../constants/ai-provider-settings.constants';
+} from "../constants/ai-provider-settings.constants";
 import {
   SaveGeminiSettingsDto,
   SaveOpenAiSettingsDto,
-} from '../dto/ai-provider-settings.dto';
-import { AiProviderHealthResponseDto } from '../dto/ai-provider-health-response.dto';
-import { buildProviderHealth } from '../utils/ai-provider-health.utils';
+} from "../dto/ai-provider-settings.dto";
+import { AiProviderHealthResponseDto } from "../dto/ai-provider-health-response.dto";
+import { buildProviderHealth } from "../utils/ai-provider-health.utils";
 import {
   geminiCatalogModels,
   modelCatalogFailureWarning,
   openAiCatalogModels,
-} from '../utils/ai-model-catalog.utils';
+} from "../utils/ai-model-catalog.utils";
 
 @Injectable()
 export class AiProvidersConfigService {
@@ -95,7 +95,7 @@ export class AiProvidersConfigService {
 
   async getOpenAiModels(): Promise<AiProviderModelsResponseDto> {
     return this.catalog<OpenAiModelListResponse>(
-      'OpenAI',
+      "OpenAI",
       await this.get.getInternalOpenAiSettings(),
       OPENAI_API.models,
       openAiCatalogModels,
@@ -119,7 +119,7 @@ export class AiProvidersConfigService {
 
   async getGeminiModels(): Promise<AiProviderModelsResponseDto> {
     return this.catalog<GeminiModelListResponse>(
-      'Gemini',
+      "Gemini",
       await this.get.getInternalGeminiSettings(),
       GEMINI_MODELS_URL,
       geminiCatalogModels,
@@ -147,8 +147,8 @@ export class AiProvidersConfigService {
     const saved = await this.get.getInternalOpenAiSettings();
     const catalog = await this.getOpenAiModels();
     return buildProviderHealth({
-      provider: 'openai',
-      label: 'OpenAI',
+      provider: "openai",
+      label: "OpenAI",
       key: saved,
       saved,
       catalog,
@@ -162,8 +162,8 @@ export class AiProvidersConfigService {
     const saved = await this.get.getInternalGeminiSettings();
     const catalog = await this.getGeminiModels();
     return buildProviderHealth({
-      provider: 'gemini',
-      label: 'Gemini',
+      provider: "gemini",
+      label: "Gemini",
       key: saved,
       saved,
       catalog,

@@ -1,9 +1,9 @@
-import { YOUNGER_MEDITATION_LAYOUT as L } from '../constants/younger-meditation-layout.constants';
+import { YOUNGER_MEDITATION_LAYOUT as L } from "../constants/younger-meditation-layout.constants";
 import type {
   YoungerMeditationSheet,
   YoungerMeditationFit,
-} from '../types/younger-meditation.types';
-import { olderMeditationRichHeight } from './older-meditation-measure.utils';
+} from "../types/younger-meditation.types";
+import { olderMeditationRichHeight } from "./older-meditation-measure.utils";
 
 function columnsFor(widthTwips: number, size: number): number {
   return Math.max(
@@ -68,7 +68,7 @@ export function youngerMeditationFit(
     L.logoRowHeight,
     L.bannerHeight +
       L.brandLineHeight +
-      fieldHeight(sheet, 'title', sheet.title, titleSize, L.titleColumnWidth) +
+      fieldHeight(sheet, "title", sheet.title, titleSize, L.titleColumnWidth) +
       L.cellPadding +
       L.tableTerminator,
   );
@@ -82,13 +82,13 @@ export function youngerMeditationFit(
       ),
       olderMeditationRichHeight(
         sheet.document,
-        'verseText',
+        "verseText",
         verseSize,
         columnsFor(innerWidth - L.verseColumnOffset, verseSize),
       ) +
         olderMeditationRichHeight(
           sheet.document,
-          'verseReference',
+          "verseReference",
           verseSize,
           columnsFor(innerWidth - L.verseColumnOffset, verseSize),
         ),
@@ -110,7 +110,7 @@ export function youngerMeditationFit(
       L.prayerRowMinimum,
       fieldHeight(
         sheet,
-        'prayer',
+        "prayer",
         sheet.prayer,
         textSize,
         innerWidth - L.prayerColumnOffset,

@@ -1,4 +1,4 @@
-import { LessonVisualStyle, LessonVisualType } from '../enums/lesson.enums';
+import { LessonVisualStyle, LessonVisualType } from "../enums/lesson.enums";
 
 /** Style of a new generation when none is chosen. */
 export const DEFAULT_LESSON_VISUAL_STYLE = LessonVisualStyle.CUTE_CARTOON;
@@ -7,7 +7,7 @@ export const LEGACY_LESSON_VISUAL_STYLE = LessonVisualStyle.ILLUSTRATED;
 
 /** Never realistic, whatever the style: these are drawings for children. */
 const NOT_REALISTIC =
-  'É desenho para crianças: nunca fotorrealista, nunca pintura realista, sem texturas detalhadas de pelo, pele, madeira ou tecido. Animais e objetos seguem o mesmo traço, sem raças, marcas ou detalhes modernos reconhecíveis.';
+  "É desenho para crianças: nunca fotorrealista, nunca pintura realista, sem texturas detalhadas de pelo, pele, madeira ou tecido. Animais e objetos seguem o mesmo traço, sem raças, marcas ou detalhes modernos reconhecíveis.";
 
 /** Story-visual formats of a weekly lesson; the cutout kit stays the default. */
 export const REGULAR_STORY_VISUAL_TYPES: readonly LessonVisualType[] = [
@@ -24,7 +24,7 @@ export const LESSON_VISUAL_STYLE_PROMPTS: Record<LessonVisualStyle, string> = {
 
 /** Every cutout piece carries a scissors line, whatever the drawing style. */
 export const CUTOUT_CUT_LINE_RULE =
-  'LINHA DE CORTE: cada elemento tem um contorno externo preto, grosso e contínuo (bem mais grosso que os traços internos) acompanhando toda a silhueta, para o professor recortar com tesoura. Silhueta simples e fechada, sem partes finas soltas; elementos separados por espaço branco, sem se tocar nem se sobrepor; fundo branco puro.';
+  "LINHA DE CORTE: cada elemento tem um contorno externo preto, grosso e contínuo (bem mais grosso que os traços internos) acompanhando toda a silhueta, para o professor recortar com tesoura. Silhueta simples e fechada, sem partes finas soltas; elementos separados por espaço branco, sem se tocar nem se sobrepor; fundo branco puro.";
 
 /** Long side over short side of an A4 sheet (297 × 210 mm). */
 export const A4_ASPECT_RATIO = Math.SQRT2;
@@ -42,8 +42,8 @@ export const A4_PAD_BACKGROUND_TOLERANCE = 24;
  * extended (never cropped) to the A4 proportion, so the text keeps its margin.
  */
 export const VERSE_CARD_A4_RULE =
-  'FOLHA A4 SEM BORDA: o cartão será impresso numa folha A4 paisagem, de ponta a ponta; o fundo será estendido em cima e embaixo até a proporção do A4. O fundo vai até todas as bordas, sem moldura, margem ou faixa branca, e é contínuo nas bordas de cima e de baixo (sem desenhos cortados ali). Mantenha o texto a pelo menos 5% de todas as bordas, porque a impressora perde alguns milímetros.';
+  "FOLHA A4 SEM BORDA: o cartão será impresso numa folha A4 paisagem, de ponta a ponta; o fundo será estendido em cima e embaixo até a proporção do A4. O fundo vai até todas as bordas, sem moldura, margem ou faixa branca, e é contínuo nas bordas de cima e de baixo (sem desenhos cortados ali). Mantenha o texto a pelo menos 5% de todas as bordas, porque a impressora perde alguns milímetros.";
 
 /** Full-page visuals are cropped to A4; the white margin is what the crop removes. */
 export const A4_COMPOSITION_RULE =
-  'FOLHA A4: esta imagem será impressa sozinha numa folha A4 e recortada no centro para a proporção do A4 (1 : 1,41). Componha para essa proporção e mantenha todos os elementos dentro da área central, com margem branca de pelo menos 8% em todas as bordas; nada encostado ou cortado nas bordas.';
+  "FOLHA A4: esta imagem será impressa sozinha numa folha A4 e recortada no centro para a proporção do A4 (1 : 1,41). Componha para essa proporção e mantenha todos os elementos dentro da área central, com margem branca de pelo menos 8% em todas as bordas; nada encostado ou cortado nas bordas.";

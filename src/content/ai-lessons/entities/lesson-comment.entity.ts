@@ -1,24 +1,24 @@
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseEntity } from 'src/shared/entity/base.entity';
-import { LessonEntity } from './lesson.entity';
+import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { BaseEntity } from "src/shared/entity/base.entity";
+import { LessonEntity } from "./lesson.entity";
 
-@Entity('lesson_comments')
+@Entity("lesson_comments")
 export class LessonCommentEntity extends BaseEntity {
   @ManyToOne(() => LessonEntity, (lesson) => lesson.comments, {
-    onDelete: 'CASCADE',
+    onDelete: "CASCADE",
   })
-  @JoinColumn({ name: 'lesson_id' })
+  @JoinColumn({ name: "lesson_id" })
   lesson: LessonEntity;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ type: "varchar", length: 100 })
   sectionKey: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   commentText: string;
 
-  @Column({ type: 'boolean', default: false })
+  @Column({ type: "boolean", default: false })
   isResolved: boolean;
 
-  @Column({ type: 'varchar', length: 36 })
+  @Column({ type: "varchar", length: 36 })
   authorId: string;
 }

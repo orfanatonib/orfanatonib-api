@@ -1,8 +1,8 @@
 import {
   MISSING_ACTIVITY_ART,
   VISUAL_ACTIVITY_REFERENCE,
-} from '../constants/meditation-prompts.constants';
-import type { MeditationJson } from '../types/younger-meditation.types';
+} from "../constants/meditation-prompts.constants";
+import type { MeditationJson } from "../types/younger-meditation.types";
 
 export function meditationActivityAsset(
   assets: unknown[],
@@ -11,7 +11,7 @@ export function meditationActivityAsset(
 ): MeditationJson {
   const objects = assets.filter(
     (asset): asset is MeditationJson =>
-      Boolean(asset) && typeof asset === 'object' && !Array.isArray(asset),
+      Boolean(asset) && typeof asset === "object" && !Array.isArray(asset),
   );
   return (
     objects.find(
@@ -39,9 +39,9 @@ export function withMissingActivityArt(
     : [];
   activities.forEach((raw, index) => {
     const activity =
-      raw && typeof raw === 'object' ? (raw as MeditationJson) : {};
+      raw && typeof raw === "object" ? (raw as MeditationJson) : {};
     const instruction =
-      typeof activity.instruction === 'string' ? activity.instruction : '';
+      typeof activity.instruction === "string" ? activity.instruction : "";
     // The first activity always has art; the second only when it needs one
     // (a written multiple choice keeps all its options in the command).
     if (index > 0 && !VISUAL_ACTIVITY_REFERENCE.test(instruction)) return;

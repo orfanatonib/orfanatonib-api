@@ -1,44 +1,47 @@
-import { BadGatewayException, HttpException, HttpStatus } from '@nestjs/common';
-import { AppException, ErrorCode } from 'src/content/ai-lessons/compat/exceptions';
-import { AiQueueException } from 'src/shared/providers/ai-queue/ai-queue.exception';
-import { AiQueueFailure } from 'src/shared/providers/ai-queue/enums';
-import { LESSON_NARRATIVE_INCOMPLETE_PREFIX } from '../constants/lesson-editorial.constants';
+import { BadGatewayException, HttpException, HttpStatus } from "@nestjs/common";
+import {
+  AppException,
+  ErrorCode,
+} from "src/content/ai-lessons/compat/exceptions";
+import { AiQueueException } from "src/shared/providers/ai-queue/ai-queue.exception";
+import { AiQueueFailure } from "src/shared/providers/ai-queue/enums";
+import { LESSON_NARRATIVE_INCOMPLETE_PREFIX } from "../constants/lesson-editorial.constants";
 import {
   LESSON_STAGE_FAILURE_MESSAGE_MAX_LENGTH,
   LESSON_STAGE_ITEM_NAMES,
-} from '../constants/lesson-workflow.constants';
-import { LESSON_STAGE_ORDER, LessonStageType } from '../enums/lesson.enums';
-import { LessonFailureCode } from '../enums/lesson-failure-code.enum';
-import { LessonLlmProvider } from '../providers/lesson-llm.types';
+} from "../constants/lesson-workflow.constants";
+import { LESSON_STAGE_ORDER, LessonStageType } from "../enums/lesson.enums";
+import { LessonFailureCode } from "../enums/lesson-failure-code.enum";
+import { LessonLlmProvider } from "../providers/lesson-llm.types";
 import type {
   LessonAiFailure,
   LessonAiFailureContext,
   LessonJsonObject,
-} from '../types/lesson-generation.types';
-import { lessonString } from '../utils';
-import { LessonGeneratedImageInvalidError } from './lesson-upload-image.utils';
-import { lessonAsObject } from './lesson-workflow.utils';
+} from "../types/lesson-generation.types";
+import { lessonString } from "../utils";
+import { LessonGeneratedImageInvalidError } from "./lesson-upload-image.utils";
+import { lessonAsObject } from "./lesson-workflow.utils";
 
 const PROVIDER_LABELS: Record<LessonLlmProvider, string> = {
-  [LessonLlmProvider.OPENAI]: 'OpenAI',
-  [LessonLlmProvider.GEMINI]: 'Gemini',
+  [LessonLlmProvider.OPENAI]: "OpenAI",
+  [LessonLlmProvider.GEMINI]: "Gemini",
 };
 
 /** Raised when a stage was resumed more often than the policy allows. */
 export class LessonGenerationAttemptsExhaustedError extends Error {
   constructor() {
     super(
-      'a geração foi interrompida repetidas vezes e não será retomada automaticamente. A versão anterior foi preservada; gere este item novamente.',
+      "a geração foi interrompida repetidas vezes e não será retomada automaticamente. A versão anterior foi preservada; gere este item novamente.",
     );
-    this.name = 'LessonGenerationAttemptsExhaustedError';
+    this.name = "LessonGenerationAttemptsExhaustedError";
   }
 }
 
 /** Raised inside an attempt that lost its lease or is shutting down. */
 export class LessonGenerationAbortedError extends Error {
   constructor() {
-    super('Tentativa de geração interrompida.');
-    this.name = 'LessonGenerationAbortedError';
+    super("Tentativa de geração interrompida.");
+    this.name = "LessonGenerationAbortedError";
   }
 }
 
@@ -70,8 +73,8 @@ export function describeAiFailure(
   const provider = providerLabel(raw, context);
   const stageOrder = context.stageOrder ?? LESSON_STAGE_ORDER;
   const position = stageOrder.indexOf(type);
-  const itemLabel = `${position >= 0 ? `${position + 1}. ` : ''}${LESSON_STAGE_ITEM_NAMES[type]}`;
-  const prefix = `Falha no item ${itemLabel}${provider ? ` usando ${provider}` : ''}: `;
+  const itemLabel = `${position >= 0 ? `${position + 1}. ` : ""}${LESSON_STAGE_ITEM_NAMES[type]}`;
+  const prefix = `Falha no item ${itemLabel}${provider ? ` usando ${provider}` : ""}: `;
   const result = (
     code: LessonFailureCode,
     detail: string,
@@ -89,14 +92,14 @@ export function describeAiFailure(
   )
     return result(
       LessonFailureCode.AI_INCOMPLETE_RESPONSE,
-      'a resposta foi interrompida ou a narrativa contém sinais de incompletude. A versão anterior foi preservada; gere novamente para obter o conteúdo completo.',
+      "a resposta foi interrompida ou a narrativa contém sinais de incompletude. A versão anterior foi preservada; gere novamente para obter o conteúdo completo.",
     );
 
   if (error instanceof AiQueueException) {
     if (error.reason === AiQueueFailure.CREDENTIAL_MISSING)
       return result(
         LessonFailureCode.AI_CONFIGURATION_MISSING,
-        'a chave de API não está configurada. Salve a chave do provedor selecionado na página Configuração de provedores de IA e gere este item novamente.',
+        "a chave de API não está configurada. Salve a chave do provedor selecionado na página Configuração de provedores de IA e gere este item novamente.",
       );
     if (
       error.reason === AiQueueFailure.EXPIRED ||
@@ -109,7 +112,7 @@ export function describeAiFailure(
   if (/conteúdo estruturado inválido|resposta sem conteúdo/i.test(raw))
     return result(
       LessonFailureCode.AI_CONTENT_INVALID,
-      'a IA devolveu uma resposta fora do formato esperado. A versão anterior foi preservada; gere novamente.',
+      "a IA devolveu uma resposta fora do formato esperado. A versão anterior foi preservada; gere novamente.",
     );
 
   // A provider failure carries its own code (timeout, quota…) in the message;
@@ -144,23 +147,23 @@ export function describeAiFailure(
   if (/API_KEY não configurada/i.test(raw))
     return result(
       LessonFailureCode.AI_CONFIGURATION_MISSING,
-      'a chave de API não está configurada. Salve a chave do provedor selecionado na página Configuração de provedores de IA e gere este item novamente.',
+      "a chave de API não está configurada. Salve a chave do provedor selecionado na página Configuração de provedores de IA e gere este item novamente.",
     );
 
   if (/\b(ECONNABORTED|ETIMEDOUT)\b|timeout of \d+ ?ms exceeded/i.test(raw))
     return result(
       LessonFailureCode.AI_TIMEOUT,
-      'o provedor demorou além do limite para responder. Tente novamente.',
+      "o provedor demorou além do limite para responder. Tente novamente.",
     );
 
   if (/\b(ECONNRESET|EPIPE|EAI_AGAIN)\b/i.test(raw))
     return result(
       LessonFailureCode.AI_CONNECTION_INTERRUPTED,
-      'a conexão com o provedor caiu durante a geração. Uma nova tentativa da imagem também falhou. Tente novamente em alguns minutos; a versão salva anteriormente foi preservada.',
+      "a conexão com o provedor caiu durante a geração. Uma nova tentativa da imagem também falhou. Tente novamente em alguns minutos; a versão salva anteriormente foi preservada.",
     );
 
-  const jsonStart = raw.indexOf('{');
-  const jsonEnd = raw.lastIndexOf('}');
+  const jsonStart = raw.indexOf("{");
+  const jsonEnd = raw.lastIndexOf("}");
   let upstreamError: LessonJsonObject = {};
   if (jsonStart >= 0 && jsonEnd > jsonStart) {
     try {
@@ -179,131 +182,131 @@ export function describeAiFailure(
     ? upstreamStatus
     : upstreamCode || upstreamStatus;
 
-  if (code === 'max_tokens')
+  if (code === "max_tokens")
     return result(
       LessonFailureCode.AI_INCOMPLETE_RESPONSE,
-      'o provedor interrompeu a resposta ao atingir o limite de saída. A versão anterior foi preservada; gere novamente ou revise o modelo configurado.',
+      "o provedor interrompeu a resposta ao atingir o limite de saída. A versão anterior foi preservada; gere novamente ou revise o modelo configurado.",
     );
 
-  if (provider === 'OpenAI' && code === 'billing_not_active')
+  if (provider === "OpenAI" && code === "billing_not_active")
     return result(
       LessonFailureCode.AI_BILLING_INACTIVE,
-      'o faturamento da conta não está ativo. Revise o faturamento da OpenAI ou selecione outro provedor nas configurações de IA.',
+      "o faturamento da conta não está ativo. Revise o faturamento da OpenAI ou selecione outro provedor nas configurações de IA.",
     );
-  if (provider === 'OpenAI' && code === 'credit_balance_exhausted')
+  if (provider === "OpenAI" && code === "credit_balance_exhausted")
     return result(
       LessonFailureCode.AI_CREDITS_EXHAUSTED,
-      'os créditos da conta acabaram. Adicione créditos ou ajuste o faturamento do provedor e tente novamente.',
+      "os créditos da conta acabaram. Adicione créditos ou ajuste o faturamento do provedor e tente novamente.",
     );
   if (
-    provider === 'OpenAI' &&
+    provider === "OpenAI" &&
     [
-      'organization_spend_limit_exceeded',
-      'project_spend_limit_exceeded',
-      'organization_usage_limit_exceeded',
+      "organization_spend_limit_exceeded",
+      "project_spend_limit_exceeded",
+      "organization_usage_limit_exceeded",
     ].includes(code)
   )
     return result(
       LessonFailureCode.AI_USAGE_LIMIT_EXCEEDED,
-      'o limite de gastos ou de uso da conta foi atingido. Revise os limites da organização ou do projeto antes de tentar novamente.',
+      "o limite de gastos ou de uso da conta foi atingido. Revise os limites da organização ou do projeto antes de tentar novamente.",
     );
-  if (provider === 'OpenAI' && upstreamType === 'insufficient_quota')
+  if (provider === "OpenAI" && upstreamType === "insufficient_quota")
     return result(
       LessonFailureCode.AI_QUOTA_UNAVAILABLE,
-      'a OpenAI informou uma falha de faturamento, gastos ou cota, mas não enviou um código mais específico. Revise créditos e limites da conta.',
+      "a OpenAI informou uma falha de faturamento, gastos ou cota, mas não enviou um código mais específico. Revise créditos e limites da conta.",
     );
   if (
-    (provider === 'OpenAI' &&
-      ['rate_limit_exceeded', 'slow_down'].includes(code)) ||
-    (provider === 'Gemini' &&
+    (provider === "OpenAI" &&
+      ["rate_limit_exceeded", "slow_down"].includes(code)) ||
+    (provider === "Gemini" &&
       [
-        'rate_limit_exceeded',
-        'quota_exceeded',
-        'too_many_requests',
-        'resource_exhausted',
+        "rate_limit_exceeded",
+        "quota_exceeded",
+        "too_many_requests",
+        "resource_exhausted",
       ].includes(code))
   )
     return result(
       LessonFailureCode.AI_RATE_LIMITED,
-      'o limite de uso ou de solicitações foi atingido. Aguarde a renovação da cota ou aumente o limite da conta.',
+      "o limite de uso ou de solicitações foi atingido. Aguarde a renovação da cota ou aumente o limite da conta.",
     );
-  if (provider === 'Gemini' && code === 'payment_required')
+  if (provider === "Gemini" && code === "payment_required")
     return result(
       LessonFailureCode.AI_CREDITS_EXHAUSTED,
-      'o saldo de créditos pré-pagos acabou. Adicione créditos ou ative a recarga automática antes de tentar novamente.',
+      "o saldo de créditos pré-pagos acabou. Adicione créditos ou ative a recarga automática antes de tentar novamente.",
     );
   if (
-    (provider === 'OpenAI' && upstreamType === 'authentication_error') ||
-    (provider === 'Gemini' && code === 'authentication')
+    (provider === "OpenAI" && upstreamType === "authentication_error") ||
+    (provider === "Gemini" && code === "authentication")
   )
     return result(
       LessonFailureCode.AI_AUTHENTICATION_FAILED,
-      'a chave de API está ausente, inválida ou foi revogada. Revise a configuração do provedor.',
+      "a chave de API está ausente, inválida ou foi revogada. Revise a configuração do provedor.",
     );
-  if (code === 'permission_denied')
+  if (code === "permission_denied")
     return result(
       LessonFailureCode.AI_PERMISSION_DENIED,
-      'a conta não tem permissão para usar o modelo ou recurso solicitado.',
+      "a conta não tem permissão para usar o modelo ou recurso solicitado.",
     );
-  if (code === 'model_not_found' || code === 'not_found')
+  if (code === "model_not_found" || code === "not_found")
     return result(
       LessonFailureCode.AI_MODEL_NOT_FOUND,
-      'o modelo configurado não existe ou não está disponível para esta conta.',
+      "o modelo configurado não existe ou não está disponível para esta conta.",
     );
-  if (code === 'deadline_exceeded')
+  if (code === "deadline_exceeded")
     return result(
       LessonFailureCode.AI_TIMEOUT,
-      'o provedor demorou além do limite para responder. Tente novamente.',
+      "o provedor demorou além do limite para responder. Tente novamente.",
     );
   if (
     [
-      'moderation_blocked',
-      'safety',
-      'recitation',
-      'language',
-      'prohibited_content',
-      'spii',
-      'blocklist',
-      'image_safety',
-      'image_prohibited_content',
-      'image_recitation',
-      'image_other',
-      'content_blocked',
+      "moderation_blocked",
+      "safety",
+      "recitation",
+      "language",
+      "prohibited_content",
+      "spii",
+      "blocklist",
+      "image_safety",
+      "image_prohibited_content",
+      "image_recitation",
+      "image_other",
+      "content_blocked",
     ].includes(code)
   )
     return result(
       LessonFailureCode.AI_CONTENT_BLOCKED,
-      'o provedor bloqueou o conteúdo pelas regras de segurança. Revise as instruções e tente novamente.',
+      "o provedor bloqueou o conteúdo pelas regras de segurança. Revise as instruções e tente novamente.",
     );
   if (
-    ['server_is_overloaded', 'service_unavailable', 'api_error'].includes(code)
+    ["server_is_overloaded", "service_unavailable", "api_error"].includes(code)
   )
     return result(
       LessonFailureCode.AI_PROVIDER_UNAVAILABLE,
-      'o serviço está temporariamente indisponível ou houve falha de conexão. Tente novamente em alguns minutos.',
+      "o serviço está temporariamente indisponível ou houve falha de conexão. Tente novamente em alguns minutos.",
     );
   if (
     [
-      'invalid_request',
-      'failed_precondition',
-      'out_of_range',
-      'parameter_unknown',
+      "invalid_request",
+      "failed_precondition",
+      "out_of_range",
+      "parameter_unknown",
     ].includes(code)
   )
     return result(
       LessonFailureCode.AI_INVALID_REQUEST,
-      'o provedor rejeitou parâmetros ou pré-requisitos da solicitação. Revise a configuração técnica antes de tentar novamente.',
+      "o provedor rejeitou parâmetros ou pré-requisitos da solicitação. Revise a configuração técnica antes de tentar novamente.",
     );
   return result(
     LessonFailureCode.AI_UNKNOWN_ERROR,
-    'o provedor retornou um erro não reconhecido. Consulte os logs técnicos do servidor para obter o diagnóstico completo.',
+    "o provedor retornou um erro não reconhecido. Consulte os logs técnicos do servidor para obter o diagnóstico completo.",
   );
 }
 
 /** True when the message embeds a provider error payload such as `{"error":{"code":…}}`. */
 function hasUpstreamErrorPayload(raw: string): boolean {
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
   if (start < 0 || end <= start) return false;
   try {
     const payload = JSON.parse(raw.slice(start, end + 1)) as LessonJsonObject;

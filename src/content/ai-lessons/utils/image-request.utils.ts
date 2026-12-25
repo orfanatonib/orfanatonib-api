@@ -1,18 +1,18 @@
 import {
   IMAGE_REQUEST_RETRY_DELAY_MS,
   IMAGE_TRANSIENT_CONNECTION_CODES,
-} from '../constants/image-request.constants';
+} from "../constants/image-request.constants";
 
 export function imageConnectionErrorCode(error: unknown): string | null {
-  if (!error || typeof error !== 'object') return null;
+  if (!error || typeof error !== "object") return null;
   const value = error as { code?: unknown; cause?: unknown };
-  const code = typeof value.code === 'string' ? value.code : '';
+  const code = typeof value.code === "string" ? value.code : "";
   if (IMAGE_TRANSIENT_CONNECTION_CODES.some((candidate) => candidate === code))
     return code;
-  if (value.cause && typeof value.cause === 'object') {
+  if (value.cause && typeof value.cause === "object") {
     const causeCode = (value.cause as { code?: unknown }).code;
     if (
-      typeof causeCode === 'string' &&
+      typeof causeCode === "string" &&
       IMAGE_TRANSIENT_CONNECTION_CODES.some(
         (candidate) => candidate === causeCode,
       )

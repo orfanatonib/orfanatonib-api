@@ -5,9 +5,7 @@ import {
 } from "../constants/content-publication.constants";
 import type { ContentPublicationEntity } from "../entities/content-publication.entity";
 import { ContentPublicationStatus } from "../enums/content-publication-status.enum";
-import type {
-  PublicationDocumentFile,
-} from "../content-publication.types";
+import type { PublicationDocumentFile } from "../content-publication.types";
 
 /** True for the MySQL unique-key violation (driver error shape: `code`/`errno 1062`). */
 export function isDuplicateKeyError(error: unknown): boolean {

@@ -1,13 +1,13 @@
-import { ConflictException } from '@nestjs/common';
-import { LESSON_CANONICAL_VERSE_VERSION } from '../constants/lesson-workflow.constants';
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonStageType } from '../enums/lesson.enums';
+import { ConflictException } from "@nestjs/common";
+import { LESSON_CANONICAL_VERSE_VERSION } from "../constants/lesson-workflow.constants";
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonStageType } from "../enums/lesson.enums";
 import type {
   LessonCanonicalVerse,
   LessonJsonObject,
-} from '../types/lesson-generation.types';
-import { lessonString } from '../utils';
-import { lessonAsObject, lessonCurrentContent } from './lesson-workflow.utils';
+} from "../types/lesson-generation.types";
+import { lessonString } from "../utils";
+import { lessonAsObject, lessonCurrentContent } from "./lesson-workflow.utils";
 
 export function lockDerivedVerse(
   lesson: LessonEntity,
@@ -27,21 +27,21 @@ export function lockDerivedVerse(
     lessonString(verse.version).toUpperCase() !== LESSON_CANONICAL_VERSE_VERSION
   )
     throw new ConflictException(
-      'A lição aprovada precisa ter um único versículo principal NVI antes da fixação.',
+      "A lição aprovada precisa ter um único versículo principal NVI antes da fixação.",
     );
   const assetKey =
-    type === LessonStageType.VERSE_FIXATION ? 'assets' : 'printableAssets';
+    type === LessonStageType.VERSE_FIXATION ? "assets" : "printableAssets";
   const assets = Array.isArray(generated[assetKey])
     ? generated[assetKey].map((item) => lessonAsObject(item))
     : [];
   if (!assets.length && type !== LessonStageType.MEDITATION_OLDER)
     throw new ConflictException(
-      'O material derivado precisa conter ao menos uma peça imprimível.',
+      "O material derivado precisa conter ao menos uma peça imprimível.",
     );
   if (type === LessonStageType.VERSE_VISUALS) {
     if (assets.length < 2 || assets.length > 10)
       throw new ConflictException(
-        'Os visuais do versículo devem conter de uma a nove imagens de trechos e uma imagem final da referência.',
+        "Os visuais do versículo devem conter de uma a nove imagens de trechos e uma imagem final da referência.",
       );
     const canonicalContentAssets = canonicalizeVerseVisualAssets(
       text,
@@ -51,7 +51,7 @@ export function lockDerivedVerse(
     assets[assets.length - 1] = {
       ...assets[assets.length - 1],
       displayText: reference,
-      purpose: 'Referência bíblica para encerrar a memorização',
+      purpose: "Referência bíblica para encerrar a memorização",
     };
   }
   return {
@@ -70,7 +70,7 @@ export function canonicalizeVerseVisualAssets(
   const canonicalWords = verseText.trim().split(/\s+/).filter(Boolean);
   if (!proposedAssets.length || proposedAssets.length > canonicalWords.length)
     throw new ConflictException(
-      'A quantidade de visuais precisa permitir ao menos uma palavra do versículo em cada imagem.',
+      "A quantidade de visuais precisa permitir ao menos uma palavra do versículo em cada imagem.",
     );
 
   let cursor = 0;
@@ -88,7 +88,7 @@ export function canonicalizeVerseVisualAssets(
             Math.max(proposedWordCount, 1),
             remainingWords - remainingAssets,
           );
-    const displayText = canonicalWords.slice(cursor, cursor + take).join(' ');
+    const displayText = canonicalWords.slice(cursor, cursor + take).join(" ");
     cursor += take;
     return { ...asset, displayText };
   });

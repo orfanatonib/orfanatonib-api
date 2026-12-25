@@ -1,5 +1,5 @@
-import { LessonLlmProvider } from '../providers/lesson-llm.types';
-import { AiProviderSettingsKey } from '../constants/ai-provider-settings.constants';
+import { LessonLlmProvider } from "../providers/lesson-llm.types";
+import { AiProviderSettingsKey } from "../constants/ai-provider-settings.constants";
 
 export interface InternalOpenAiSettings {
   generalModel: string;

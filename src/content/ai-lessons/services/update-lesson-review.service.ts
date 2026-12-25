@@ -1,42 +1,42 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager } from 'typeorm';
+import { Injectable, Logger } from "@nestjs/common";
+import { EntityManager } from "typeorm";
 import {
   AppBusinessException,
   AppConflictException,
   AppNotFoundException,
   ErrorCode,
-} from 'src/content/ai-lessons/compat/exceptions';
+} from "src/content/ai-lessons/compat/exceptions";
 import {
   LESSON_REVIEW_STATUSES,
   LESSON_STAGE_COMPLETED_STATUSES,
   LESSON_STAGE_EDITABLE_STATUSES,
   LESSON_STAGE_OUTDATED_STATUSES,
-} from '../constants/lesson-workflow.constants';
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonStageEntity } from '../entities/lesson-stage.entity';
-import { LessonVersionEntity } from '../entities/lesson-version.entity';
+} from "../constants/lesson-workflow.constants";
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonStageEntity } from "../entities/lesson-stage.entity";
+import { LessonVersionEntity } from "../entities/lesson-version.entity";
 import {
   getLessonStageOrder,
   LessonStageStatus,
   LessonStageType,
   LessonStatus,
-} from '../enums/lesson.enums';
-import { LessonWorkflowAction } from '../enums/lesson-failure-code.enum';
-import { AiLessonsRepository } from '../repositories/ai-lessons.repository';
-import { assertStageReadyForCompletionOrPublication } from '../utils/lesson-canonical-content.utils';
+} from "../enums/lesson.enums";
+import { LessonWorkflowAction } from "../enums/lesson-failure-code.enum";
+import { AiLessonsRepository } from "../repositories/ai-lessons.repository";
+import { assertStageReadyForCompletionOrPublication } from "../utils/lesson-canonical-content.utils";
 import {
   assertLessonMutable,
   assertPreviousStageCompleted,
   lessonCurrentVersion,
   stagePdfUnavailable,
-} from '../utils/lesson-workflow.utils';
-import { ExportLessonPdfService } from './export-lesson-pdf.service';
-import { GetLessonService } from './get-lesson.service';
-import { LessonStudioSupportService } from './lesson-studio-support.service';
+} from "../utils/lesson-workflow.utils";
+import { ExportLessonPdfService } from "./export-lesson-pdf.service";
+import { GetLessonService } from "./get-lesson.service";
+import { LessonStudioSupportService } from "./lesson-studio-support.service";
 import {
   lessonNotFound,
   stageNotFound,
-} from '../utils/lesson-studio-errors.utils';
+} from "../utils/lesson-studio-errors.utils";
 
 /** Production and review transitions of a stage: conclude, submit, approve, return, reopen and resolve comments. */
 @Injectable()
@@ -62,23 +62,23 @@ export class UpdateLessonReviewService {
       if (!lesson) throw lessonNotFound();
       assertLessonMutable(
         lesson,
-        'Aguarde a geração ou publicação em andamento antes de concluir a etapa.',
+        "Aguarde a geração ou publicação em andamento antes de concluir a etapa.",
       );
       const stage = lesson.stages.find((item) => item.type === type);
       if (!stage?.currentVersionId)
         throw new AppBusinessException(
           ErrorCode.LESSON_STAGE_NOT_READY,
-          'Etapa sem conteúdo para concluir.',
+          "Etapa sem conteúdo para concluir.",
         );
       if (stage.lockVersion !== lockVersion)
         throw new AppConflictException(
           ErrorCode.LESSON_STAGE_LOCK_CONFLICT,
-          'Esta etapa foi alterada em outra sessão. Recarregue antes de concluir.',
+          "Esta etapa foi alterada em outra sessão. Recarregue antes de concluir.",
         );
       if (!LESSON_STAGE_EDITABLE_STATUSES.includes(stage.status))
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
-          'Somente uma etapa em produção pode ser concluída.',
+          "Somente uma etapa em produção pode ser concluída.",
         );
       assertPreviousStageCompleted(lesson, type);
       if (
@@ -88,12 +88,12 @@ export class UpdateLessonReviewService {
       )
         throw new AppConflictException(
           ErrorCode.LESSON_STAGE_STALE_UPSTREAM,
-          'Este item foi produzido a partir de uma versão anterior dos itens anteriores. Gere-o novamente, edite o conteúdo ou confirme que ele continua válido antes de concluir.',
+          "Este item foi produzido a partir de uma versão anterior dos itens anteriores. Gere-o novamente, edite o conteúdo ou confirme que ele continua válido antes de concluir.",
         );
       const currentVersion = await this.requireCurrentVersion(
         stage,
         manager,
-        'Esta etapa foi alterada em outra sessão. Recarregue antes de concluir.',
+        "Esta etapa foi alterada em outra sessão. Recarregue antes de concluir.",
       );
       assertStageReadyForCompletionOrPublication(
         type,
@@ -188,7 +188,7 @@ export class UpdateLessonReviewService {
       if (lesson.status !== LessonStatus.PACKAGE_READY)
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
-          'Somente um pacote concluído pode ser submetido para revisão.',
+          "Somente um pacote concluído pode ser submetido para revisão.",
         );
       if (
         lesson.stages.length !== getLessonStageOrder(lesson.category).length ||
@@ -200,7 +200,7 @@ export class UpdateLessonReviewService {
       )
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
-          'Conclua todos os itens antes de submeter o pacote para aprovação final.',
+          "Conclua todos os itens antes de submeter o pacote para aprovação final.",
         );
       for (const stage of lesson.stages.filter(
         (item) => item.status === LessonStageStatus.PRODUCER_APPROVED,
@@ -226,7 +226,7 @@ export class UpdateLessonReviewService {
   ): Promise<LessonEntity> {
     let versionId: string | undefined;
     const staleMessage =
-      'Este item foi atualizado em outra sessão. Recarregue antes de aprovar.';
+      "Este item foi atualizado em outra sessão. Recarregue antes de aprovar.";
     // What is published is the PDF: it is rendered before the approval, and
     // outside the transaction so LibreOffice never runs under the lesson lock.
     const renderedVersionId = await this.renderApprovalPdf(
@@ -285,24 +285,24 @@ export class UpdateLessonReviewService {
   ): LessonStageEntity {
     assertLessonMutable(
       lesson,
-      'Aguarde a geração ou publicação em andamento antes de revisar.',
+      "Aguarde a geração ou publicação em andamento antes de revisar.",
     );
     if (!LESSON_REVIEW_STATUSES.includes(lesson.status))
       throw new AppConflictException(
         ErrorCode.LESSON_INVALID_STATE,
-        'Itens só podem ser aprovados durante a revisão final.',
+        "Itens só podem ser aprovados durante a revisão final.",
       );
     const stage = lesson.stages.find((item) => item.type === type);
     if (!stage) throw stageNotFound();
     if (!stage.currentVersionId || stage.status !== LessonStageStatus.IN_REVIEW)
       throw new AppConflictException(
         ErrorCode.LESSON_INVALID_STATE,
-        'Este item não está disponível para aprovação.',
+        "Este item não está disponível para aprovação.",
       );
     if (stage.lockVersion !== lockVersion)
       throw new AppConflictException(
         ErrorCode.LESSON_STAGE_LOCK_CONFLICT,
-        'Este item foi atualizado em outra sessão. Recarregue antes de aprovar.',
+        "Este item foi atualizado em outra sessão. Recarregue antes de aprovar.",
       );
     return stage;
   }
@@ -323,7 +323,7 @@ export class UpdateLessonReviewService {
     if (!version)
       throw new AppConflictException(
         ErrorCode.LESSON_STAGE_LOCK_CONFLICT,
-        'Este item foi atualizado em outra sessão. Recarregue antes de aprovar.',
+        "Este item foi atualizado em outra sessão. Recarregue antes de aprovar.",
       );
     assertStageReadyForCompletionOrPublication(
       type,
@@ -377,7 +377,7 @@ export class UpdateLessonReviewService {
     if (!feedback)
       throw new AppBusinessException(
         ErrorCode.LESSON_INVALID_REQUEST,
-        'Descreva os ajustes necessários antes de devolver o item.',
+        "Descreva os ajustes necessários antes de devolver o item.",
       );
     let versionId: string | undefined;
     await this.repo.runInTransaction(async (manager) => {
@@ -385,7 +385,7 @@ export class UpdateLessonReviewService {
       if (!lesson) throw lessonNotFound();
       assertLessonMutable(
         lesson,
-        'Aguarde a geração ou publicação em andamento antes de revisar.',
+        "Aguarde a geração ou publicação em andamento antes de revisar.",
       );
       const allowedLessonStatuses = reopen
         ? [LessonStatus.READY_FOR_PUBLICATION]
@@ -394,8 +394,8 @@ export class UpdateLessonReviewService {
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
           reopen
-            ? 'Somente um pacote pronto para publicação pode ter um item reaberto.'
-            : 'Ajustes só podem ser solicitados durante a revisão final.',
+            ? "Somente um pacote pronto para publicação pode ter um item reaberto."
+            : "Ajustes só podem ser solicitados durante a revisão final.",
         );
       const stage = lesson.stages.find((item) => item.type === type);
       if (!stage) throw stageNotFound();
@@ -405,10 +405,10 @@ export class UpdateLessonReviewService {
       if (!stage.currentVersionId || stage.status !== expectedStageStatus)
         throw new AppConflictException(
           ErrorCode.LESSON_INVALID_STATE,
-          'Este item não está disponível para revisão.',
+          "Este item não está disponível para revisão.",
         );
       const staleMessage =
-        'Este item foi atualizado em outra sessão. Recarregue antes de devolver.';
+        "Este item foi atualizado em outra sessão. Recarregue antes de devolver.";
       if (stage.lockVersion !== lockVersion)
         throw new AppConflictException(
           ErrorCode.LESSON_STAGE_LOCK_CONFLICT,
@@ -466,7 +466,7 @@ export class UpdateLessonReviewService {
     if (!resolved)
       throw new AppNotFoundException(
         ErrorCode.COMMENT_NOT_FOUND,
-        'Comentário não encontrado nesta lição.',
+        "Comentário não encontrado nesta lição.",
       );
     this.support.audit(LessonWorkflowAction.RESOLVE_COMMENT, id, actorId, {
       commentId,

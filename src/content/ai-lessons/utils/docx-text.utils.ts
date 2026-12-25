@@ -3,7 +3,7 @@ import {
   XML_ALLOWED_CONTROL_CODES,
   XML_FIRST_PRINTABLE_CODE,
   XML_NONCHARACTER_CODES,
-} from '../constants/lesson-document.constants';
+} from "../constants/lesson-document.constants";
 
 function isXmlCharacter(character: string): boolean {
   const code = character.charCodeAt(0);
@@ -14,7 +14,7 @@ function isXmlCharacter(character: string): boolean {
 
 /** Removes the control characters that make `document.xml` invalid XML 1.0. */
 export function sanitizeDocxText(value: string): string {
-  return Array.from(value).filter(isXmlCharacter).join('');
+  return Array.from(value).filter(isXmlCharacter).join("");
 }
 
 /** Splits text on line breaks, sanitised, for one TextRun per line. */
@@ -24,13 +24,13 @@ export function docxTextLines(value: string): string[] {
 
 function channel(value: string): string | null {
   const trimmed = value.trim();
-  const number = trimmed.endsWith('%')
+  const number = trimmed.endsWith("%")
     ? (Number.parseFloat(trimmed) * 255) / 100
     : Number.parseFloat(trimmed);
   if (!Number.isFinite(number)) return null;
   return Math.max(0, Math.min(255, Math.round(number)))
     .toString(16)
-    .padStart(2, '0')
+    .padStart(2, "0")
     .toUpperCase();
 }
 
@@ -40,16 +40,16 @@ function channel(value: string): string | null {
  * caller applies its default instead of producing an invalid document.
  */
 export function normalizeDocxColor(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined;
+  if (typeof value !== "string") return undefined;
   const raw = value.trim().toLowerCase();
   if (!raw) return undefined;
-  const hex = raw.replace(/^#/, '');
+  const hex = raw.replace(/^#/, "");
   if (/^[\da-f]{6}$/.test(hex)) return hex.toUpperCase();
   if (/^[\da-f]{8}$/.test(hex)) return hex.slice(0, 6).toUpperCase();
   if (/^[\da-f]{3}$/.test(hex))
     return Array.from(hex)
       .map((digit) => digit + digit)
-      .join('')
+      .join("")
       .toUpperCase();
   const rgb = raw.match(/^rgba?\(\s*([^)]+)\)$/);
   if (rgb) {
@@ -59,7 +59,7 @@ export function normalizeDocxColor(value: unknown): string | undefined {
       .slice(0, 3)
       .map(channel);
     return channels.length === 3 && channels.every((item) => item !== null)
-      ? channels.join('')
+      ? channels.join("")
       : undefined;
   }
   return CSS_NAMED_COLORS[raw];

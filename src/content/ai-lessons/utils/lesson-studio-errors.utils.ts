@@ -1,19 +1,22 @@
-import { AppNotFoundException, ErrorCode } from 'src/content/ai-lessons/compat/exceptions';
-import { LESSON_PRINTABLE_ASSET_STAGES } from '../constants/lesson-workflow.constants';
-import { LessonStageType } from '../enums/lesson.enums';
-import { LessonGenerationAbortedError } from './lesson-ai-failure.utils';
+import {
+  AppNotFoundException,
+  ErrorCode,
+} from "src/content/ai-lessons/compat/exceptions";
+import { LESSON_PRINTABLE_ASSET_STAGES } from "../constants/lesson-workflow.constants";
+import { LessonStageType } from "../enums/lesson.enums";
+import { LessonGenerationAbortedError } from "./lesson-ai-failure.utils";
 
 export function lessonNotFound(): AppNotFoundException {
   return new AppNotFoundException(
     ErrorCode.LESSON_NOT_FOUND,
-    'Lição não encontrada.',
+    "Lição não encontrada.",
   );
 }
 
 export function stageNotFound(): AppNotFoundException {
   return new AppNotFoundException(
     ErrorCode.LESSON_STAGE_NOT_FOUND,
-    'Etapa não encontrada.',
+    "Etapa não encontrada.",
   );
 }
 
@@ -25,8 +28,8 @@ export function throwIfGenerationAborted(signal?: AbortSignal): void {
 /** Structured-content key that holds the artwork of a stage. */
 export function lessonAssetListKey(
   type: LessonStageType,
-): 'assets' | 'printableAssets' {
+): "assets" | "printableAssets" {
   return LESSON_PRINTABLE_ASSET_STAGES.includes(type)
-    ? 'printableAssets'
-    : 'assets';
+    ? "printableAssets"
+    : "assets";
 }

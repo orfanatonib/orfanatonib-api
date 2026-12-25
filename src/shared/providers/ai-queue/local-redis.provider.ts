@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import Redis from 'ioredis';
-import { LOCAL_REDIS } from './constants';
-import { LocalRedisDependencies } from './types';
-import { redisConnection } from './utils';
+import { execFileSync } from "node:child_process";
+import Redis from "ioredis";
+import { LOCAL_REDIS } from "./constants";
+import { LocalRedisDependencies } from "./types";
+import { redisConnection } from "./utils";
 
 async function pingRedis(url: string): Promise<boolean> {
   const client = new Redis({
@@ -13,10 +13,10 @@ async function pingRedis(url: string): Promise<boolean> {
     connectTimeout: LOCAL_REDIS.pingMs,
     commandTimeout: LOCAL_REDIS.pingMs,
   });
-  client.on('error', () => undefined);
+  client.on("error", () => undefined);
   try {
     await client.connect();
-    return (await client.ping()) === 'PONG';
+    return (await client.ping()) === "PONG";
   } catch {
     return false;
   } finally {
@@ -29,9 +29,9 @@ export async function ensureLocalRedis(
   deps: LocalRedisDependencies = {
     ping: pingRedis,
     docker: (args) =>
-      execFileSync('docker', args, {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
+      execFileSync("docker", args, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
       }).trim(),
     wait: () =>
       new Promise((resolve) => setTimeout(resolve, LOCAL_REDIS.retryMs)),
@@ -40,30 +40,30 @@ export async function ensureLocalRedis(
 ): Promise<void> {
   const config = redisConnection(url);
   if (await deps.ping(url)) {
-    deps.log('Redis já disponível; reutilizando a instância existente.');
+    deps.log("Redis já disponível; reutilizando a instância existente.");
     return;
   }
-  if (!['localhost', '127.0.0.1', '::1'].includes(config.host ?? ''))
+  if (!["localhost", "127.0.0.1", "::1"].includes(config.host ?? ""))
     throw new Error(
-      'Redis remoto indisponível. Verifique REDIS_URL e a conectividade; nenhuma instância local foi criada.',
+      "Redis remoto indisponível. Verifique REDIS_URL e a conectividade; nenhuma instância local foi criada.",
     );
   if (config.username || config.password || config.tls)
     throw new Error(
-      'Redis local com autenticação/TLS indisponível. Inicie a instância configurada antes de continuar.',
+      "Redis local com autenticação/TLS indisponível. Inicie a instância configurada antes de continuar.",
     );
   try {
-    deps.docker(['info', '--format', '{{.ServerVersion}}']);
+    deps.docker(["info", "--format", "{{.ServerVersion}}"]);
   } catch {
     throw new Error(
-      'Docker indisponível. Inicie o Docker ou disponibilize uma instância Redis em REDIS_URL.',
+      "Docker indisponível. Inicie o Docker ou disponibilize uma instância Redis em REDIS_URL.",
     );
   }
-  let state = '';
+  let state = "";
   try {
     state = deps.docker([
-      'inspect',
-      '--format',
-      '{{.State.Status}}',
+      "inspect",
+      "--format",
+      "{{.State.Status}}",
       LOCAL_REDIS.container,
     ]);
   } catch {
@@ -71,47 +71,47 @@ export async function ensureLocalRedis(
   }
   try {
     if (!state) {
-      deps.log('Criando Redis local com persistência em volume Docker.');
+      deps.log("Criando Redis local com persistência em volume Docker.");
       deps.docker([
-        'run',
-        '-d',
-        '--name',
+        "run",
+        "-d",
+        "--name",
         LOCAL_REDIS.container,
-        '--restart',
-        'unless-stopped',
-        '-p',
-        `${config.host === '::1' ? '[::1]' : '127.0.0.1'}:${config.port}:6379`,
-        '-v',
+        "--restart",
+        "unless-stopped",
+        "-p",
+        `${config.host === "::1" ? "[::1]" : "127.0.0.1"}:${config.port}:6379`,
+        "-v",
         `${LOCAL_REDIS.volume}:/data`,
         LOCAL_REDIS.image,
-        'redis-server',
-        '--appendonly',
-        'yes',
-        '--appendfsync',
-        'everysec',
-        '--maxmemory-policy',
-        'noeviction',
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--maxmemory-policy",
+        "noeviction",
       ]);
-    } else if (state === 'paused') {
-      deps.docker(['unpause', LOCAL_REDIS.container]);
-    } else if (state === 'exited' || state === 'created') {
-      deps.docker(['start', LOCAL_REDIS.container]);
-    } else if (state !== 'running' && state !== 'restarting') {
+    } else if (state === "paused") {
+      deps.docker(["unpause", LOCAL_REDIS.container]);
+    } else if (state === "exited" || state === "created") {
+      deps.docker(["start", LOCAL_REDIS.container]);
+    } else if (state !== "running" && state !== "restarting") {
       throw new Error();
     }
   } catch {
     throw new Error(
-      'Não foi possível iniciar o Redis local. Confira o container clubinho-redis-local e a porta configurada.',
+      "Não foi possível iniciar o Redis local. Confira o container clubinho-redis-local e a porta configurada.",
     );
   }
   for (let attempt = 0; attempt < LOCAL_REDIS.readyAttempts; attempt++) {
     if (await deps.ping(url)) {
-      deps.log('Redis local pronto para a fila de IA.');
+      deps.log("Redis local pronto para a fila de IA.");
       return;
     }
     await deps.wait();
   }
   throw new Error(
-    'Redis não respondeu ao PING. Confira a porta publicada pelo container e REDIS_URL.',
+    "Redis não respondeu ao PING. Confira a porta publicada pelo container e REDIS_URL.",
   );
 }

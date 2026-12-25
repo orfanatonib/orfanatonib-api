@@ -1,32 +1,32 @@
-import { Injectable } from '@nestjs/common';
-import { GenerateLessonRequestDto } from '../dto/generate-lesson-request.dto';
+import { Injectable } from "@nestjs/common";
+import { GenerateLessonRequestDto } from "../dto/generate-lesson-request.dto";
 import {
   GenerateStageRequestDto,
   RegenerateStageImagesRequestDto,
-} from '../dto/generate-stage-request.dto';
-import { QueryLessonsDto } from '../dto/query-lessons.dto';
-import { ChangeMemoryVerseRequestDto } from '../dto/change-memory-verse.dto';
-import { SaveTiptapContentDto } from '../dto/save-tiptap-content.dto';
-import { LessonEntity } from '../entities/lesson.entity';
-import { LessonStageType } from '../enums/lesson.enums';
+} from "../dto/generate-stage-request.dto";
+import { QueryLessonsDto } from "../dto/query-lessons.dto";
+import { ChangeMemoryVerseRequestDto } from "../dto/change-memory-verse.dto";
+import { SaveTiptapContentDto } from "../dto/save-tiptap-content.dto";
+import { LessonEntity } from "../entities/lesson.entity";
+import { LessonStageType } from "../enums/lesson.enums";
 import type {
   LessonDashboard,
   LessonDraftPage,
   LessonPdfFile,
   LessonPublicationPreview,
   LessonPublicationResult,
-} from '../types/lesson-generation.types';
-import { CreateLessonService } from './create-lesson.service';
-import { DeleteLessonService } from './delete-lesson.service';
-import { ExportLessonPdfService } from './export-lesson-pdf.service';
-import { GetLessonService } from './get-lesson.service';
-import { GetLessonPublicationService } from './get-lesson-publication.service';
-import { LessonGenerationService } from './lesson-generation.service';
-import { PublishLessonService } from './publish-lesson.service';
-import { UpdateLessonCoverService } from './update-lesson-cover.service';
-import { UpdateLessonVerseService } from './update-lesson-verse.service';
-import { UpdateLessonContentService } from './update-lesson-content.service';
-import { UpdateLessonReviewService } from './update-lesson-review.service';
+} from "../types/lesson-generation.types";
+import { CreateLessonService } from "./create-lesson.service";
+import { DeleteLessonService } from "./delete-lesson.service";
+import { ExportLessonPdfService } from "./export-lesson-pdf.service";
+import { GetLessonService } from "./get-lesson.service";
+import { GetLessonPublicationService } from "./get-lesson-publication.service";
+import { LessonGenerationService } from "./lesson-generation.service";
+import { PublishLessonService } from "./publish-lesson.service";
+import { UpdateLessonCoverService } from "./update-lesson-cover.service";
+import { UpdateLessonVerseService } from "./update-lesson-verse.service";
+import { UpdateLessonContentService } from "./update-lesson-content.service";
+import { UpdateLessonReviewService } from "./update-lesson-review.service";
 
 /**
  * Public contract of the studio for controllers and other modules. It holds no

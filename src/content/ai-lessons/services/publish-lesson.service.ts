@@ -1,30 +1,30 @@
-import { Interval } from '@nestjs/schedule';
-import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
-import { EntityManager } from 'typeorm';
-import { CreateWeekMaterialsPageDto } from 'src/content/ai-lessons/publication/dto/create-week-material.dto';
-import { WeekMaterialsPageCreateService } from 'src/content/ai-lessons/publication/services/create-week-material.service';
-import { WeekMaterialsPageGetService } from 'src/content/ai-lessons/publication/services/get-week-material.service';
+import { Interval } from "@nestjs/schedule";
+import { Injectable, Logger } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { EntityManager } from "typeorm";
+import { CreateWeekMaterialsPageDto } from "src/content/ai-lessons/publication/dto/create-week-material.dto";
+import { WeekMaterialsPageCreateService } from "src/content/ai-lessons/publication/services/create-week-material.service";
+import { WeekMaterialsPageGetService } from "src/content/ai-lessons/publication/services/get-week-material.service";
 import {
   AppConflictException,
   AppNotFoundException,
   ErrorCode,
-} from 'src/content/ai-lessons/compat/exceptions';
+} from "src/content/ai-lessons/compat/exceptions";
 import {
   MediaType,
   UploadType,
-} from 'src/shared/media/media-item/media-item.entity';
-import { LESSON_PUBLICATION_TITLES } from '../constants/lesson-publication.constants';
-import { LESSON_PUBLICATION } from '../constants/lesson-workflow.constants';
-import { LessonEntity } from '../entities/lesson.entity';
+} from "src/shared/media/media-item/media-item.entity";
+import { LESSON_PUBLICATION_TITLES } from "../constants/lesson-publication.constants";
+import { LESSON_PUBLICATION } from "../constants/lesson-workflow.constants";
+import { LessonEntity } from "../entities/lesson.entity";
 import {
   getLessonStageOrder,
   LessonStageStatus,
   LessonStatus,
-} from '../enums/lesson.enums';
-import { LessonWorkflowAction } from '../enums/lesson-failure-code.enum';
-import { AiLessonsRepository } from '../repositories/ai-lessons.repository';
-import type { LessonPublicationResult } from '../types/lesson-generation.types';
+} from "../enums/lesson.enums";
+import { LessonWorkflowAction } from "../enums/lesson-failure-code.enum";
+import { AiLessonsRepository } from "../repositories/ai-lessons.repository";
+import type { LessonPublicationResult } from "../types/lesson-generation.types";
 import {
   lessonPdfFileName,
   lessonPublicationDescription,
@@ -32,12 +32,12 @@ import {
   lessonPublicationTitle,
   publicPublicationFailureMessage,
   stagePdfUnavailable,
-} from '../utils/lesson-workflow.utils';
-import { weekMaterialOriginMarker } from 'src/content/ai-lessons/publication/utils';
-import { GetLessonService } from './get-lesson.service';
-import { LessonStudioSupportService } from './lesson-studio-support.service';
-import { ExportLessonPdfService } from './export-lesson-pdf.service';
-import { lessonNotFound } from '../utils/lesson-studio-errors.utils';
+} from "../utils/lesson-workflow.utils";
+import { weekMaterialOriginMarker } from "src/content/ai-lessons/publication/utils";
+import { GetLessonService } from "./get-lesson.service";
+import { LessonStudioSupportService } from "./lesson-studio-support.service";
+import { ExportLessonPdfService } from "./export-lesson-pdf.service";
+import { lessonNotFound } from "../utils/lesson-studio-errors.utils";
 
 /** Publication to the weekly materials under a database lease, its crash recovery, and the archive transitions. */
 @Injectable()
@@ -201,7 +201,7 @@ export class PublishLessonService {
       )
         throw new AppConflictException(
           ErrorCode.LESSON_PUBLICATION_IN_PROGRESS,
-          'A publicação desta lição já está em andamento.',
+          "A publicação desta lição já está em andamento.",
         );
       const stageCount = getLessonStageOrder(locked.category).length;
       const publishable =
@@ -229,7 +229,7 @@ export class PublishLessonService {
       }
       if (republishing) {
         this.logger.warn(
-          `Lição ${id}: material ${locked.weekMaterialId ?? 'sem vínculo'} não existe mais; publicando novamente.`,
+          `Lição ${id}: material ${locked.weekMaterialId ?? "sem vínculo"} não existe mais; publicando novamente.`,
         );
         locked.weekMaterialId = null;
         await this.repo.updateLesson(id, { weekMaterialId: null }, manager);
@@ -315,8 +315,8 @@ export class PublishLessonService {
         files[fieldKey] = {
           fieldname: fieldKey,
           originalname: fileName,
-          encoding: '7bit',
-          mimetype: 'application/pdf',
+          encoding: "7bit",
+          mimetype: "application/pdf",
           size: pdfBuffer.length,
           buffer: pdfBuffer,
         } as Express.Multer.File;
@@ -332,7 +332,7 @@ export class PublishLessonService {
       if (!stillOwner)
         throw new AppConflictException(
           ErrorCode.LESSON_PUBLICATION_IN_PROGRESS,
-          'A publicação perdeu a reserva desta lição antes de criar o material. Tente novamente.',
+          "A publicação perdeu a reserva desta lição antes de criar o material. Tente novamente.",
         );
       const page = await this.weekMaterials.createWeekMaterialsPage(
         dto,
@@ -455,7 +455,7 @@ export class PublishLessonService {
     }
     if (restored.length || diverged.length)
       this.logger.warn(
-        `Lição ${locked.id} mudou durante a publicação do material ${weekMaterialId}: itens restaurados para aprovado [${restored.join(', ')}]; itens com conteúdo diferente do publicado [${diverged.join(', ')}].`,
+        `Lição ${locked.id} mudou durante a publicação do material ${weekMaterialId}: itens restaurados para aprovado [${restored.join(", ")}]; itens com conteúdo diferente do publicado [${diverged.join(", ")}].`,
       );
     await this.markPublished(locked, weekMaterialId, manager);
   }
@@ -529,7 +529,7 @@ export class PublishLessonService {
       id,
       LessonStatus.PUBLISHED,
       LessonStatus.ARCHIVED,
-      'Somente uma lição publicada pode ser arquivada.',
+      "Somente uma lição publicada pode ser arquivada.",
     );
     this.support.audit(LessonWorkflowAction.ARCHIVE, id, actorId);
     return this.lessons.getById(id);
@@ -540,7 +540,7 @@ export class PublishLessonService {
       id,
       LessonStatus.ARCHIVED,
       LessonStatus.PUBLISHED,
-      'Somente uma lição arquivada pode ser restaurada.',
+      "Somente uma lição arquivada pode ser restaurada.",
     );
     this.support.audit(LessonWorkflowAction.UNARCHIVE, id, actorId);
     return this.lessons.getById(id);

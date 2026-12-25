@@ -11,19 +11,19 @@ import {
   TextRun,
   VerticalAlign,
   WidthType,
-} from 'docx';
-import { YOUNGER_MEDITATION_LAYOUT as L } from '../constants/younger-meditation-layout.constants';
+} from "docx";
+import { YOUNGER_MEDITATION_LAYOUT as L } from "../constants/younger-meditation-layout.constants";
 import {
   DOCUMENT_DEFAULT_COLOR,
   DOCUMENT_FALLBACK_IMAGE_RATIO,
-} from '../constants/lesson-document.constants';
-import { docxTextLines, sanitizeDocxText } from './docx-text.utils';
-import { fitImageInBox } from './image-dimensions.utils';
-import type { MeditationJson } from '../types/younger-meditation.types';
+} from "../constants/lesson-document.constants";
+import { docxTextLines, sanitizeDocxText } from "./docx-text.utils";
+import { fitImageInBox } from "./image-dimensions.utils";
+import type { MeditationJson } from "../types/younger-meditation.types";
 import {
   meditationRichNodes,
   meditationRichParagraphs,
-} from './meditation-rich-text.utils';
+} from "./meditation-rich-text.utils";
 const noBorder = { style: BorderStyle.NONE };
 export const noBorders = {
   top: noBorder,
@@ -136,7 +136,7 @@ export function meditationTitleBlocks(
 ): Array<Paragraph | Table> {
   const brand = paragraph([text(L.brand, size, true)], true);
   const head = withBrand ? [brand] : [];
-  const nodes = meditationRichNodes(document, 'title');
+  const nodes = meditationRichNodes(document, "title");
   // A title nobody formatted is laid out like the printed models instead.
   const formatted =
     nodes.length > 1 || /"marks"|"textAlign"/.test(JSON.stringify(nodes));
@@ -145,19 +145,19 @@ export function meditationTitleBlocks(
       ...head,
       ...meditationRichParagraphs(
         document,
-        'title',
+        "title",
         title,
         size,
         true,
-        '',
+        "",
         true,
       ),
     ];
   const match = /^(.*?)\s*(\(.+\))[\s.]*$/s.exec(title.trim());
-  const main = (match ? match[1] : title).trim().replace(/[\s.]+$/, '');
+  const main = (match ? match[1] : title).trim().replace(/[\s.]+$/, "");
   return [
     ...head,
-    paragraph([text(main.toLocaleUpperCase('pt-BR'), size, true)], true),
+    paragraph([text(main.toLocaleUpperCase("pt-BR"), size, true)], true),
     ...(match ? [paragraph([text(match[2], size - 2)], true)] : []),
   ];
 }
@@ -172,7 +172,7 @@ export function verseLabelCell(width: number): TableCell {
           new TableRow({
             children: [
               cell(
-                [paragraph([text('Versículo para decorar', 24, true)], true)],
+                [paragraph([text("Versículo para decorar", 24, true)], true)],
                 inner,
                 L.yellow,
               ),
@@ -221,7 +221,7 @@ export function prayerTable(
           framed(
             [
               paragraph(
-                [text('FALANDO COM DEUS:', labelSize, true, labelColor)],
+                [text("FALANDO COM DEUS:", labelSize, true, labelColor)],
                 true,
               ),
             ],

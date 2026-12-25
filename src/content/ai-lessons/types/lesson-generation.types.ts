@@ -5,12 +5,12 @@ import {
   LessonVisualOrientation,
   LessonVisualStyle,
   LessonVisualType,
-} from '../enums/lesson.enums';
-import { LessonFailureCode } from '../enums/lesson-failure-code.enum';
+} from "../enums/lesson.enums";
+import { LessonFailureCode } from "../enums/lesson-failure-code.enum";
 import type {
   LessonAttemptProviderMetadata,
   LessonLlmUsage,
-} from '../providers/lesson-llm.types';
+} from "../providers/lesson-llm.types";
 
 export type LessonJsonObject = Record<string, unknown>;
 
@@ -126,8 +126,8 @@ export interface LessonPublicationPreview {
 }
 
 export interface LessonUploadImageMetadata {
-  extension: 'jpg' | 'png';
-  mimeType: 'image/jpeg' | 'image/png';
+  extension: "jpg" | "png";
+  mimeType: "image/jpeg" | "image/png";
 }
 
 /** Hooks that let an attempt reuse and record uploads across resumes. */

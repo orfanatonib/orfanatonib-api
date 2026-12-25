@@ -1,4 +1,4 @@
-import type { ISpacingProperties, Paragraph, Table } from 'docx';
+import type { ISpacingProperties, Paragraph, Table } from "docx";
 
 export interface LessonInlineExportOptions {
   size?: number;
@@ -22,7 +22,7 @@ export interface LessonAssetPageEntry {
 }
 
 export interface LessonListContext {
-  type: 'bullet' | 'ordered';
+  type: "bullet" | "ordered";
   depth: number;
   /** First number of an ordered list (`<ol start>`). */
   start?: number;

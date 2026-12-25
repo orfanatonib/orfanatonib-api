@@ -1,8 +1,8 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { ServiceUnavailableException } from "@nestjs/common";
 import {
   LessonLlmProvider,
   LessonLlmProviderContract,
-} from './lesson-llm.types';
+} from "./lesson-llm.types";
 
 export function selectLessonLlmProvider(
   configured: string,
@@ -15,7 +15,7 @@ export function selectLessonLlmProvider(
   };
   if (!Object.prototype.hasOwnProperty.call(providers, configured))
     throw new ServiceUnavailableException(
-      'Provedor de IA inválido. Use openai ou gemini.',
+      "Provedor de IA inválido. Use openai ou gemini.",
     );
   return providers[configured as LessonLlmProvider];
 }

@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { OLDER_MEDITATION_REQUEST as R } from '../constants/older-meditation-request.constants';
+import axios from "axios";
+import { OLDER_MEDITATION_REQUEST as R } from "../constants/older-meditation-request.constants";
 
 export function olderMeditationRetryDelay(
   error: unknown,
@@ -9,21 +9,21 @@ export function olderMeditationRetryDelay(
     return null;
   const data = error.response.data;
   const payload =
-    data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
+    data && typeof data === "object" ? (data as Record<string, unknown>) : {};
   const detail =
-    payload.error && typeof payload.error === 'object'
+    payload.error && typeof payload.error === "object"
       ? (payload.error as Record<string, unknown>)
       : {};
-  if (!['rate_limit_exceeded', 'slow_down'].includes(String(detail.code)))
+  if (!["rate_limit_exceeded", "slow_down"].includes(String(detail.code)))
     return null;
-  const header: unknown = error.response.headers['retry-after'];
+  const header: unknown = error.response.headers["retry-after"];
   const numeric =
-    typeof header === 'string' || typeof header === 'number'
+    typeof header === "string" || typeof header === "number"
       ? Number(header)
       : NaN;
-  const date = typeof header === 'string' ? Date.parse(header) : NaN;
+  const date = typeof header === "string" ? Date.parse(header) : NaN;
   const message =
-    typeof detail.message === 'string'
+    typeof detail.message === "string"
       ? detail.message.match(/try again in ([\d.]+)s/i)
       : null;
   const delay =

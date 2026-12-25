@@ -1,20 +1,20 @@
-import type { MeditationJson } from '../types/younger-meditation.types';
+import type { MeditationJson } from "../types/younger-meditation.types";
 import {
   meditationNodeText,
   meditationRichNodes,
-} from './meditation-rich-text.utils';
-import { MEDITATION_HEADING_SCALE } from '../constants/meditation-formatting.constants';
-import { OLDER_MEDITATION_LAYOUT as O } from '../constants/older-meditation-layout.constants';
-import { documentFontSize } from '../lessonDocument.utils';
+} from "./meditation-rich-text.utils";
+import { MEDITATION_HEADING_SCALE } from "../constants/meditation-formatting.constants";
+import { OLDER_MEDITATION_LAYOUT as O } from "../constants/older-meditation-layout.constants";
+import { documentFontSize } from "../lessonDocument.utils";
 
 function object(value: unknown): MeditationJson {
-  return value && typeof value === 'object' && !Array.isArray(value)
+  return value && typeof value === "object" && !Array.isArray(value)
     ? (value as MeditationJson)
     : {};
 }
 function largestSize(node: MeditationJson, fallback: number): number {
   const marks = Array.isArray(node.marks) ? node.marks.map(object) : [];
-  const style = object(marks.find((mark) => mark.type === 'textStyle')?.attrs);
+  const style = object(marks.find((mark) => mark.type === "textStyle")?.attrs);
   const size = documentFontSize(style.fontSize, fallback) ?? fallback;
   return Math.max(
     size,
@@ -35,7 +35,7 @@ export function olderMeditationRichHeight(
     const children = Array.isArray(node.content)
       ? node.content.map(object)
       : [];
-    if (node.type === 'table')
+    if (node.type === "table")
       return children.reduce((sum, row) => {
         const cells = Array.isArray(row.content) ? row.content.map(object) : [];
         return (
@@ -56,19 +56,19 @@ export function olderMeditationRichHeight(
         );
       }, 0);
     if (
-      ['bulletList', 'orderedList', 'listItem', 'blockquote'].includes(
+      ["bulletList", "orderedList", "listItem", "blockquote"].includes(
         String(node.type),
       )
     )
       return children.reduce((sum, child) => sum + measure(child, width), 0);
     const attrs = object(node.attrs);
     const scale =
-      node.type === 'heading' && field !== 'title'
+      node.type === "heading" && field !== "title"
         ? (MEDITATION_HEADING_SCALE[Number(attrs.level)] ?? 1)
         : 1;
     const size = largestSize(node, baseSize) * scale;
     const lineHeight =
-      typeof attrs.lineHeight === 'string'
+      typeof attrs.lineHeight === "string"
         ? Number.parseFloat(attrs.lineHeight)
         : 1.2;
     const actualColumns = Math.max(1, Math.floor((width * baseSize) / size));

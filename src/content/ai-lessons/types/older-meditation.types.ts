@@ -39,5 +39,5 @@ export interface OlderMeditationCrosswordPlacement {
 
 export interface OlderMeditationCrossword extends OlderMeditationPuzzle {
   /** Direction of each clue, in clue order. */
-  directions: Array<'horizontal' | 'vertical'>;
+  directions: Array<"horizontal" | "vertical">;
 }
