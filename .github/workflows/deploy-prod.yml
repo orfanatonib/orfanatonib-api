@@ -51,6 +51,10 @@ jobs:
         run: npx jest --runInBand --silent
         env:
           NODE_OPTIONS: --max-old-space-size=2048
+          # Valores dummy só para os testes no CI (nenhum segredo real; produção usa o env da EC2).
+          JWT_SECRET: ci-test-jwt-secret-not-for-production
+          JWT_EXPIRES_IN: 1h
+          JWT_REFRESH_SECRET: ci-test-jwt-refresh-secret-not-for-production
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:

@@ -2,6 +2,10 @@
 
 Registro completo de todas as mudanças, atualizações e melhorias do projeto.
 
+## 2026-12-25 — CI sem staging
+
+- **CHANGE (CI)**: removidos os workflows `build-staging.yml` e `deploy-staging.yml` — não existe mais ambiente de staging, só produção. Os passos de teste de `build-prod.yml` e `deploy-prod.yml` ganham valores dummy de `JWT_SECRET`, `JWT_EXPIRES_IN` e `JWT_REFRESH_SECRET` (nenhum segredo real), destravando os 4 testes de arquitetura que barravam o deploy.
+
 ## 2026-12-25 — Central de notificações
 
 A caixa dos três perfis ganhou busca, filtros, gestão individual e em lote e retenção automática. O Estúdio envia o resultado da geração ao solicitante. Veja os [contratos de notificações](modules/notifications/README.md).
