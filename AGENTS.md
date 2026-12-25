@@ -41,6 +41,7 @@ The backend best-practices document is the canonical detailed guide. This file i
 15. When a backend change creates or modifies a database schema or feature flow, maintain its PlantUML diagram under `docs/diagrams/`: create the affected diagram if it does not exist, or update it if it already exists. Leave diagrams for schemas and features outside the current change untouched. Database diagrams belong in `docs/diagrams/database/`; feature diagrams belong in `docs/diagrams/flow/<feature-name>/`, with a dedicated folder containing the `.puml` source and `.png` export. Whenever a diagram is created or edited, render its `.png` immediately via `npm run diagrams:generate`.
 16. Do not modify environments, deployments, infrastructure, shared databases, or production data without explicit authorization.
 17. Preserve unrelated user changes and keep the final diff limited to the requested outcome.
+18. After EVERY change, before committing, pushing, or opening/updating a pull request, run locally all four checks in [Verification](#verification--mandatory-before-pushing) below — unit tests, TypeCheck, lint, and Prettier — and fix what your change broke. Never push relying on the CI workflows to discover a failure you could have caught locally (owner rule, 2026-12-25).
 
 ## Required Implementation Workflow
 
@@ -49,17 +50,30 @@ The backend best-practices document is the canonical detailed guide. This file i
 3. Implement the smallest cohesive change using dependency injection and explicit types.
 4. For schema changes, follow `AI_DATABASE_CHANGE_REQUIREMENTS.md` and let TypeORM generate the migration before continuing.
 5. Add or update unit/integration tests and contract/domain documentation.
-6. Run checks proportional to the change and inspect the final diff.
+6. Run the four mandatory local checks in [Verification](#verification--mandatory-before-pushing) — unit tests, TypeCheck, lint, and Prettier — fix any failure your change introduced, and inspect the final diff. Only then commit/push.
 
 When existing code conflicts with the canonical guide, do not copy the inconsistency and do not perform an unrelated mass refactor. Apply the standard within scope and report remaining debt.
 
-## Verification
+## Verification — mandatory before pushing
+
+Owner rule (2026-12-25): after every change, run ALL FOUR checks locally, in this order, BEFORE committing, pushing, or opening/updating a pull request — so the change does not break in the CI workflows (`.github/workflows/unit-tests.yml`, `typecheck.yml`, `lint.yml`, `prettier.yml`). These are the exact commands those workflows run:
 
 ```bash
-NODE_OPTIONS='--max-old-space-size=2048' npm run build
-NODE_OPTIONS='--max-old-space-size=2048' npm test -- --runInBand
-NODE_OPTIONS='--max-old-space-size=2048' npm run test:cov -- --runInBand
-NODE_OPTIONS='--max-old-space-size=2048' npm run lint
+# 1. Unit tests (dummy JWT env only, same as unit-tests.yml — never real secrets)
+JWT_SECRET=ci-test-*-not-for-production JWT_EXPIRES_IN=1h JWT_REFRESH_SECRET=ci-test-*-not-for-production npx jest --runInBand --silent
+
+# 2. TypeCheck
+npx tsc --noEmit
+
+# 3. Lint (check only, no --fix)
+npm run lint:check
+
+# 4. Prettier (check only, does not rewrite)
+npx prettier --check "src/**/*.ts" "test/**/*.ts"
 ```
 
-The lint script currently applies fixes; inspect its diff. A change is incomplete if its relevant build, tests, coverage, or lint fail.
+Rules for interpreting the results:
+
+- Fix every failure your change introduced before pushing. Do not push a known-red change hoping CI will sort it out.
+- **Prettier caveat:** 237 pre-existing files are already outside the Prettier standard, so the full check above can fail on files you did not touch. Do NOT mass-reformat unrelated files to chase a green run. The rule is to introduce NO new Prettier error in the files you changed — verify them specifically (e.g. `npx prettier --check <changed-files>`) and report the remaining pre-existing failures as such.
+- A change is incomplete if its unit tests, TypeCheck, or lint fail, or if it adds a new Prettier error. Run build/coverage additionally when the change touches build, bootstrap, or coverage-sensitive behavior (`NODE_OPTIONS='--max-old-space-size=2048' npm run build`, `npm run test:cov -- --runInBand`); the `lint` script applies fixes, so inspect its diff if you use it.
