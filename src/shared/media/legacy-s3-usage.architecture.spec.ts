@@ -12,7 +12,12 @@ const SRC = join(__dirname, "..", "..");
 
 const LEGACY_IMPORTERS: ReadonlySet<string> = new Set([
   "content/ai-lessons/services/docx-exporter.service.ts",
+  // Importadores legados pré-existentes que escapavam da detecção por usarem
+  // aspas simples no import (a regex só aceitava aspas duplas); a formatação
+  // do Prettier os expôs. Não são uso novo — entram no inventário legado.
+  "content/ai-lessons/services/generate-lesson-cover.service.ts",
   "content/ai-lessons/services/lesson-asset-generation.service.ts",
+  "content/ai-lessons/services/lesson-studio-support.service.ts",
   "content/document/services/create-document.service.ts",
   "content/document/services/delete-document.service.ts",
   "content/document/services/update-document.service.ts",
@@ -44,7 +49,8 @@ const importers = (dir: string): string[] =>
       /\.spec\.ts$|\.factory\.ts$/.test(entry.name)
     )
       return [];
-    return /infrastructure\/aws\/services\/aws-s3\.service"/.test(
+    // Aceita aspas simples ou duplas: import legado não escapa por estilo.
+    return /infrastructure\/aws\/services\/aws-s3\.service["']/.test(
       readFileSync(full, "utf8"),
     )
       ? [full]
