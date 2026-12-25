@@ -1,3 +1,5 @@
+import { plainToInstance } from "class-transformer";
+import { UpdateShelterScheduleDto } from "../dto/update-shelter-schedule.dto";
 import { ConflictException, NotFoundException } from "@nestjs/common";
 
 import { UpdateShelterScheduleService } from "./update-shelter-schedule.service";
@@ -115,4 +117,23 @@ describe("UpdateShelterScheduleService", () => {
     await svc.execute("sch1", { teamId: "t2" });
     expect(repo.update).toHaveBeenCalledWith("sch1", { team: { id: "t2" } });
   });
+
+  it.each([null, ""])(
+    "retira a reunião com %p sem remover a visita",
+    async (meetingDate) => {
+      const { svc, repo, events } = setup();
+      const dto = plainToInstance(UpdateShelterScheduleDto, { meetingDate });
+      await svc.execute("sch1", dto);
+      expect(repo.update).toHaveBeenCalledWith("sch1", { meetingDate });
+      expect(events.syncEventsForUpdate).toHaveBeenCalledWith(
+        "sch1",
+        "2026-11-01",
+        meetingDate,
+        "Lição",
+        "obs",
+        "sala 1",
+        TEAM,
+      );
+    },
+  );
 });

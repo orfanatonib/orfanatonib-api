@@ -9,7 +9,6 @@ import { AttendanceScopeService } from "./attendance-scope.service";
 import { RegisterAttendanceService } from "./register-attendance.service";
 import {
   AttendanceCategory,
-  AttendanceEntity,
   AttendanceType,
 } from "../entities/attendance.entity";
 import { ATTENDANCE_MESSAGES } from "../constants";
@@ -26,9 +25,6 @@ describe("RegisterAttendanceService", () => {
   const repository = {
     findScheduleWithTeam: jest.fn(),
     findTeamWithMembers: jest.fn(),
-    findOneAttendance: jest.fn(),
-    create: jest.fn(),
-    save: jest.fn(),
     saveBatch: jest.fn<Promise<unknown>, [unknown[]]>(),
   };
   const scopeService = {
@@ -62,10 +58,6 @@ describe("RegisterAttendanceService", () => {
     });
     repository.findScheduleWithTeam.mockResolvedValue(buildSchedule());
     repository.findTeamWithMembers.mockResolvedValue(buildTeam());
-    repository.findOneAttendance.mockResolvedValue(null);
-    repository.create.mockImplementation((data: Partial<AttendanceEntity>) =>
-      Object.assign(new AttendanceEntity(), data),
-    );
     repository.saveBatch.mockImplementation(
       (entries: import("../types").AttendanceBatchEntry[]) =>
         Promise.resolve(
@@ -80,9 +72,6 @@ describe("RegisterAttendanceService", () => {
           ),
         ),
     );
-    repository.save.mockImplementation((entity: AttendanceEntity) =>
-      Promise.resolve(Object.assign(buildAttendance(), entity)),
-    );
   });
 
   describe("registerOwn", () => {
@@ -92,6 +81,17 @@ describe("RegisterAttendanceService", () => {
       comment: "cheguei atrasado",
     };
 
+    it("recusa lançamento sem visitDate mesmo com a outra data", async () => {
+      repository.findScheduleWithTeam.mockResolvedValue(
+        buildSchedule({ visitDate: undefined }),
+      );
+
+      await expect(service.registerOwn(buildActor(), dto)).rejects.toThrow(
+        new RuleException(ATTENDANCE_MESSAGES.SCHEDULE_WITHOUT_DATE),
+      );
+      expect(repository.saveBatch).not.toHaveBeenCalled();
+    });
+
     it("grava a presença do próprio usuário", async () => {
       const result = await service.registerOwn(buildActor(), dto);
 
@@ -99,27 +99,30 @@ describe("RegisterAttendanceService", () => {
         expect.any(Object),
         "team-id",
       );
-      expect(repository.save).toHaveBeenCalledTimes(1);
+      expect(repository.saveBatch).toHaveBeenCalledTimes(1);
       expect(result.memberName).toBe("Maria Souza");
     });
 
     it("assume a categoria visita quando não informada", async () => {
       await service.registerOwn(buildActor(), dto);
 
-      expect(repository.create).toHaveBeenCalledWith(
+      expect(repository.saveBatch).toHaveBeenCalledWith([
         expect.objectContaining({ category: AttendanceCategory.VISIT }),
-      );
+      ]);
     });
 
-    it("corrige o lançamento existente em vez de duplicar", async () => {
-      const existing = buildAttendance({ type: AttendanceType.ABSENT });
-      repository.findOneAttendance.mockResolvedValue(existing);
-
+    it("envia as correções pelo mesmo caminho transacional da equipe", async () => {
       await service.registerOwn(buildActor(), dto);
 
-      expect(repository.create).not.toHaveBeenCalled();
-      expect(existing.type).toBe(AttendanceType.PRESENT);
-      expect(existing.comment).toBe("cheguei atrasado");
+      expect(repository.saveBatch).toHaveBeenCalledWith([
+        {
+          member: buildUser(),
+          schedule: buildSchedule(),
+          category: AttendanceCategory.VISIT,
+          type: AttendanceType.PRESENT,
+          comment: dto.comment,
+        },
+      ]);
     });
 
     it("recusa agendamento inexistente", async () => {
@@ -148,7 +151,7 @@ describe("RegisterAttendanceService", () => {
       await expect(service.registerOwn(buildActor(), dto)).rejects.toThrow(
         AccessDeniedException,
       );
-      expect(repository.save).not.toHaveBeenCalled();
+      expect(repository.saveBatch).not.toHaveBeenCalled();
     });
   });
 
@@ -161,6 +164,17 @@ describe("RegisterAttendanceService", () => {
         { memberId: "member-user-id", type: AttendanceType.PRESENT },
       ],
     };
+
+    it("recusa lançamento sem meetingDate mesmo com a outra data", async () => {
+      repository.findScheduleWithTeam.mockResolvedValue(
+        buildSchedule({ meetingDate: undefined }),
+      );
+
+      await expect(service.registerTeam(buildActor(), dto)).rejects.toThrow(
+        new RuleException(ATTENDANCE_MESSAGES.SCHEDULE_WITHOUT_DATE),
+      );
+      expect(repository.saveBatch).not.toHaveBeenCalled();
+    });
 
     it("grava a frequência de cada membro informado", async () => {
       const result = await service.registerTeam(buildActor(), dto);
@@ -184,7 +198,7 @@ describe("RegisterAttendanceService", () => {
       ).rejects.toThrow(
         new RuleException(ATTENDANCE_MESSAGES.MEMBER_NOT_IN_TEAM("estranho")),
       );
-      expect(repository.save).not.toHaveBeenCalled();
+      expect(repository.saveBatch).not.toHaveBeenCalled();
     });
 
     it("does not persist an earlier valid entry when a later member is invalid", async () => {
@@ -198,7 +212,6 @@ describe("RegisterAttendanceService", () => {
         }),
       ).rejects.toThrow(RuleException);
       expect(repository.saveBatch).not.toHaveBeenCalled();
-      expect(repository.save).not.toHaveBeenCalled();
     });
 
     it("recusa encontro que pertence a outra equipe", async () => {

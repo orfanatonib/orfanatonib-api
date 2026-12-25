@@ -55,8 +55,12 @@ export class EventRepository {
     return this.repo.findOne({ where: { id } });
   }
 
-  async findByScheduleId(scheduleId: string): Promise<EventEntity[]> {
-    return this.repo.find({ where: { shelterSchedule: { id: scheduleId } } });
+  async findByScheduleId(
+    scheduleId: string,
+    manager?: EntityManager,
+  ): Promise<EventEntity[]> {
+    const repo = manager ? manager.getRepository(EventEntity) : this.repo;
+    return repo.find({ where: { shelterSchedule: { id: scheduleId } } });
   }
 
   async create(dto: DeepPartial<EventEntity>): Promise<EventEntity> {
@@ -73,9 +77,10 @@ export class EventRepository {
     await repo.update(id, dto);
   }
 
-  async remove(id: string): Promise<void> {
-    const entity = await this.repo.findOne({ where: { id } });
+  async remove(id: string, manager?: EntityManager): Promise<void> {
+    const repo = manager ? manager.getRepository(EventEntity) : this.repo;
+    const entity = await repo.findOne({ where: { id } });
     if (!entity) throw new NotFoundException("Event not found");
-    await this.repo.remove(entity);
+    await repo.remove(entity);
   }
 }

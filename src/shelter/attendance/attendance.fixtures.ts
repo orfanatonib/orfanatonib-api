@@ -15,7 +15,7 @@ import { AttendanceActor } from "./types";
 export const FIXED_CREATED_AT = new Date("2026-01-10T12:30:00.000Z");
 export const FIXED_UPDATED_AT = new Date("2026-02-20T08:00:00.000Z");
 /** "Hoje" dos testes: as datas abaixo ficam antes ou depois dele. */
-export const TODAY = new Date("2026-09-10T00:00:00.000Z");
+export const TODAY = new Date("2026-09-10T00:00:00.000-04:00");
 
 export const buildActor = (
   overrides: Partial<AttendanceActor> = {},

@@ -118,6 +118,24 @@ describe("GetPendingsService", () => {
       expect(categorias).toEqual([AttendanceCategory.MEETING]);
     });
 
+    it("ordena encontros de agendas diferentes pela data de cada categoria", async () => {
+      repository.findSchedulesForTeams.mockResolvedValue([
+        buildSchedule({ meetingDate: "2026-08-30" }),
+        buildSchedule({
+          id: "other",
+          visitDate: "2026-08-31",
+          meetingDate: undefined,
+        }),
+      ]);
+
+      const result = await service.execute(buildActor(), TODAY);
+      expect(result.leaderPendings[0].pendings.map((p) => p.date)).toEqual([
+        "2026-08-30",
+        "2026-08-31",
+        "2026-09-01",
+      ]);
+    });
+
     it("ignora encontro que ainda não aconteceu", async () => {
       repository.findSchedulesForTeams.mockResolvedValue([
         buildSchedule({ visitDate: "2027-01-01", meetingDate: undefined }),

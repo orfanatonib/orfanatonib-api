@@ -84,15 +84,23 @@ export class GetEventService {
 
     const allowed: string[] = allowedAudiencesFor(ctx.role);
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const calendar = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/Manaus",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const today = calendar.format(new Date());
 
     const allEvents = await this.eventRepo.findAll(allowed);
 
     const futureEvents = allEvents.filter((event) => {
-      const eventDate = new Date(event.date);
-      eventDate.setHours(0, 0, 0, 0);
-      return eventDate >= today;
+      // Agendas armazenam o dia civil. Interpretá-lo como UTC recua um dia em Manaus.
+      if (/^\d{4}-\d{2}-\d{2}$/.test(event.date)) return event.date >= today;
+      const instant = new Date(event.date);
+      return (
+        !Number.isNaN(instant.getTime()) && calendar.format(instant) >= today
+      );
     });
 
     if (!futureEvents.length) {

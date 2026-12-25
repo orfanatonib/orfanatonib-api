@@ -1,5 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { DataSource, DeepPartial, FindOptionsOrder, Repository } from "typeorm";
+import {
+  DataSource,
+  EntityManager,
+  DeepPartial,
+  FindOptionsOrder,
+  Repository,
+} from "typeorm";
 import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity";
 import { ShelterScheduleEntity } from "./entities/shelter-schedule.entity";
 import { TeamEntity } from "src/shelter/team/entities/team.entity";
@@ -239,6 +245,25 @@ export class ShelterScheduleRepository {
     dto: QueryDeepPartialEntity<ShelterScheduleEntity>,
   ): Promise<void> {
     await this.repo.update(id, dto);
+  }
+
+  async removeWithEvents(
+    id: string,
+    removeEvents: (manager: EntityManager) => Promise<() => Promise<void>>,
+  ): Promise<void> {
+    const afterCommit = await this.ds.transaction(async (manager) => {
+      const repo = manager.getRepository(ShelterScheduleEntity);
+      const entity = await repo.findOne({
+        where: { id },
+        loadEagerRelations: false,
+        lock: { mode: "pessimistic_write" },
+      });
+      if (!entity) throw new NotFoundException("Shelter schedule not found");
+      const finish = await removeEvents(manager);
+      await repo.remove(entity);
+      return finish;
+    });
+    await afterCommit();
   }
 
   async remove(id: string): Promise<void> {

@@ -79,13 +79,15 @@ describe("AttendanceRepository", () => {
       create: jest.fn(() => new AttendanceEntity()),
       save: jest.fn((entity: AttendanceEntity) => Promise.resolve(entity)),
     };
+    const findOneOrFail = jest.fn().mockResolvedValue({ id: "schedule-id" });
     const getRepository = jest.fn(() => tx);
     const transaction = jest.fn(
       async (
         work: (manager: {
           getRepository: typeof getRepository;
+          findOneOrFail: typeof findOneOrFail;
         }) => Promise<AttendanceEntity[]>,
-      ) => work({ getRepository }),
+      ) => work({ getRepository, findOneOrFail }),
     );
     Object.assign(attendanceRepo, { manager: { transaction } });
     const sample = buildAttendance();
@@ -106,6 +108,16 @@ describe("AttendanceRepository", () => {
     ]);
     expect(transaction).toHaveBeenCalledTimes(1);
     expect(getRepository).toHaveBeenCalledWith(AttendanceEntity);
+    expect(findOneOrFail).toHaveBeenCalledWith(
+      ShelterScheduleEntity,
+      expect.objectContaining({
+        where: { id: sample.shelterSchedule.id },
+        lock: { mode: "pessimistic_write" },
+      }),
+    );
+    expect(findOneOrFail.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.findOne.mock.invocationCallOrder[0],
+    );
     expect(tx.save).toHaveBeenCalledTimes(2);
     expect(attendanceRepo.save).not.toHaveBeenCalled();
     expect(result[0].comment).toBe("");
@@ -118,13 +130,15 @@ describe("AttendanceRepository", () => {
       create: jest.fn(() => new AttendanceEntity()),
       save: jest.fn().mockRejectedValue(failure),
     };
+    const findOneOrFail = jest.fn().mockResolvedValue({ id: "schedule-id" });
     const getRepository = jest.fn(() => tx);
     const transaction = jest.fn(
       async (
         work: (manager: {
           getRepository: typeof getRepository;
+          findOneOrFail: typeof findOneOrFail;
         }) => Promise<AttendanceEntity[]>,
-      ) => work({ getRepository }),
+      ) => work({ getRepository, findOneOrFail }),
     );
     Object.assign(attendanceRepo, { manager: { transaction } });
     const sample = buildAttendance();

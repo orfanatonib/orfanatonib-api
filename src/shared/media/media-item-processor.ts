@@ -36,8 +36,11 @@ export class MediaItemProcessor {
   async findMediaItemsByTarget(
     targetId: string,
     targetType: string,
+    manager?: EntityManager,
   ): Promise<MediaItemEntity[]> {
-    return this.mediaRepo.findByTarget(targetId, targetType);
+    return manager
+      ? this.mediaRepo.findByTarget(targetId, targetType, manager)
+      : this.mediaRepo.findByTarget(targetId, targetType);
   }
 
   async findMediaItemByTarget(

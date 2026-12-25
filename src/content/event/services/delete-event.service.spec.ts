@@ -7,7 +7,11 @@ import { EventNotificationHelper } from "./event-notification.helper";
 import { EVENT_MEDIA_TARGET } from "./create-event.service";
 
 describe("DeleteEventService", () => {
-  let repo: { findById: jest.Mock; remove: jest.Mock };
+  let repo: {
+    findByScheduleId: jest.Mock;
+    findById: jest.Mock;
+    remove: jest.Mock;
+  };
   let media: {
     findMediaItemsByTarget: jest.Mock;
     removeMediaItemsKeepingFiles: jest.Mock;
@@ -20,6 +24,9 @@ describe("DeleteEventService", () => {
   beforeEach(() => {
     order.length = 0;
     repo = {
+      findByScheduleId: jest
+        .fn()
+        .mockResolvedValue([{ id: "e1" }, { id: "e2" }]),
       findById: jest.fn().mockResolvedValue({ id: "e1" }),
       remove: jest.fn().mockImplementation(() => {
         order.push("row");
@@ -74,5 +81,33 @@ describe("DeleteEventService", () => {
   it("falha na notificação não derruba a exclusão", async () => {
     notify.notifyEventDeleted.mockRejectedValue(new Error("smtp"));
     await expect(service.remove("e1")).resolves.toBeUndefined();
+  });
+
+  it("remove ambos com o mesmo manager e só executa efeitos após commit", async () => {
+    const manager = {} as never;
+    const finish = await service.removeForSchedule("s", manager);
+    expect(repo.remove.mock.calls).toEqual([
+      ["e1", manager],
+      ["e2", manager],
+    ]);
+    expect(media.removeMediaItemsKeepingFiles).toHaveBeenCalledWith(
+      [{ id: "m1" }],
+      manager,
+    );
+    expect(storage.deleteAfterCommit).not.toHaveBeenCalled();
+    expect(notify.notifyEventDeleted).not.toHaveBeenCalled();
+    await finish();
+    expect(storage.deleteAfterCommit).toHaveBeenCalledTimes(1);
+    expect(notify.notifyEventDeleted).toHaveBeenCalledTimes(2);
+  });
+  it("a falha no segundo evento impede efeitos externos do primeiro", async () => {
+    repo.remove
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("second"));
+    await expect(service.removeForSchedule("s", {} as never)).rejects.toThrow(
+      "second",
+    );
+    expect(storage.deleteAfterCommit).not.toHaveBeenCalled();
+    expect(notify.notifyEventDeleted).not.toHaveBeenCalled();
   });
 });

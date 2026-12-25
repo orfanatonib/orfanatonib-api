@@ -55,6 +55,15 @@ export class AttendanceRepository {
     entries: AttendanceBatchEntry[],
   ): Promise<AttendanceEntity[]> {
     return this.attendanceRepo.manager.transaction(async (manager) => {
+      // Lock the parent before the first consistent read. The attendance row
+      // may not exist yet, including when a member and a leader submit together.
+      if (!entries.length) return [];
+      await manager.findOneOrFail(ShelterScheduleEntity, {
+        select: { id: true },
+        where: { id: entries[0].schedule.id },
+        loadEagerRelations: false,
+        lock: { mode: "pessimistic_write" },
+      });
       const repository = manager.getRepository(AttendanceEntity);
       const saved: AttendanceEntity[] = [];
       for (const entry of entries) {

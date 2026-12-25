@@ -104,8 +104,11 @@ export class UpdateShelterScheduleService {
     if (dto.meetingRoom !== undefined) updateData.meetingRoom = dto.meetingRoom;
     if (dto.teamId !== undefined) updateData.team = { id: dto.teamId };
 
-    const newVisitDate = dto.visitDate ?? schedule.visitDate;
-    const newMeetingDate = dto.meetingDate ?? schedule.meetingDate;
+    // Only an omitted date preserves the event. Both null and "" clear it.
+    const {
+      visitDate: newVisitDate = schedule.visitDate,
+      meetingDate: newMeetingDate = schedule.meetingDate,
+    } = dto;
     const newLessonContent = dto.lessonContent ?? schedule.lessonContent;
     const newObservation = dto.observation ?? schedule.observation;
     const newMeetingRoom = dto.meetingRoom ?? schedule.meetingRoom;

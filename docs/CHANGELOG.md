@@ -2,6 +2,14 @@
 
 Registro completo de todas as mudanças, atualizações e melhorias do projeto.
 
+## 2026-12-25 — Agendas e pendências
+
+A exclusão da agenda, de seus eventos e dos vínculos de mídia é transacional. A limpeza de arquivos e os avisos ocorrem após a confirmação. Pendências de frequência e de relatório usam o dia civil de Manaus.
+
+## 2026-12-24 — Eventos
+
+GET /events/upcoming inclui o dia civil de hoje para agendas sem hora. Datas com hora são comparadas pelo dia em America/Manaus.
+
 ---
 
 ## [Unreleased] - 2026-11-26 - CAMPANHA E2E: MÍDIA E FILA DE E-MAIL

@@ -20,6 +20,7 @@ import {
 } from "../mappers/attendance.mapper";
 import {
   formatDayBR,
+  isoDay,
   pastOccurrencesOf,
 } from "../utils/attendance-occurrence.util";
 
@@ -191,7 +192,7 @@ export class GetPendingsService {
       (schedule) =>
         teamIds.has(schedule.team?.id) &&
         schedule.visitDate &&
-        new Date(schedule.visitDate) < today,
+        schedule.visitDate < isoDay(today),
     );
 
     const withReport = await this.repository.findScheduleIdsWithReport(
@@ -266,6 +267,7 @@ export class GetPendingsService {
   ): ScheduleOccurrence[] {
     return schedules
       .filter((schedule) => schedule.team?.id === team.id)
-      .flatMap((schedule) => pastOccurrencesOf(schedule, team, today));
+      .flatMap((schedule) => pastOccurrencesOf(schedule, team, today))
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   }
 }

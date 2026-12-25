@@ -69,53 +69,50 @@ describe("CreateShelterScheduleService.execute", () => {
 
 describe("DeleteShelterScheduleService.execute", () => {
   function setup() {
+    const manager = {};
+    const afterCommit = jest.fn();
+    const removeForSchedule = jest.fn().mockResolvedValue(afterCommit);
     const scheduleRepo = {
       findById: jest.fn().mockResolvedValue({ id: "sch1" }),
-      remove: jest.fn().mockResolvedValue(undefined),
-    };
-    const eventRepo = {
-      findByScheduleId: jest
-        .fn()
-        .mockResolvedValue([{ id: "e1" }, { id: "e2" }]),
-    };
-    const deleteEvent = {
-      remove: jest.fn<Promise<void>, [string]>().mockResolvedValue(undefined),
-    };
-    return {
-      scheduleRepo,
-      eventRepo,
-      deleteEvent,
-      svc: new DeleteShelterScheduleService(
-        scheduleRepo as never,
-        eventRepo as never,
-        deleteEvent as never,
-        {} as never,
+      removeWithEvents: jest.fn(
+        async (
+          _id: string,
+          work: (manager: object) => Promise<() => Promise<void>>,
+        ) => {
+          const finish = await work(manager);
+          await finish();
+        },
       ),
     };
+    const svc = new DeleteShelterScheduleService(
+      scheduleRepo as never,
+      { removeForSchedule } as never,
+      {} as never,
+    );
+    return { svc, scheduleRepo, removeForSchedule, manager, afterCommit };
   }
-
-  it("apaga os eventos da agenda e depois a agenda", async () => {
-    const { svc, deleteEvent, scheduleRepo } = setup();
+  it("usa o gerenciador da transação da agenda para apagar os eventos", async () => {
+    const { svc, scheduleRepo, removeForSchedule, manager, afterCommit } =
+      setup();
     await svc.execute("sch1");
-    expect(deleteEvent.remove.mock.calls.map((c) => c[0])).toEqual([
-      "e1",
-      "e2",
-    ]);
-    expect(scheduleRepo.remove).toHaveBeenCalledWith("sch1");
+    expect(scheduleRepo.removeWithEvents).toHaveBeenCalledWith(
+      "sch1",
+      expect.any(Function),
+    );
+    expect(removeForSchedule).toHaveBeenCalledWith("sch1", manager);
+    expect(afterCommit).toHaveBeenCalledTimes(1);
   });
-
-  it("falha ao apagar um evento: a agenda NÃO é removida (sem eventos órfãos)", async () => {
-    const { svc, deleteEvent, scheduleRepo } = setup();
-    deleteEvent.remove.mockRejectedValueOnce(new Error("s3"));
-    await expect(svc.execute("sch1")).rejects.toThrow("s3");
-    expect(scheduleRepo.remove).not.toHaveBeenCalled();
+  it("propaga falhas sem disparar efeitos externos", async () => {
+    const { svc, removeForSchedule, afterCommit } = setup();
+    removeForSchedule.mockRejectedValueOnce(new Error("db"));
+    await expect(svc.execute("sch1")).rejects.toThrow("db");
+    expect(afterCommit).not.toHaveBeenCalled();
   });
-
   it("agenda inexistente: 404 sem tocar em eventos", async () => {
-    const { svc, scheduleRepo, deleteEvent } = setup();
+    const { svc, scheduleRepo, removeForSchedule } = setup();
     scheduleRepo.findById.mockResolvedValue(null);
     await expect(svc.execute("x")).rejects.toBeInstanceOf(NotFoundException);
-    expect(deleteEvent.remove).not.toHaveBeenCalled();
+    expect(removeForSchedule).not.toHaveBeenCalled();
   });
 });
 

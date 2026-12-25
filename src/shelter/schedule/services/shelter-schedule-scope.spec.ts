@@ -110,12 +110,11 @@ describe("agenda de abrigo — escopo de escrita (plano 21)", () => {
     const build = (schedule: object | null) => {
       const repo = {
         findById: jest.fn().mockResolvedValue(schedule),
-        remove: jest.fn(),
+        removeWithEvents: jest.fn(),
       };
       const svc = new DeleteShelterScheduleService(
         repo as never,
-        { findByScheduleId: jest.fn().mockResolvedValue([]) } as never,
-        { remove: jest.fn() } as never,
+        { removeForSchedule: jest.fn() } as never,
         teams() as never,
       );
       return { svc, repo };
@@ -126,30 +125,22 @@ describe("agenda de abrigo — escopo de escrita (plano 21)", () => {
       await expect(svc.executeAs(leader, "sch1")).rejects.toBeInstanceOf(
         AccessDeniedException,
       );
-      expect(repo.remove).not.toHaveBeenCalled();
+      expect(repo.removeWithEvents).not.toHaveBeenCalled();
     });
 
     it("líder apaga a do próprio abrigo", async () => {
       const { svc, repo } = build(scheduleIn("s-own"));
       await svc.executeAs(leader, "sch1");
-      expect(repo.remove).toHaveBeenCalledWith("sch1");
+      expect(repo.removeWithEvents).toHaveBeenCalledWith(
+        "sch1",
+        expect.any(Function),
+      );
     });
 
-    it("se apagar um evento falha, a agenda NÃO é removida", async () => {
-      const repo = {
-        findById: jest.fn().mockResolvedValue(scheduleIn("s-own")),
-        remove: jest.fn(),
-      };
-      const svc = new DeleteShelterScheduleService(
-        repo as never,
-        {
-          findByScheduleId: jest.fn().mockResolvedValue([{ id: "e1" }]),
-        } as never,
-        { remove: jest.fn().mockRejectedValue(new Error("bucket")) } as never,
-        teams() as never,
-      );
+    it("falha de remoção impede concluir a exclusão", async () => {
+      const { svc, repo } = build(scheduleIn("s-own"));
+      repo.removeWithEvents.mockRejectedValueOnce(new Error("bucket"));
       await expect(svc.execute("sch1")).rejects.toThrow("bucket");
-      expect(repo.remove).not.toHaveBeenCalled();
     });
   });
 });

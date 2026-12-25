@@ -90,3 +90,34 @@ describe("GetEventService: visibilidade por público", () => {
     );
   });
 });
+
+it("inclui o dia civil de hoje e respeita o instante dos eventos com hora em Manaus", async () => {
+  jest.useFakeTimers().setSystemTime(new Date("2026-12-24T23:15:00-04:00"));
+  try {
+    const { repo, svc } = setup();
+    repo.findAll.mockResolvedValueOnce(
+      [
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-24T03:59:59.000Z",
+        "2026-12-25T03:59:59.000Z",
+      ].map(
+        (date) =>
+          ({
+            id: date,
+            date,
+            title: date,
+            audience: EventAudience.ALL,
+          }) as never,
+      ),
+    );
+    expect(ids(await svc.getUpcomingOrTodayEvents(req))).toEqual([
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-25T03:59:59.000Z",
+    ]);
+  } finally {
+    jest.useRealTimers();
+  }
+});

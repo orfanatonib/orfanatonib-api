@@ -13,6 +13,10 @@ Um `ShelterScheduleEntity` guarda **duas** datas — `visitDate` e `meetingDate`
 Cada uma é um **encontro** com frequência própria, e a chave de um registro é
 `(membro, agendamento, categoria)`.
 
+Nos lançamentos individual e coletivo, a categoria exige a data correspondente. Sem categoria, vale `visit`. Sem a data exigida, a API responde 400 e não grava nenhum registro. Os dois caminhos usam a mesma transação de gravação e bloqueiam a linha da agenda antes de consultar a frequência. Assim, dois envios simultâneos para a mesma ocorrência não criam dois registros.
+
+As pendências de frequência de cada equipe são ordenadas pela data da ocorrência mais antiga primeiro. Frequência e relatório de visita só vencem após o fim do dia da ocorrência em America/Manaus. A regra vale para cada data da agenda, mesmo quando a outra data já passou.
+
 Essa expansão estava copiada em quatro métodos do serviço de leitura, cada
 cópia remontando o rótulo do local à mão. Agora é `occurrencesOf(schedule, team)`.
 

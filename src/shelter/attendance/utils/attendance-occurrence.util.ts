@@ -54,16 +54,25 @@ export const pastOccurrencesOf = (
   schedule: ShelterScheduleEntity,
   team: TeamEntity,
   today: Date,
-): ScheduleOccurrence[] =>
-  occurrencesOf(schedule, team).filter(
-    (occurrence) => new Date(occurrence.date) < today,
+): ScheduleOccurrence[] => {
+  const cutoff = isoDay(today);
+  return occurrencesOf(schedule, team).filter(
+    (occurrence) => occurrence.date < cutoff,
   );
+};
 
 /** Mais recente primeiro. */
 export const byDateDesc = <T extends { date: string }>(a: T, b: T): number =>
   new Date(b.date).getTime() - new Date(a.date).getTime();
 
-export const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
+// O corte da consulta e o das ocorrências devem usar o mesmo dia civil.
+const manausDay = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/Manaus",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+export const isoDay = (date: Date): string => manausDay.format(date);
 
 /** Só a parte da data: "2026-09-01" ou "2026-09-01T12:00:00Z". */
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})/;

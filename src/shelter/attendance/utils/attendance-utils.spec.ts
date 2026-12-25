@@ -113,6 +113,25 @@ describe("occurrencesOf", () => {
 });
 
 describe("pastOccurrencesOf", () => {
+  it("vence somente após a virada do dia civil em Manaus", () => {
+    const schedule = buildSchedule({
+      meetingDate: "2026-09-09",
+      visitDate: "2026-09-10",
+    });
+    const past = (instant: string) =>
+      pastOccurrencesOf(schedule, buildTeam(), new Date(instant)).map(
+        (event) => event.category,
+      );
+    expect(past("2026-09-10T03:59:59.999Z")).toEqual([]);
+    expect(past("2026-09-10T04:00:00.000Z")).toEqual([
+      AttendanceCategory.MEETING,
+    ]);
+    expect(past("2026-09-11T03:59:59.999Z")).toEqual([
+      AttendanceCategory.MEETING,
+    ]);
+    expect(past("2026-09-11T04:00:00.000Z")).toHaveLength(2);
+  });
+
   it("mantém só o que já aconteceu", () => {
     const schedule = buildSchedule({
       visitDate: "2026-09-01",

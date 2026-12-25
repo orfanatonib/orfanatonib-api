@@ -15,8 +15,12 @@ export class MediaItemRepository {
   async findByTarget(
     targetId: string,
     targetType: string,
+    manager?: EntityManager,
   ): Promise<MediaItemEntity[]> {
-    return this.mediaRepo.find({ where: { targetId, targetType } });
+    const repo = manager
+      ? manager.getRepository(MediaItemEntity)
+      : this.mediaRepo;
+    return repo.find({ where: { targetId, targetType } });
   }
 
   async findManyByTargets(
